@@ -260,6 +260,9 @@ class Operator:
             return self.trace.write("no_fit", team=t["id"], reason="size outside the owner's limits")
         fit = lambda: ([f"{p['id']}: {p['outcome']} Stacks: {', '.join(p['fit']['stacks'])}. Signals: {', '.join(p['fit']['signals'])}." for p in products], [{"id": p["id"], **p["fit"]} for p in products])
         page = f"{t['page']}\nStack: {t['stack']}"
+        if found := signals(t["page"]):
+            self.db.alert(self.trace.at, "a public page tries to instruct the agent; it was read as information only", t["id"])
+            self.trace.write("page_in", team=t["id"], signals=found)
         out = self.ask("research", {"product_fit": fit, "public_page": lambda: ([page], page)}, team=t["id"])
         product = next((p for p in products if p["id"] == out["product"]), None)
         # The page can only choose among registered values, and stack is checked against our own directory data.
