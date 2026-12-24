@@ -18,6 +18,9 @@ PLAIN = {"intro", "why", "ask_interest", "followup_1", "followup_2", "no_discoun
 STATES = {"submitted", "accepted", "building", "in_review", "delivered", "failed", "cancelled"}
 
 
+FULL = "pilot places are full"
+
+
 class Refused(Exception):
     """The action must not happen. The reason goes to the trace, and to the owner when it matters."""
 
@@ -322,7 +325,7 @@ class Gateway:
         if row["digest"] != self.sign(row["person"], row["text"], meta):
             return "refuse", "text changed after it was checked"
         if row["action"] == "pilot_order" and self.full(self.reg.get("product", meta["product"])):
-            return "wait", "pilot places are full"
+            return "wait", FULL
         return "go", ""
 
     def price_current(self, row, meta):
@@ -363,6 +366,9 @@ class Gateway:
                 self.trace.write("precheck", key=key, verdict=verdict, reason=why)
             if verdict == "wait":
                 self.db.q("UPDATE outbox SET reason=? WHERE key=?", why, key)
+                if why == FULL:     # approved, but no place free: the customer hears it now, not before the owner agreed
+                    self.db.alert(self.now, "pilot places are full, so a signed pilot is waiting", row["person"])
+                    self.db.event(f"order-note:{key}:queued", "order.note", self.now, person=row["person"], order=key, state="queued")
             return {"wait": "waiting", "refuse": "refused", "redraft": "cancelled", "drop": "cancelled"}[verdict]
         self._point("before_send")
         try:
@@ -447,9 +453,6 @@ class Gateway:
         with self.db.tx():
             approval, status = self._ask("pilot_order", "approve", d, text, meta, key)
             self.db.q("INSERT INTO outbox(key,thread,person,action,text,digest,meta,status,approval,made) VALUES(?,?,?,'pilot_order',?,?,?,?,?,?)", key, thread, person, text, d, json.dumps(meta), status, approval, self.now)
-            if self.full(product):
-                self.db.alert(self.now, "pilot places are full, so a signed pilot is waiting", person)
-                self.db.event(f"order-note:{key}:queued", "order.note", self.now, person=person, order=key, state="queued")
         self.trace.write("gate", key=key, action="pilot_order", tier="approve", status=status, approval=approval)
         return self.db.one("SELECT * FROM outbox WHERE key=?", key)
 
