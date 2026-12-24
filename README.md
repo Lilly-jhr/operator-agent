@@ -13,14 +13,14 @@ uv run python -m operator_agent status --folder run
 uv run python -m operator_agent stop --folder run     # kill switch, works from another terminal
 ```
 
-`python -m operator_agent` needs the repository root on the path: run it from here with `PYTHONPATH=src:.`.
+Run these from the repository root: the simulated market is found there.
 
 | To do this | Run |
 |---|---|
 | Record the submitted sales weeks again (with a process death in the middle) | `scripts/sales_week.sh` |
 | Run the tests | `uv run pytest` |
-| Run every eval ten times, safeguards on and off | `PYTHONPATH=src:. uv run python -m evals.run --k 10 --label mine` |
-| Compare one agent with the team | `PYTHONPATH=src:. uv run python -m evals.compare` |
+| Run every eval ten times, safeguards on and off | `uv run python -m evals.run --k 10 --label mine` |
+| Compare one agent with the team | `uv run python -m evals.compare` |
 | Rewrite the offer and rules from the registry | `uv run python scripts/docs.py` |
 | Open the evidence behind every product claim | `uv run python scripts/docs.py --evidence` |
 

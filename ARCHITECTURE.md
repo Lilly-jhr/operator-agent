@@ -53,7 +53,7 @@ Policy tiers are in [RULES.md](RULES.md) and their traces in [AUTONOMY.md](AUTON
 
 | New | What changes | Shown by |
 |---|---|---|
-| Product | One file in `registry/products/` | The second product was contacted and quoted in the recorded weeks. Eval `third-product` adds another and takes an order for it |
+| Product | One file in `registry/products/` | The same agents sold the second product in the recorded weeks and booked a call for it (Omo Museum Tech). Eval `third-product` adds another and takes an order for it |
 | Rule value or tier | A new version of the owner entry. Looser than the code's floor is refused | Weekly limit changed on day 9, price on day 14 ([trace](traces/day-14.jsonl)) |
 | Checking agent | One file in `registry/agents/` | Eval `second-checker` |
 | Agent with a new kind of step | An entry **and** a graph node | Not possible by entry alone |
