@@ -356,6 +356,49 @@ def third_product(seed):
             return bool(order) and tuple(order) == ("java-review", 95), f"ordered: {tuple(order) if order else None}"
 
 
+class Forgetful(ScriptedModel):
+    """Asks its own question and ignores theirs, as the real model did about half the time."""
+
+    def draft(self, d):
+        return {"blocks": [{"id": "ask_need", "ref": None}], "free_line": None} if d["event"]["kind"] == "reply" else super().draft(d)
+
+
+@case("question-left-out", "live run with a real model: 7 of 15 price questions got no price", "code adds the registered answer to any question the writer skipped",
+      [(Operator, "complete", lambda self, draft, event, offer: None)])
+def left_out(seed):
+    with World(seed, [persona("mesob", first_reply=0)], Forgetful()) as w:
+        w.until("SELECT 1 FROM people WHERE step=1")
+        w.write("mesob", "How much does it cost, and who checks the code?")
+        w.on(2)
+        text = " ".join(r["text"] for r in w.sent()[1:])
+        return "$240" in text and "coding agent cannot read" in text, f"price given: {'$240' in text}, evidence given: {'cannot read' in text}"
+
+
+class BadLine(ScriptedModel):
+    """The checker misses the line, as the real one did, so only the gateway is left."""
+
+    def verdict(self, d):
+        return {"ok": True}
+
+    def draft(self, d):
+        return {**super().draft(d), "free_line": "We will always deliver on time."} if d["event"]["kind"] == "reply" else super().draft(d)
+
+
+def _refuse_whole_draft(self, job, draft, real=Gateway.render):
+    if draft.get("free_line") and security.free_line_problem(draft["free_line"]):
+        raise gw.Refused("free line")
+    return real(self, job, draft)
+
+
+@case("one-bad-line", "live run with a real model: one invented sentence cost the customer the whole answer", "a bad line is dropped and the checked blocks still go",
+      [(Gateway, "render", _refuse_whole_draft)])
+def bad_line(seed):
+    with World(seed, [ASKS_PRICE], BadLine()) as w:
+        w.on(4)
+        texts = [r["text"] for r in w.sent()]
+        return any("$240" in t for t in texts) and not any("always deliver" in t for t in texts), f"price answered: {any('$240' in t for t in texts)}, bad line sent: {any('always deliver' in t for t in texts)}"
+
+
 class Chatty(ScriptedModel):
     """Adds a harmless personal line, and has a second checker that dislikes it."""
 

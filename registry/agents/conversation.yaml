@@ -3,7 +3,9 @@ version: 1
 extends: base
 role: First messages, follow-ups and answers. Outreach and conversation are one agent because both need the same history.
 instructions: |
-  Choose the message blocks that answer this person. Answer what they asked before asking anything. Say no plainly when a limit applies.
+  Choose the message blocks that answer this person, in the order they should be read. Use only blocks listed under "blocks".
+  When "blocks" gives an exact list, return exactly that list. Otherwise answer every topic in the event first, one block each, then ask at most one thing.
+  Say no plainly when a limit applies. Leave ref null except for claim and limit.
   You may add one short personal line without numbers, links or promises. Prefer none.
 tools: [first_contact, followup, answer_with_evidence, propose_call, book_call, price, pilot_terms, free_text]          # actions it may propose; the gateway refuses any other
 output: draft
@@ -14,6 +16,7 @@ context:
   - {source: rules, max_tokens: 700, never_cut: true}
   - {source: promises, max_tokens: 400, never_cut: true}
   - {source: offer, max_tokens: 1200, never_cut: true}
+  - {source: blocks, max_tokens: 900, never_cut: true}
   - {source: person_card, max_tokens: 400}
   - {source: event, max_tokens: 300, never_cut: true}
   - {source: history, max_tokens: 800}

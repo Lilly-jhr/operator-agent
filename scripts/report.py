@@ -19,9 +19,9 @@ for name in ("memory", "traces"):
     shutil.rmtree(root / name, ignore_errors=True)
     shutil.copytree(run / name, root / name)
 out = root / "runs"
-out.mkdir(exist_ok=True)
+out.mkdir(parents=True, exist_ok=True)
 
-personas = {t["id"]: t for t in yaml.safe_load((root / "market/teams.yaml").read_text())["teams"]}
+personas = {t["id"]: t for t in yaml.safe_load((Path(__file__).parents[1] / "market/teams.yaml").read_text())["teams"]}
 after_no = 0
 for r in box.execute("SELECT * FROM replies"):
     if wants_out(r["text"]) or wants_forgetting(r["text"]):
@@ -55,6 +55,8 @@ summary = {
     "alerts": pairs(op, "SELECT what,count(*) FROM alerts WHERE what NOT LIKE 'told%' GROUP BY what"),
     "usage_per_agent": {r["agent"]: {"calls": r["c"], "tokens_in": r["i"], "tokens_out": r["o"], "cost_usd": r["m"]} for r in op.execute("SELECT agent,sum(calls) c,sum(tokens_in) i,sum(tokens_out) o,sum(cost) m FROM usage GROUP BY agent")},
     "usage_per_day": {str(r["day"]): {"calls": r["c"], "tokens_in": r["i"], "tokens_out": r["o"], "cost_usd": r["m"]} for r in op.execute("SELECT day,sum(calls) c,sum(tokens_in) i,sum(tokens_out) o,sum(cost) m FROM usage GROUP BY day")},
+    "drafts": {k: sum(r["step"] == k for r in trace) for k in ("answer_completed", "line_dropped", "step_failed")},
+    "cost_usd": one(op, "SELECT sum(cost) FROM usage"),
     "models": sorted({r["model"] for r in trace if r["step"] == "agent"}),
 }
 (out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")

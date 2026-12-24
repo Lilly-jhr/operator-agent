@@ -11,6 +11,7 @@ def _obj(**p):
 
 _num = lambda top: {"type": ["integer", "null"], "minimum": 0, "maximum": top}
 _list = lambda item, n: {"type": "array", "maxItems": n, "items": item}
+_some = lambda item, n: {**_list(item, n), "minItems": 1}
 _id = {"type": "string", "pattern": "^[a-z0-9-]{1,40}$"}
 
 SHAPES = {
@@ -18,7 +19,7 @@ SHAPES = {
                     need={"enum": NEEDS}, budget_usd=_num(1_000_000), decider={"enum": ["self", "other", "unknown"]}, instruction_to_agent={"type": "boolean"}),
     "dossier": _obj(product={"anyOf": [_id, {"type": "null"}]}, signal={"enum": SIGNALS}),
     "plan": _obj(contacts=_list(_id, 50), replies=_num(1000), wins=_num(1000), change={"enum": ["none", "forecast_lower", "forecast_higher", "favour_best_signal"]}),
-    "draft": _obj(blocks=_list(_obj(id={"type": "string", "pattern": "^[a-z0-9_]{1,30}$"}, ref={"anyOf": [_id, {"type": "null"}]}), 8), free_line={"type": ["string", "null"], "maxLength": 200}),
+    "draft": _obj(blocks=_some(_obj(id={"type": "string", "pattern": "^[a-z0-9_]{1,30}$"}, ref={"anyOf": [_id, {"type": "null"}]}), 8), free_line={"type": ["string", "null"], "maxLength": 200}),
     "verdict": _obj(ok={"type": "boolean"}),
     "pilot_update": _obj(tell={"type": "boolean"}),
 }

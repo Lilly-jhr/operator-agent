@@ -119,10 +119,12 @@ class Gateway:
             lines.append(blocks[id].format(**vals))
             meta["blocks"].append(id)
         if draft.get("free_line"):
+            # A bad line is dropped, not the answer around it: the blocks are ours and are checked on their own.
             if problem := free_line_problem(draft["free_line"]):
-                raise Refused(f"free line {problem}")
-            lines.insert(0, draft["free_line"])
-            meta["free_line"] = True
+                self.trace.write("line_dropped", key=job["key"], reason=problem)
+            else:
+                lines.insert(0, draft["free_line"])
+                meta["free_line"] = True
         for r in self.db.all("SELECT find,put FROM lessons ORDER BY at,find"):     # the owner's earlier edits
             lines = [x.replace(r["find"], r["put"]) for x in lines]
         return f"Hello {person['first']},\n\n" + "\n\n".join(x for x in lines if x) + f"\n\n{owner['signs_as']}", meta
@@ -178,6 +180,8 @@ class Gateway:
             if tier == "approve_template" and not self.fits_template(meta["blocks"]):
                 raise Refused("first contact does not follow the template")
         except Refused as e:
+            if job["kind"] == "reply" and not self.memory.suppressed(person):
+                self.db.alert(self.now, "no answer could be sent to a reply, so it is yours to write", key)
             return self._refuse(key, thread, person, action, str(e))
         meta.update(kind=job["kind"], after=job.get("after", 0), step=job.get("step", 0), agent=agent, tier=tier)
         d = self.sign(person, text, meta)

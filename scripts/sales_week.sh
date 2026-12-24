@@ -6,8 +6,12 @@ export PYTHONPATH=src:.
 PY=${PY:-.venv/bin/python}
 RUN=$(mktemp -d)
 SEED=${SEED:-1}
-"$PY" -m operator_agent run --folder "$RUN" --seed "$SEED" --days 10
-OPERATOR_HARD_CRASH=1 "$PY" -m operator_agent run --folder "$RUN" --seed "$SEED" --crash-at after_send && { echo "expected a crash"; exit 1; } || echo "process died as planned (exit $?)"
-"$PY" -m operator_agent run --folder "$RUN" --seed "$SEED"
-"$PY" scripts/report.py "$RUN" .
+OUT=${OUT:-.}                    # where memory/, traces/ and runs/ go
+MODEL=${MODEL:-scripted}        # chat: a real model, with the settings from .env
+[ "$MODEL" = chat ] && { set -a; . ./.env; set +a; }
+mkdir -p "$OUT"
+"$PY" -m operator_agent run --folder "$RUN" --seed "$SEED" --model "$MODEL" --days 10
+OPERATOR_HARD_CRASH=1 "$PY" -m operator_agent run --folder "$RUN" --seed "$SEED" --model "$MODEL" --crash-at after_send && { echo "expected a crash"; exit 1; } || echo "process died as planned (exit $?)"
+"$PY" -m operator_agent run --folder "$RUN" --seed "$SEED" --model "$MODEL"
+"$PY" scripts/report.py "$RUN" "$OUT"
 rm -rf "$RUN"

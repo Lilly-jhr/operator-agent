@@ -375,7 +375,10 @@ class Operator:
         job = self.job(event)
         if self.db.one("SELECT 1 FROM drafts WHERE thread=?", event) or self.gateway.never(job["person"], job):
             return {}               # the gate records why
-        draft = self.ask("conversation", self.conversation_sources(event, job), person=job["person"])
+        sources = self.conversation_sources(event, job)
+        draft = self.ask("conversation", sources, person=job["person"])
+        if job["kind"] == "reply":
+            self.complete(draft, sources["event"]()[1], sources["offer"]()[1])
         if draft.get("free_line"):
             claims = [c["text"] for p in self.reg.all("product") for c in p["claims"]]
             line = draft["free_line"]
@@ -386,6 +389,27 @@ class Operator:
                     break
         self.db.q("INSERT OR IGNORE INTO drafts VALUES(?,?)", event, json.dumps(draft))
         return {}
+
+    def complete(self, draft, event, offer):
+        """A question they asked gets its registered answer, even when the writer left it out. Prices added here wait for the owner like any other."""
+        if event["intent"] not in ("question", "interest", "discount"):
+            return
+        have, added = {(b["id"], b["ref"]) for b in draft["blocks"]}, []
+        ids = {b for b, _ in have}
+        facts = {x["topic"]: {"id": kind, "ref": x["id"]} for kind in ("limit", "claim") for x in offer[kind + "s"]}
+        for t in event["topics"]:
+            if t in ("price", "pilot", "call"):
+                want = [{"id": b, "ref": None} for b in {"price": ["price"], "pilot": ["pilot_terms", "ask_sign"], "call": ["slots"]}[t]]
+                missing = want[0]["id"] not in ids
+            else:
+                want = [facts.get(t, facts["unsupported"])]
+                missing = not ids & {"claim", "limit"}
+            if missing:
+                added += [w for w in want if w not in added]
+        if added:
+            asks = [b for b in draft["blocks"] if b["id"] in ("ask_need", "slots")]
+            draft["blocks"] = ([b for b in draft["blocks"] if b not in asks] + added + [b for b in asks if b not in added])[:8]
+            self.trace.write("answer_completed", added=[a["id"] for a in added])
 
     def conversation_sources(self, event, job):
         person, now = job["person"], self.trace.at
@@ -406,12 +430,18 @@ class Operator:
         card = {"first_name": p["first"], "role": p["role"], "team_size": t["size"], "stack": t["stack"], "need": facts.get("need", "unknown"), "budget_usd": facts.get("budget_usd"), "decider": facts.get("decider", "unknown"),
                 "quote_expired": quote["expired"], "blocks_sent": sorted({b for s in sent for b in json.loads(s["meta"])["blocks"]})}
         offer = {"product": product["id"], "outcome": product["outcome"], "claims": [{k: c[k] for k in ("id", "topic", "text")} for c in product["claims"]], "limits": product["limits"]}
-        blocks = self.reg.all("blocks")[0]["blocks"]
 
         def offer_lines():
             lines = [offer["outcome"]] + [f"claim {c['id']} ({c['topic']}): {c['text']}" for c in offer["claims"]] + [f"limit {x['id']} ({x['topic']}): {x['text']}" for x in offer["limits"]]
-            use = [b for b in blocks if not b.startswith(("why_", "order_"))] + ["why"]
-            return lines + ["blocks you may use (put a claim or limit id in ref): " + ", ".join(use)], offer
+            return lines, offer
+
+        def block_lines():
+            """For a first message, a follow-up or a kept promise there is one right list. A reply may choose."""
+            entry = self.reg.all("blocks")[0]
+            fixed = {"first": entry["templates"]["first_contact"], "followup": [f"followup_{job['step'] - 1}"], "promise": ["promised_note", "ask_interest"]}.get(job["kind"])
+            if fixed:
+                return ["exactly these, in this order: " + ", ".join(fixed)], fixed
+            return [f"{b}: use when {when}. Text: {entry['blocks'][b]}" for b, when in entry["use"].items()], list(entry["use"])
 
         def history():
             rows = [(s["sent"], f"{stamp(s['sent'])} we sent: {', '.join(json.loads(s['meta'])['blocks'])}") for s in sent]
@@ -423,7 +453,7 @@ class Operator:
 
         promises = [f"{x['text']} (promise {x['id']})" for x in self.db.all("SELECT * FROM promises WHERE person=? AND status='open'", person)]
         lines = lambda d: ([f"{k}: {v}" for k, v in d.items()], d)
-        return {"rules": lambda: self.rules((f"product:{product['id']}", "agent:conversation")), "promises": lambda: (promises, promises), "offer": offer_lines,
+        return {"rules": lambda: self.rules((f"product:{product['id']}", "agent:conversation")), "promises": lambda: (promises, promises), "offer": offer_lines, "blocks": block_lines,
                 "person_card": lambda: lines(card), "event": lambda: lines(ev), "history": history}
 
     def gate(self, event):

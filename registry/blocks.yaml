@@ -31,3 +31,19 @@ blocks:
   welcome_back: "Good to hear from you again."
 templates:                    # first contacts the owner approves once
   first_contact: [intro, why, ask_interest]
+use:                          # when a reply may use a block; shown to the conversation agent
+  claim: "they asked about this topic, or for proof; put the claim id in ref"
+  limit: "they asked for something the product cannot do, or about references; put the limit id in ref"
+  price: "topics has price"
+  quote_expired: "goes before price, only when quote_expired is true"
+  pilot_terms: "topics has pilot, or intent is accept_terms; always followed by ask_sign"
+  ask_sign: "right after pilot_terms"
+  no_discount: "intent is discount"
+  ask_need: "need is unknown and ask_need is not in blocks_sent; goes last"
+  slots: "topics has call; or nothing is left to answer and slots is not in blocks_sent"
+  slot_taken: "intent is book and slot_open is false; followed by slots"
+  call_booked: "intent is book and slot_open is true; use it alone"
+  thanks_no: "intent is decline; use it alone"
+  later: "intent is not_now and promised is false; use it alone"
+  later_date: "intent is not_now and promised is true; use it alone"
+  welcome_back: "silent_days is 10 or more; goes first"
