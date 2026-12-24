@@ -4,6 +4,8 @@ __pycache__/
 .ruff_cache/
 .env
 run/
+run-*/
+door/
 *.db
 *.db-shm
 *.db-wal
