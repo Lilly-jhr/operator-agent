@@ -98,6 +98,19 @@ def chat(*answers):
     return m
 
 
+def test_spending_stops_at_the_limit_and_failed_calls_count(tmp_path):
+    from evals.kit import TEAMS
+    from market.sandbox import Sandbox
+    from operator_agent.models import SpendLimit
+    from operator_agent.operator import Operator
+    m = chat(*["not json"] * 50)
+    m.prices = (100_000, 0)       # five tokens cost 50 cents, and every answer is tried twice
+    op = Operator(tmp_path / "op", Sandbox(tmp_path / "market.db", teams=[TEAMS["mesob"], TEAMS["tena"], TEAMS["rift"]]), m, max_usd=2.0)
+    with pytest.raises(SpendLimit):
+        op.run(3 * 1440)
+    assert op.db.one("SELECT sum(cost) FROM usage")[0] == 2.0
+
+
 def test_a_model_answer_outside_its_shape_is_never_used():
     agent = {"id": "checker", "output": "verdict", "model": {"max_output_tokens": 50}}
     out, use = chat("sure!", json.dumps({"ok": True})).ask(agent, "s", "p", {})

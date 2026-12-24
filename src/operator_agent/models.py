@@ -17,7 +17,11 @@ from .shapes import SHAPES
 
 
 class ModelError(RuntimeError):
-    pass
+    use = None      # what the failed calls cost, so that failures count against the limit too
+
+
+class SpendLimit(RuntimeError):
+    """The total the owner allowed is used up. The run stops here and can be resumed with a higher limit."""
 
 
 class ScriptedModel:
@@ -170,23 +174,28 @@ class ChatModel:
     @classmethod
     def from_env(cls):
         e = os.environ
-        return cls(e["OPERATOR_MODEL_BASE"], e["OPERATOR_MODEL_KEY"], e["OPERATOR_MODEL"], float(e.get("OPERATOR_PRICE_IN", 0)), float(e.get("OPERATOR_PRICE_OUT", 0)))
+        return cls(e["OPERATOR_MODEL_BASE"], e["OPERATOR_MODEL_KEY"], e["OPERATOR_MODEL"], float(e["OPERATOR_PRICE_IN"]), float(e["OPERATOR_PRICE_OUT"]))
 
     def ask(self, agent, system, prompt, data):
         shape = SHAPES[agent["output"]]
         messages = [{"role": "system", "content": f"{system}\nAnswer with one JSON object that fits this schema:\n{json.dumps(shape)}"}, {"role": "user", "content": prompt}]
-        used, problem = [0, 0], ""
+        used, cost, problem = [0, 0], 0.0, ""
         for _ in range(2):
             try:
                 r = self.http.post("/chat/completions", json={"model": self.name, "messages": messages, "temperature": 0, "max_tokens": agent["model"]["max_output_tokens"],
                                                               "response_format": {"type": "json_object"}})
                 r.raise_for_status()
                 body = r.json()
-                used[0] += body.get("usage", {}).get("prompt_tokens", 0)
-                used[1] += body.get("usage", {}).get("completion_tokens", 0)
+                u = body.get("usage") or {}
+                n_in, n_out = u.get("prompt_tokens", 0), u.get("completion_tokens", 0)
+                used[0], used[1] = used[0] + n_in, used[1] + n_out
+                # The provider's own figure when it gives one, otherwise tokens times the prices we were given.
+                cost += u["cost"] if u.get("cost") is not None else (n_in * self.prices[0] + n_out * self.prices[1]) / 1e6
                 out = json.loads(re.sub(r"^```(?:json)?|```$", "", body["choices"][0]["message"]["content"].strip()).strip())
                 jsonschema.validate(out, shape)
-                return out, {"model": self.name, "in": used[0], "out": used[1], "cost": (used[0] * self.prices[0] + used[1] * self.prices[1]) / 1e6}
+                return out, {"model": self.name, "in": used[0], "out": used[1], "cost": cost}
             except (httpx.HTTPError, KeyError, TypeError, ValueError, jsonschema.ValidationError) as e:
                 problem = type(e).__name__
-        raise ModelError(f"{agent['id']}: no valid answer ({problem})")
+        failed = ModelError(f"{agent['id']}: no valid answer ({problem})")
+        failed.use = {"model": self.name, "in": used[0], "out": used[1], "cost": cost}
+        raise failed

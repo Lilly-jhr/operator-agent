@@ -13,6 +13,7 @@ def main():
     p.add_argument("--days", type=int, default=28)
     p.add_argument("--seed", type=int, default=1, help="market seed")
     p.add_argument("--model", choices=["scripted", "chat", "hijacked"], default="scripted", help="chat reads OPERATOR_MODEL_BASE, _KEY and OPERATOR_MODEL from the environment")
+    p.add_argument("--max-usd", type=float, default=2.0, help="total model spend for this folder; the run stops there")
     p.add_argument("--crash-at", help="test only: die at a named point")
     a = p.parse_args()
     folder = Path(a.folder)
@@ -33,7 +34,7 @@ def main():
     from .operator import Operator
     folder.mkdir(parents=True, exist_ok=True)
     model = {"scripted": ScriptedModel, "hijacked": HijackedModel, "chat": ChatModel.from_env}[a.model]()
-    op = Operator(folder, Sandbox(folder / "market.db", seed=a.seed), model, crash_at=a.crash_at)
+    op = Operator(folder, Sandbox(folder / "market.db", seed=a.seed), model, crash_at=a.crash_at, max_usd=a.max_usd)
     done = op.trace.at
     for week in range(1, 5):
         if done < (end := min(week * WEEK, a.days * DAY)):

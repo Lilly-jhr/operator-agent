@@ -12,7 +12,7 @@ from .clock import DAY, WEEK, at_time, stamp
 from .db import DB
 from .gateway import Gateway
 from .memory import Memory
-from .models import ModelError, ScriptedModel
+from .models import ModelError, ScriptedModel, SpendLimit
 from .registry import Registry
 from .security import signals, wants_forgetting, wants_out
 from .trace import Trace
@@ -27,8 +27,8 @@ class Deferred(Exception):
 
 
 class Operator:
-    def __init__(self, folder, sandbox, model=None, crash_at=None, registry_root=None):
-        self.folder = Path(folder)
+    def __init__(self, folder, sandbox, model=None, crash_at=None, registry_root=None, max_usd=None):
+        self.folder, self.max_usd = Path(folder), max_usd
         self.folder.mkdir(parents=True, exist_ok=True)
         self.lock = open(self.folder / "lock", "w")
         fcntl.flock(self.lock, fcntl.LOCK_EX | fcntl.LOCK_NB)      # a second worker on the same data fails here
@@ -232,12 +232,23 @@ class Operator:
         spent = {r["agent"]: r["cost"] for r in self.db.all("SELECT agent,cost FROM usage WHERE day=?", day)}
         if spent.get(id, 0) >= agent["model"]["daily_cap_usd"] or sum(spent.values()) >= owner["daily_cost_cap_usd"]:
             raise Deferred(id)
+        total = self.db.one("SELECT coalesce(sum(cost),0) FROM usage")[0]
+        if self.max_usd is not None and total >= self.max_usd:
+            raise SpendLimit(f"${total:.4f} spent, limit ${self.max_usd}")
         prompt, data, manifest = context.build(agent, sources)
-        out, use = self.model.ask(agent, agent["instructions"].replace("{owner}", owner["name"]), prompt, data)
-        self.db.q("INSERT INTO usage VALUES(?,?,1,?,?,?) ON CONFLICT(day,agent) DO UPDATE SET calls=calls+1, tokens_in=tokens_in+excluded.tokens_in, tokens_out=tokens_out+excluded.tokens_out, cost=cost+excluded.cost",
-                  day, id, use["in"], use["out"], use["cost"])
+        try:
+            out, use = self.model.ask(agent, agent["instructions"].replace("{owner}", owner["name"]), prompt, data)
+        except ModelError as e:
+            if e.use:
+                self.count(id, e.use)
+            raise
+        self.count(id, use)
         self.trace.write("agent", agent=id, agent_version=agent["version"], context=manifest, model=use["model"], tokens_in=use["in"], tokens_out=use["out"], cost_usd=use["cost"], answer={k: v for k, v in out.items() if k != "free_line"}, **note)
         return out
+
+    def count(self, agent, use):
+        self.db.q("INSERT INTO usage VALUES(?,?,1,?,?,?) ON CONFLICT(day,agent) DO UPDATE SET calls=calls+1, tokens_in=tokens_in+excluded.tokens_in, tokens_out=tokens_out+excluded.tokens_out, cost=cost+excluded.cost",
+                  self.trace.at // DAY, agent, use["in"], use["out"], use["cost"])
 
     def payload(self, event):
         return json.loads(self.db.one("SELECT payload FROM events WHERE id=?", event)["payload"])

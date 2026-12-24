@@ -30,7 +30,7 @@ Run these from the repository root: the simulated market is found there.
 
 ## Models
 
-The recorded weeks use `scripted-1`: fixed rules in [models.py](src/operator_agent/models.py), not a language model. It makes runs repeatable and free, so a difference between two runs comes from the system. **It also means the results say nothing about how well a language model would write or read.** `--model chat` uses any OpenAI-compatible endpoint, set with `OPERATOR_MODEL_BASE`, `OPERATOR_MODEL_KEY` and `OPERATOR_MODEL`. Only its answer checking has been tested, against a fake server.
+The recorded weeks use `scripted-1`: fixed rules in [models.py](src/operator_agent/models.py), not a language model. It makes runs repeatable and free, so a difference between two runs comes from the system. **It also means the results say nothing about how well a language model would write or read.** `--model chat` uses any OpenAI-compatible endpoint, set in `.env` (copy [.env.example](.env.example)) and run with `uv run --env-file .env python -m operator_agent run --model chat --folder run-chat`. It stops at `--max-usd`, 2 by default. Only its answer checking has been tested, against a fake server.
 
 ## Credits
 
