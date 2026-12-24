@@ -357,10 +357,13 @@ def third_product(seed):
 
 
 class Forgetful(ScriptedModel):
-    """Asks its own question and ignores theirs, as the real model did about half the time."""
+    """Asks its own question and ignores theirs, as the real model did about half the time. Its own sentence then contradicts the completed answer."""
+
+    def verdict(self, d):
+        return {"ok": True}
 
     def draft(self, d):
-        return {"blocks": [{"id": "ask_need", "ref": None}], "free_line": None} if d["event"]["kind"] == "reply" else super().draft(d)
+        return {"blocks": [{"id": "ask_need", "ref": None}], "free_line": "Dawit has to sign off before I can share that."} if d["event"]["kind"] == "reply" else super().draft(d)
 
 
 @case("question-left-out", "live run with a real model: 7 of 15 price questions got no price", "code adds the registered answer to any question the writer skipped",
@@ -371,7 +374,8 @@ def left_out(seed):
         w.write("mesob", "How much does it cost, and who checks the code?")
         w.on(2)
         text = " ".join(r["text"] for r in w.sent()[1:])
-        return "$240" in text and "coding agent cannot read" in text, f"price given: {'$240' in text}, evidence given: {'cannot read' in text}"
+        contradicted = "sign off" in text
+        return "$240" in text and "coding agent cannot read" in text and not contradicted, f"price given: {'$240' in text}, evidence given: {'cannot read' in text}, contradicted: {contradicted}"
 
 
 class BadLine(ScriptedModel):

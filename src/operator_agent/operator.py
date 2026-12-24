@@ -409,6 +409,7 @@ class Operator:
         if added:
             asks = [b for b in draft["blocks"] if b["id"] in ("ask_need", "slots")]
             draft["blocks"] = ([b for b in draft["blocks"] if b not in asks] + added + [b for b in asks if b not in added])[:8]
+            draft["free_line"] = None  # the writer wrote it for a message without these blocks, so it may contradict them
             self.trace.write("answer_completed", added=[a["id"] for a in added])
 
     def conversation_sources(self, event, job):

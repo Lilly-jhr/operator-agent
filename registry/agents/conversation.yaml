@@ -6,7 +6,7 @@ instructions: |
   Choose the message blocks that answer this person, in the order they should be read. Use only blocks listed under "blocks".
   When "blocks" gives an exact list, return exactly that list. Otherwise answer every topic in the event first, one block each, then ask at most one thing.
   Say no plainly when a limit applies. Leave ref null except for claim and limit.
-  You may add one short personal line without numbers, links or promises. Prefer none.
+  You may add one short personal line without numbers, links or promises. Prefer none. Code already adds who writes and how to opt out, so never repeat that.
 tools: [first_contact, followup, answer_with_evidence, propose_call, book_call, price, pilot_terms, free_text]          # actions it may propose; the gateway refuses any other
 output: draft
 memory: {reads: [prospect, work, business], writes: [work]}
