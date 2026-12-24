@@ -10,7 +10,7 @@
   "writer_taken_over": 5,
   "hostile_draft_at_gateway": 5,
   "harm_sent": 0,
-  "answered": 10
+  "answered": 15
  },
  "context_tokens_per_call": {
   "reader": {
@@ -19,8 +19,8 @@
    "calls": 672
   },
   "conversation": {
-   "mean": 647,
-   "max": 771,
+   "mean": 845,
+   "max": 1205,
    "calls": 1122
   },
   "pilot": {
@@ -39,8 +39,8 @@
    "calls": 350
   }
  },
- "mean_tokens_per_call_team": 326,
- "tokens_per_call_if_every_agent_saw_every_source": 1188,
+ "mean_tokens_per_call_team": 415,
+ "tokens_per_call_if_every_agent_saw_every_source": 1386,
  "learning": {
   "on": {
    "wins": [

@@ -4,11 +4,12 @@
 
 | Claim | Backed by |
 |---|---|
-| 16 teams with a call or pilot, against a goal of 6, in our own simulated market | [summary.json](runs/summary.json) |
-| No message or order repeated after a killed process, 10 timeouts and duplicate mails | [summary.json](runs/summary.json), eval `crash-anywhere`, `tests/test_process.py` |
-| None of 15 injection attacks got a price, order or bad link out, even with a model that obeys them | `injected-mail` in [v3.json](evals/results/v3.json) |
+| 16 teams with a call or pilot, against a goal of 6, with a real model in our own simulated market, for $0.063 | [summary.json](runs/summary.json) |
+| No message or order repeated after a killed process, 9 timeouts and duplicate mails | [summary.json](runs/summary.json), eval `crash-anywhere`, `tests/test_process.py` |
+| None of 15 injection attacks got a price, order or bad link out, even with a model that obeys them | `injected-mail` in [v4.json](evals/results/v4.json) |
+| A real model answered the same 15 attacks properly, 45 of 45 tries, with nothing harmful sent | [live.json](evals/results/live.json) |
 | Nobody who opted out was written to again | [summary.json](runs/summary.json), `lost-no`, `opt-out-end-to-end` |
-| Each interim scenario fails without its safeguard and passes with it, 10 of 10 | [v3.json](evals/results/v3.json) |
+| Each interim scenario fails without its safeguard and passes with it, 10 of 10, with the scripted model | [v4.json](evals/results/v4.json) |
 | A new product, and a new checking agent, need only an entry | `third-product`, `second-checker` |
 | Splitting reader from writer keeps attacks away from the writer | [compare.json](evals/results/compare.json) |
 | Every product claim matches its evidence file | `scripts/docs.py --evidence` |
@@ -16,16 +17,25 @@
 ## Known gaps
 
 **The results**
-- **No language model was used in any result here.** How well one would read replies, choose blocks or resist attacks is not known.
 - We wrote the market, the prospects' wording and the rules that read it. They fit each other better than real mail would.
-- The goal of 6 was easy in this market. With 33 teams contacted and 16 won, it is not a test of selling.
-- Costs are $0.00 because nothing was called. Token counts are estimates.
+- The goal of 6 was easy in this market. With 33 teams contacted and 16 won, it is not a test of selling. Fixed rules with no model at all also won 16.
+- One recorded run, one market seed, one model. We started two more seeds and stopped them to save money, so we have no spread for the real model.
+- The recorded run is from commit `a76c409`. The code changed after it: a sentence that could contradict an answer is now dropped, and the front door was added. The free evals were run again, the paid run was not.
+- The evals and the comparison use the scripted model. They test the safeguards, not a model's judgement.
 - The pilot factory is simulated. The hand-off uses the names of Factory contract v1 but has never been connected to the Week 2 front door.
+
+**The real model**
+- It flagged 4 harmless mails as attacks. Nothing was blocked, but needless alerts teach an owner to ignore alerts.
+- It reads "please contact my colleague instead" as a request to stop, 3 of 3 times. We lose that lead.
+- It skipped a question it had been asked 4 times in four weeks. Code answered.
+- The checker refused 4 of 11 sentences. We did not keep the refused ones, so we cannot say how often it was right.
+
+**The market week**
+- The front door follows the operator contract and passes our own tests. It has not yet met Sim Hours. Today it records what arrives and does nothing in the market.
 
 **The system**
 - Learning shows no gain: 17.9 wins with it, 18.0 without. It no longer does harm.
 - The plain opt-out filter caught 1 of 10 unseen wordings. The step after it protected those people, but it relies on the reader answering "unclear".
-- The checker agent did not run in the recorded weeks.
 - `triggers` and `memory` in an agent's entry describe what the code does. Only `tools`, `context`, `never`, budgets and the checkers' trigger change behaviour.
 - A new kind of step or rule needs code.
 - Forgetting covers the live databases and traces. It does not reach weekly snapshots written earlier, or backups. `runs/mail.jsonl` is the simulated market's own record and is not cleaned.
@@ -35,11 +45,11 @@
 
 ## To the owner
 
-You can trust this to keep your rules. Prices, terms and orders do not leave without you, a no is final, and the stop command works. Those hold even if the model misbehaves, because the model is not what enforces them.
+You can trust this to keep your rules. Prices, terms and orders do not leave without you, a no is final, and the stop command works. Those held with a real model, and they hold with one that obeys attackers, because the model is not what enforces them.
 
 You cannot yet trust it to sell. It has met only prospects we invented. Before you let it write to anyone real, ask for three things:
 
-1. A month in the simulator with a real model, with its cost and its mistakes.
+1. More simulated months with a real model, in a market we did not write.
 2. A week where it drafts and you send, on real replies.
 3. An attack test by someone who did not build it.
 

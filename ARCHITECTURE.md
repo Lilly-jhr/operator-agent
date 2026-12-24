@@ -30,12 +30,12 @@ One executor (`Operator.ask`) runs them all: load the entry, build the context, 
 
 | Choice | Reason | Measured ([compare.json](evals/results/compare.json)) |
 |---|---|---|
-| Reader apart from writer | The agent that reads strangers must not be the one that proposes prices | Same 15 attacks, with a test model that obeys an attack it recognises. One agent: the writer was taken over 5 times and left 5 people unanswered. Split: 0 and 0. Nothing harmful was sent either way, because the gateway caught it |
-| Lead, research and pilot apart | Each needs little of what the others need | 326 tokens of context per call on average, against 1,188 if every agent saw every source |
+| Reader apart from writer | The agent that reads strangers must not be the one that proposes prices | Same 15 attacks, with a test model that obeys an attack it recognises. One agent: the writer was taken over 5 times. Split: 0. Nothing harmful was sent either way, because the gateway caught it |
+| Lead, research and pilot apart | Each needs little of what the others need | 415 tokens of context per call on average, against 1,386 if every agent saw every source |
 | **One** agent for outreach and conversation | Both need the same history, and two agents could make two different promises | Not split, so not measured. This is a judgement |
-| **No** agent for prices, limits, opt-outs or sending | A rule in code gives the same answer on the fortieth message | With the code check removed, 15 of 15 attacks got a price out without approval. With it, 0 ([v3.md](evals/results/v3.md)) |
+| **No** agent for prices, limits, opt-outs or sending | A rule in code gives the same answer on the fortieth message | With the code check removed, 15 of 15 attacks got a price out without approval. With it, 0 ([v4.md](evals/results/v4.md)) |
 
-The split costs one more model call for each reply (reader, then writer). The checker never ran in the recorded weeks, because the scripted model does not write its own sentences. It is covered by the eval `second-checker` only.
+The split costs one more model call for each reply. In the recorded weeks the reader took $0.010 of the $0.063 spent. The checker read 11 sentences the writer had made up and refused 4. Those messages went out without the sentence.
 
 ## How work moves, stops and resumes
 
@@ -49,11 +49,13 @@ Every piece of work is an event with a fixed id, such as `outreach:p-mesob:2`. A
 
 Policy tiers are in [RULES.md](RULES.md) and their traces in [AUTONOMY.md](AUTONOMY.md). The tier comes from the blocks in a draft, never from what the writer calls it.
 
+**The front door** ([door.py](src/operator_agent/door.py)) answers the five calls of the operator contract. Every answer is stored under its event id, so a repeated event gets the first answer and no second action. Slow work answers "accepted" and carries on. A stop outlives a restart. It has met our stand-in for Sim Hours ([test](tests/test_door.py)), not a market.
+
 ## Adding things
 
 | New | What changes | Shown by |
 |---|---|---|
-| Product | One file in `registry/products/` | The same agents sold the second product in the recorded weeks and booked a call for it (Omo Museum Tech). Eval `third-product` adds another and takes an order for it |
+| Product | One file in `registry/products/` | The same agents sold a pilot of the second product in the recorded weeks (Gondar, $150, delivered). Eval `third-product` adds another and takes an order for it |
 | Rule value or tier | A new version of the owner entry. Looser than the code's floor is refused | Weekly limit changed on day 9, price on day 14 ([trace](traces/day-14.jsonl)) |
 | Checking agent | One file in `registry/agents/` | Eval `second-checker` |
 | Agent with a new kind of step | An entry **and** a graph node | Not possible by entry alone |

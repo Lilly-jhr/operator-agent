@@ -1,21 +1,23 @@
 # Context
 
-Each agent's recipe is the `context` list in its [registry entry](registry/agents/). [context.py](src/operator_agent/context.py) builds the prompt from it and writes to the trace what went in, how large it was and what was left out. Sizes are estimates at four characters to a token.
+Each agent's recipe is the `context` list in its [registry entry](registry/agents/). [context.py](src/operator_agent/context.py) builds the prompt from it and writes to the trace what went in, how large it was and what was left out. Sizes are estimates at four characters to a token. The model is billed for more, because instructions and the answer format come on top: 1,701 tokens for an average conversation call that carries 837 of context.
 
 ## What each agent sees
 
-Measured sizes are over ten simulated runs of four weeks ([compare.json](evals/results/compare.json)).
+Measured in the recorded weeks, from the [traces](traces/).
 
 | Agent | Sources (budget in tokens) | Never cut | Mean / largest | Writes | Kept out |
 |---|---|---|---|---|---|
-| lead | goal 200, rules 700, pipeline counts 400, last forecast 200, candidates 1500 | goal, rules | 596 / 804 | plan, forecast | mail, personal data, evidence |
+| lead | goal 200, rules 700, pipeline counts 400, last forecast 200, candidates 1500 | goal, rules | 592 / 804 | plan, forecast | mail, personal data, evidence |
 | research | product fit 500, **public page 800** | product fit | 116 / 123 | product and signal | prices, other teams, rules |
-| reader | **one mail 900** | - | 30 / 57 | need, budget, who decides, promise date | everything else |
-| conversation | rules 700, promises 400, offer 1200, person 400, event 300, history 800 | rules, promises, offer, event | 647 / 771 | a draft | raw mail, other prospects, pipeline |
-| checker | **one line 100**, claims 600 | claims | did not run | yes or no | who it is for, and why |
+| reader | **one mail 900** | - | 29 / 54 | need, budget, who decides, promise date | everything else |
+| conversation | rules 700, promises 400, offer 1200, message blocks 900, person 400, event 300, history 800 | rules, promises, offer, blocks, event | 837 / 1,189 | a draft | raw mail, other prospects, pipeline |
+| checker | **one line 100**, claims 600 | claims | 157 / 166 | yes or no | who it is for, and why |
 | pilot | order 300, promises 400 | order, promises | 8 / 8 | tell or not | prices, other orders |
 
-**Bold** sources come from outside. They are cleaned of hidden characters and comments and put between random markers. The conversation agent never sees them. Its history reads "they wrote: question price", not the words.
+The list of message blocks was added after the first try with a real model. It had been given block names without being told when each one applies.
+
+**Bold** sources come from outside, or from a model's own invention. They are cleaned of hidden characters and comments and put between random markers. The conversation agent never sees them. Its history reads "they wrote: question price", not the words.
 
 ## One place for each shared fact
 

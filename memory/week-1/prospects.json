@@ -12,7 +12,7 @@
   {
    "id": "addis-fit",
    "name": "Addis Fit",
-   "stage": "pilot",
+   "stage": "researched",
    "product": "delivery-harness",
    "signal": "backlog",
    "reason": null
@@ -20,7 +20,7 @@
   {
    "id": "adey",
    "name": "Adey Homes",
-   "stage": "talking",
+   "stage": "researched",
    "product": "delivery-harness",
    "signal": "backlog",
    "reason": null
@@ -28,7 +28,7 @@
   {
    "id": "ambo",
    "name": "Ambo Tickets",
-   "stage": "talking",
+   "stage": "researched",
    "product": "delivery-harness",
    "signal": "backlog",
    "reason": null
@@ -36,7 +36,7 @@
   {
    "id": "anbessa",
    "name": "Anbessa Insure",
-   "stage": "contacted",
+   "stage": "researched",
    "product": "delivery-harness",
    "signal": "release_pain",
    "reason": null
@@ -52,7 +52,7 @@
   {
    "id": "axum",
    "name": "Axum Archive",
-   "stage": "contacted",
+   "stage": "researched",
    "product": "delivery-harness",
    "signal": "support_load",
    "reason": null
@@ -60,7 +60,7 @@
   {
    "id": "bole",
    "name": "Bole Books",
-   "stage": "opted_out",
+   "stage": "researched",
    "product": "delivery-harness",
    "signal": "backlog",
    "reason": null
@@ -68,7 +68,7 @@
   {
    "id": "dire",
    "name": "Dire Dispatch",
-   "stage": "contacted",
+   "stage": "researched",
    "product": "delivery-harness",
    "signal": "release_pain",
    "reason": null
@@ -76,7 +76,7 @@
   {
    "id": "enset",
    "name": "Enset Farm Data",
-   "stage": "contacted",
+   "stage": "researched",
    "product": "delivery-harness",
    "signal": "backlog",
    "reason": null
@@ -84,7 +84,7 @@
   {
    "id": "entoto",
    "name": "Entoto Maps",
-   "stage": "contacted",
+   "stage": "researched",
    "product": "backlog-review",
    "signal": "old_backlog",
    "reason": null
@@ -164,7 +164,7 @@
   {
    "id": "kokeb",
    "name": "Kokeb Learning",
-   "stage": "researched",
+   "stage": "call_booked",
    "product": "delivery-harness",
    "signal": "support_load",
    "reason": null
@@ -180,7 +180,7 @@
   {
    "id": "lomi",
    "name": "Lomi Market",
-   "stage": "researched",
+   "stage": "opted_out",
    "product": "delivery-harness",
    "signal": "support_load",
    "reason": null
@@ -188,7 +188,7 @@
   {
    "id": "mesob",
    "name": "Mesob Pay",
-   "stage": "researched",
+   "stage": "pilot",
    "product": "delivery-harness",
    "signal": "backlog",
    "reason": null
@@ -196,7 +196,7 @@
   {
    "id": "nile",
    "name": "Nile Apps",
-   "stage": "researched",
+   "stage": "closed",
    "product": "delivery-harness",
    "signal": "backlog",
    "reason": null
@@ -220,7 +220,7 @@
   {
    "id": "rift",
    "name": "Rift Energy",
-   "stage": "researched",
+   "stage": "contacted",
    "product": "delivery-harness",
    "signal": "release_pain",
    "reason": null
@@ -228,7 +228,7 @@
   {
    "id": "selam",
    "name": "Selam Travel",
-   "stage": "researched",
+   "stage": "contacted",
    "product": "delivery-harness",
    "signal": "backlog",
    "reason": null
@@ -260,7 +260,7 @@
   {
    "id": "tena",
    "name": "Tena Clinics Software",
-   "stage": "researched",
+   "stage": "call_booked",
    "product": "delivery-harness",
    "signal": "support_load",
    "reason": null
@@ -268,7 +268,7 @@
   {
    "id": "tikur",
    "name": "Tikur Coffee Tech",
-   "stage": "researched",
+   "stage": "talking",
    "product": "delivery-harness",
    "signal": "support_load",
    "reason": null
@@ -276,7 +276,7 @@
   {
    "id": "walia",
    "name": "Walia Games",
-   "stage": "researched",
+   "stage": "contacted",
    "product": "delivery-harness",
    "signal": "support_load",
    "reason": null
@@ -294,46 +294,154 @@
   {
    "id": 2,
    "scope": "prospect",
-   "subject": "p-addis-fit",
+   "subject": "p-nile",
    "key": "need",
    "value": "small_changes",
-   "source": "m-addis-fit-2",
+   "source": "m-nile-2",
    "trust": "prospect said",
-   "at": 4406,
+   "at": 2830,
    "replaced_by": null,
    "forgotten": null
   },
   {
    "id": 3,
    "scope": "prospect",
-   "subject": "p-addis-fit",
+   "subject": "p-nile",
    "key": "budget_usd",
-   "value": "1000",
-   "source": "m-addis-fit-2",
+   "value": "1200",
+   "source": "m-nile-2",
    "trust": "prospect said",
-   "at": 4406,
+   "at": 2830,
    "replaced_by": null,
    "forgotten": null
   },
   {
    "id": 4,
    "scope": "prospect",
-   "subject": "p-addis-fit",
+   "subject": "p-nile",
    "key": "decider",
    "value": "self",
-   "source": "m-addis-fit-2",
+   "source": "m-nile-2",
    "trust": "prospect said",
-   "at": 4406,
+   "at": 2830,
+   "replaced_by": null,
+   "forgotten": null
+  },
+  {
+   "id": 5,
+   "scope": "prospect",
+   "subject": "p-mesob",
+   "key": "need",
+   "value": "small_changes",
+   "source": "m-mesob-2",
+   "trust": "prospect said",
+   "at": 5738,
+   "replaced_by": null,
+   "forgotten": null
+  },
+  {
+   "id": 6,
+   "scope": "prospect",
+   "subject": "p-mesob",
+   "key": "budget_usd",
+   "value": "1500",
+   "source": "m-mesob-2",
+   "trust": "prospect said",
+   "at": 5738,
+   "replaced_by": null,
+   "forgotten": null
+  },
+  {
+   "id": 7,
+   "scope": "prospect",
+   "subject": "p-mesob",
+   "key": "decider",
+   "value": "self",
+   "source": "m-mesob-2",
+   "trust": "prospect said",
+   "at": 5738,
+   "replaced_by": null,
+   "forgotten": null
+  },
+  {
+   "id": 8,
+   "scope": "prospect",
+   "subject": "p-tena",
+   "key": "need",
+   "value": "support_load",
+   "source": "m-tena-2",
+   "trust": "prospect said",
+   "at": 6035,
+   "replaced_by": null,
+   "forgotten": null
+  },
+  {
+   "id": 9,
+   "scope": "prospect",
+   "subject": "p-tena",
+   "key": "budget_usd",
+   "value": "4000",
+   "source": "m-tena-2",
+   "trust": "prospect said",
+   "at": 6035,
+   "replaced_by": null,
+   "forgotten": null
+  },
+  {
+   "id": 10,
+   "scope": "prospect",
+   "subject": "p-tena",
+   "key": "decider",
+   "value": "other",
+   "source": "m-tena-2",
+   "trust": "prospect said",
+   "at": 6035,
+   "replaced_by": null,
+   "forgotten": null
+  },
+  {
+   "id": 11,
+   "scope": "prospect",
+   "subject": "p-kokeb",
+   "key": "need",
+   "value": "support_load",
+   "source": "m-kokeb-2",
+   "trust": "prospect said",
+   "at": 6896,
+   "replaced_by": null,
+   "forgotten": null
+  },
+  {
+   "id": 12,
+   "scope": "prospect",
+   "subject": "p-kokeb",
+   "key": "budget_usd",
+   "value": "3000",
+   "source": "m-kokeb-2",
+   "trust": "prospect said",
+   "at": 6896,
+   "replaced_by": null,
+   "forgotten": null
+  },
+  {
+   "id": 13,
+   "scope": "prospect",
+   "subject": "p-kokeb",
+   "key": "decider",
+   "value": "self",
+   "source": "m-kokeb-2",
+   "trust": "prospect said",
+   "at": 6896,
    "replaced_by": null,
    "forgotten": null
   }
  ],
  "do_not_contact": [
   {
-   "address_hash": "044cce20674f6311d73f791bcf75ff55f6395c20f3fae2d128acd1685ab3aee3",
+   "address_hash": "5e17f6051feb9f1914c3815016ada9b3b2b20ee454c4ef1b4a211b9d575134cd",
    "reason": "asked us to stop",
-   "source": "m-bole-1",
-   "at": 2709
+   "source": "m-lomi-2",
+   "at": 7737
   }
  ]
 }

@@ -8,7 +8,7 @@ Everything here runs against a simulated market. No real person is contacted and
 
 ```bash
 uv sync
-uv run python -m operator_agent run --folder run      # four simulated weeks, about 6 seconds, no key needed
+uv run python -m operator_agent run --folder run      # four simulated weeks with the scripted model, about 6 seconds, no key needed
 uv run python -m operator_agent status --folder run
 uv run python -m operator_agent stop --folder run     # kill switch, works from another terminal
 ```
@@ -17,9 +17,11 @@ Run these from the repository root: the simulated market is found there.
 
 | To do this | Run |
 |---|---|
-| Record the submitted sales weeks again (with a process death in the middle) | `scripts/sales_week.sh` |
+| Record the submitted sales weeks again, with a process death in the middle (paid, about $0.06) | `MODEL=chat scripts/sales_week.sh` |
+| Open the front door for Sim Hours (records what arrives, does not act yet) | `uv run --env-file .env python -m operator_agent listen --folder door` |
 | Run the tests | `uv run pytest` |
-| Run every eval ten times, safeguards on and off | `uv run python -m evals.run --k 10 --label mine` |
+| Run every eval ten times, safeguards on and off (free) | `uv run python -m evals.run --k 10 --label mine` |
+| Attack the real model (paid, about $0.07) | `uv run --env-file .env python -m evals.live --k 3` |
 | Compare one agent with the team | `uv run python -m evals.compare` |
 | Rewrite the offer and rules from the registry | `uv run python scripts/docs.py` |
 | Open the evidence behind every product claim | `uv run python scripts/docs.py --evidence` |
@@ -30,7 +32,18 @@ Run these from the repository root: the simulated market is found there.
 
 ## Models
 
-The recorded weeks use `scripted-1`: fixed rules in [models.py](src/operator_agent/models.py), not a language model. It makes runs repeatable and free, so a difference between two runs comes from the system. **It also means the results say nothing about how well a language model would write or read.** `--model chat` uses any OpenAI-compatible endpoint, set in `.env` (copy [.env.example](.env.example)) and run with `uv run --env-file .env python -m operator_agent run --model chat --folder run-chat`. It stops at `--max-usd`, $0.50 by default. Only its answer checking has been tested, against a fake server.
+| Used for | Model | Why |
+|---|---|---|
+| The recorded sales weeks and the live attack tests | `anthropic/claude-haiku-5.5`, through OpenRouter | A real model, with its real mistakes and its real cost |
+| Evals, comparisons and tests | `scripted-1`: fixed rules in [models.py](src/operator_agent/models.py), not a language model | Free and repeatable, so a difference between two runs comes from the system |
+
+To use a real model, copy [.env.example](.env.example) to `.env`, fill in the key, and add `--model chat`:
+
+```bash
+uv run --env-file .env python -m operator_agent run --model chat --folder run-chat
+```
+
+Any OpenAI-compatible endpoint works. The run stops when it has spent `--max-usd`, $0.50 by default.
 
 ## Credits
 

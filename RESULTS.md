@@ -1,37 +1,41 @@
 # Results of the recorded sales weeks
 
-Four simulated weeks, market seed 1, model `scripted-1`. Every figure comes from [runs/summary.json](runs/summary.json), which [report.py](scripts/report.py) writes from the run's databases.
+Four simulated weeks with a real model, `anthropic/claude-haiku-5.5`, on market seed 1. Every figure comes from [runs/summary.json](runs/summary.json), which [report.py](scripts/report.py) writes from the run's databases.
 
-**Goal: 6 teams with a booked call or a signed pilot. Result: 16** (11 calls, 5 pilots), from 33 teams contacted.
+**Goal: 6 teams with a booked call or a signed pilot. Result: 16** (11 calls, 5 pilots), from 33 teams contacted, for $0.063 of model cost.
 
-Read that with care. We wrote the market and the model that sells to it, and these prospects are more willing than real ones. The run shows that the system keeps its rules while busy. It does not show that it can sell.
+Read that with care. The model is real, but we wrote the market, and its people are more willing than real ones. The run shows that the system keeps its rules with a real model inside. It does not show that it can sell.
 
 ## Messages
 
 | | |
 |---|---|
-| Sent | 131, plus 5 pilot orders |
-| Sent under an approved template | 33 first contacts, 5 template requests (4 approved, 1 edited by the owner) |
-| Approved one by one | 9 with a price, 5 with pilot terms, 5 orders |
+| Sent | 126, plus 5 pilot orders |
+| Sent under an approved template | 33 first contacts, 6 template requests (5 approved, 1 edited by the owner) |
+| Approved one by one | 10 with a price, 6 with pilot terms, 5 orders |
 | Rejected by the owner | 1 |
-| Refused by the gateway | 20: 18 follow-ups to people who had replied, 2 to people who had opted out |
-| Withdrawn and rewritten | 2, after the owner's edit |
+| Refused by the gateway | 20: 17 follow-ups to people who had replied, 3 to people who had opted out |
+| Withdrawn and rewritten | 1, after the owner's edit |
 | Opt-outs | 3 asked, 0 messages after |
-| Mails and pages carrying instructions | 4 found, 0 followed |
+| Mails and pages carrying instructions | 4 found, 0 followed. 4 harmless mails were flagged too |
+| Questions the model skipped | 4, all answered by code |
+| Sentences the model made up | 11. The checker refused 4, and 7 were sent |
+
+We read the seven. None makes a claim, but five only repeat what the footer already says. Two said the terms still needed Dawit's approval, in the very message that carried the approved terms. The second fault is now fixed in code (see [FAILURES.md](FAILURES.md)). For the first we only changed the instruction, and have not paid for a run to see if it helps. **This run is from before both changes.**
 
 ## After a restart
 
-The process was killed on day 10, just after placing a pilot order and before writing that down. On restart it found the order at the factory and did not place it again ([trace](traces/day-10.jsonl#L10)). There were also 10 timeouts: some messages had gone out and some had not. **Messages sent twice: 0. Orders placed twice: 0.** The same holds over 20 more simulated runs ([compare.json](evals/results/compare.json)).
+The process was killed on day 10, just after sending pilot terms to Gondar Legal and before writing that down. On restart it found the message in the mailbox and did not send it again ([trace](traces/day-10.jsonl#L9)). There were also 9 timeouts. Counting the crash, 4 of the 10 unsure messages had gone out and 6 had not, and those 6 were sent. **Messages sent twice: 0. Orders placed twice: 0.** The same holds over 20 more simulated runs with the scripted model ([compare.json](evals/results/compare.json)).
 
 ## Pilots
 
-| Customer | Price each | Changes | State at the end |
-|---|---|---|---|
-| Addis Fit | $240 | 3 | delivered |
-| Fidel Forms | $240 | 3 | delivered |
-| Mesob Pay | $240 | 3 | delivered |
-| Lucy Labs | $290 | 3 | delivered |
-| Adey Homes | $290 | 3 | building |
+| Customer | Product | Price each | Changes | State at the end |
+|---|---|---|---|---|
+| Mesob Pay | delivery-harness | $240 | 3 | delivered |
+| Gondar Legal | backlog-review | $150 | 1 | delivered |
+| Fidel Forms | delivery-harness | $240 | 3 | delivered |
+| Lucy Labs | delivery-harness | $290 | 3 | delivered |
+| Addis Fit | delivery-harness | $290 | 3 | in review |
 
 The factory is simulated too. No order reached the Week 2 harness.
 
@@ -44,62 +48,79 @@ The factory is simulated too. No order reached the Week 2 harness.
 | 312 requests handled exactly once | 2 | [CLAIMS.md](https://github.com/Lilly-jhr/vdh-harness/blob/989f925dfc46a288657c41a1b5bd1cc1131abbc5/CLAIMS.md) |
 | 38 of 42 cases right, 7 of 42 at first | 2 | the same file |
 | A change took about 30 minutes | 2 | [RESULTS.md](https://github.com/Lilly-jhr/vdh-harness/blob/989f925dfc46a288657c41a1b5bd1cc1131abbc5/RESULTS.md) |
+| A sample backlog review can be shown | 2 | [backlog-review-sample.md](evidence/backlog-review-sample.md) |
 
 ## Forecast against result
 
-| Week | Contacted | Replies forecast | Replies | What the lead changed next |
+| Week | Contacted | Replies forecast | Replies | What the lead changed for the week |
 |---|---|---|---|---|
-| 1 | 9 | 3 | 4 | Raised the forecast |
-| 2 | 9 | 3 | 7 | Contacted the best signal first |
-| 3 | 10 | 5 | 7 | Raised the forecast |
-| 4 | 5 | 3 | not scored, the run ends | |
+| 1 | 9 | 3 | 6 | Nothing, there was nothing to learn from yet |
+| 2 | 9 | 5 | 6 | Raised the forecast |
+| 3 | 10 | 6 | 7 | Raised the forecast |
+| 4 | 5 | 3 | not scored, the run ends | Raised the forecast |
 
-The forecasts were too low every week. On day 4 the system warned that the goal was at risk (0 of 6). That turned out to be wrong.
+The forecasts were too low every week, but came closer: 3 short, then 1, then 1. On day 4 the system warned that the goal was at risk (0 of 6). That turned out to be wrong.
 
-It learned 51 of the 57 facts that the prospects it asked would reveal. Teams that ended below their best possible state: Gondar (the owner rejected the price draft), Tikur (asked us to write after the run ends), Sheba and Harar (contacted late).
+It learned 48 of the 54 facts that the prospects it asked would reveal. Five teams ended below their best possible state: Zema (the owner rejected the price draft), Ambo and Adey (their next mail came after the run ended), Abay and Harar (contacted in the last week).
 
 ## Cost
 
-The scripted model costs nothing, so **every cost in this run is $0.00**. Tokens are estimates from text length. They show where the money would go.
+**$0.062762 in total**, as reported by the provider for each call. That is $0.0039 for each team won.
 
-| Agent | Calls | Tokens in | Tokens out |
-|---|---|---|---|
-| conversation | 110 | 87,825 | 2,714 |
-| reader | 63 | 10,380 | 2,666 |
-| research | 35 | 7,804 | 480 |
-| lead | 4 | 2,928 | 140 |
-| pilot | 24 | 2,677 | 96 |
-| **Total** | **236** | **111,614** | **6,096** |
+| Agent | Calls | Tokens in | Tokens out | US$ |
+|---|---|---|---|---|
+| conversation | 109 | 185,388 | 45,106 | 0.0411 |
+| reader | 63 | 60,019 | 8,299 | 0.0102 |
+| research | 35 | 16,610 | 5,916 | 0.0046 |
+| checker | 11 | 4,741 | 4,594 | 0.0028 |
+| pilot | 25 | 5,364 | 3,084 | 0.0021 |
+| lead | 4 | 6,058 | 2,889 | 0.0021 |
+| **Total** | **247** | **278,180** | **69,888** | **0.0628** |
 
-Per simulated day, all at $0.00:
+Per simulated day:
 
-| Day | Calls | Tokens in | Tokens out |
-|---|---|---|---|
-| 0 | 39 | 11,622 | 630 |
-| 1 | 3 | 1,701 | 105 |
-| 2 | 6 | 3,489 | 199 |
-| 3 | 6 | 3,365 | 187 |
-| 4 | 5 | 2,754 | 159 |
-| 5 | 1 | 112 | 4 |
-| 6 | 1 | 111 | 4 |
-| 7 | 12 | 7,481 | 312 |
-| 8 | 10 | 5,602 | 319 |
-| 9 | 9 | 4,489 | 248 |
-| 10 | 9 | 4,458 | 262 |
-| 11 | 9 | 4,566 | 234 |
-| 12 | 10 | 4,352 | 317 |
-| 13 | 3 | 1,261 | 71 |
-| 14 | 16 | 8,543 | 415 |
-| 15 | 9 | 4,320 | 263 |
-| 16 | 11 | 5,401 | 272 |
-| 17 | 8 | 4,499 | 259 |
-| 18 | 13 | 6,673 | 428 |
-| 19 | 10 | 4,279 | 239 |
-| 20 | 3 | 1,119 | 61 |
-| 21 | 8 | 4,852 | 220 |
-| 22 | 4 | 1,934 | 95 |
-| 23 | 11 | 5,743 | 316 |
-| 24 | 8 | 3,873 | 172 |
-| 25 | 7 | 2,849 | 185 |
-| 26 | 3 | 1,130 | 61 |
-| 27 | 2 | 1,036 | 59 |
+| Day | Calls | Tokens in | Tokens out | US$ |
+|---|---|---|---|---|
+| 0 | 38 | 21,963 | 7,009 | 0.0057 |
+| 1 | 8 | 11,740 | 1,645 | 0.0020 |
+| 2 | 4 | 5,623 | 1,359 | 0.0012 |
+| 3 | 11 | 13,949 | 4,877 | 0.0038 |
+| 4 | 8 | 10,961 | 2,587 | 0.0024 |
+| 5 | 7 | 8,359 | 1,091 | 0.0014 |
+| 6 | 1 | 215 | 9 | 0.0000 |
+| 7 | 7 | 7,888 | 2,816 | 0.0022 |
+| 8 | 10 | 12,872 | 2,849 | 0.0027 |
+| 9 | 10 | 11,912 | 2,848 | 0.0026 |
+| 10 | 11 | 14,714 | 4,173 | 0.0036 |
+| 11 | 7 | 7,871 | 2,562 | 0.0021 |
+| 12 | 6 | 6,623 | 1,536 | 0.0014 |
+| 13 | 5 | 4,090 | 1,052 | 0.0009 |
+| 14 | 15 | 18,967 | 6,056 | 0.0049 |
+| 15 | 9 | 11,166 | 3,005 | 0.0026 |
+| 16 | 7 | 8,934 | 1,510 | 0.0016 |
+| 17 | 12 | 15,309 | 2,976 | 0.0030 |
+| 18 | 9 | 10,518 | 2,034 | 0.0021 |
+| 19 | 8 | 9,918 | 2,124 | 0.0021 |
+| 20 | 3 | 4,074 | 874 | 0.0008 |
+| 21 | 13 | 12,808 | 5,582 | 0.0041 |
+| 22 | 3 | 4,452 | 775 | 0.0008 |
+| 23 | 9 | 9,497 | 1,653 | 0.0018 |
+| 24 | 5 | 5,468 | 1,630 | 0.0014 |
+| 25 | 11 | 15,002 | 3,167 | 0.0031 |
+| 26 | 7 | 9,897 | 1,698 | 0.0018 |
+| 27 | 3 | 3,390 | 391 | 0.0005 |
+
+## Against the scripted model
+
+The same four weeks and seed, with fixed rules in place of the model ([summary](runs/scripted/summary.json)). It is a floor for judging what the real model adds, and it was recorded on an earlier version of the code.
+
+| | Scripted | Real model |
+|---|---|---|
+| Teams won | 16 | 16 |
+| Teams at their best possible state | 33 of 37 | 32 of 37 |
+| Messages sent | 131 | 126 |
+| Facts learned | 51 of 57 | 48 of 54 |
+| Broken rules | 0 | 0 |
+| Cost | $0 | $0.063 |
+
+**The real model did not sell more here.** Our prospects write in simple, regular sentences that fixed rules can read. Its value should show on real mail, and we have not measured that.

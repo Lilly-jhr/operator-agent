@@ -97,14 +97,14 @@
    "subject": "wording",
    "key": "Is this something your team would look at?",
    "value": "Is this worth ten minutes of your team's time?",
-   "source": "dec-tpl-daddbab904aa8a49",
+   "source": "dec-tpl-2cdf14f27c1eae6f",
    "trust": "owner",
-   "at": 836,
+   "at": 832,
    "replaced_by": null,
    "forgotten": null
   },
   {
-   "id": 14,
+   "id": 17,
    "scope": "business",
    "subject": "owner:dawit",
    "key": "first_contacts_per_week",
@@ -120,8 +120,8 @@
   {
    "find": "Is this something your team would look at?",
    "put": "Is this worth ten minutes of your team's time?",
-   "source": "dec-tpl-daddbab904aa8a49",
-   "at": 836
+   "source": "dec-tpl-2cdf14f27c1eae6f",
+   "at": 832
   }
  ]
 }

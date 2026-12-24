@@ -1,0 +1,388 @@
+{
+ "goal": {
+  "target": 6,
+  "calls": 11,
+  "pilots": 5,
+  "teams_won": 16
+ },
+ "teams": {
+  "total": 37,
+  "stages": {
+   "call_booked": 11,
+   "closed": 3,
+   "contacted": 9,
+   "no_fit": 4,
+   "opted_out": 3,
+   "pilot": 5,
+   "talking": 2
+  },
+  "reached_best_state": 33,
+  "missed": {
+   "tikur": {
+    "best": "call",
+    "ended": "talking"
+   },
+   "harar": {
+    "best": "closed",
+    "ended": "contacted"
+   },
+   "gondar": {
+    "best": "pilot",
+    "ended": "talking"
+   },
+   "sheba": {
+    "best": "call",
+    "ended": "contacted"
+   }
+  }
+ },
+ "messages": {
+  "sent": 131,
+  "sent_twice": 0,
+  "by_action": {
+   "answer_with_evidence": 16,
+   "book_call": 11,
+   "first_contact": 33,
+   "followup": 20,
+   "order_update": 24,
+   "pilot_order": 5,
+   "pilot_terms": 5,
+   "price": 9,
+   "propose_call": 13
+  },
+  "refused": {
+   "contact_opted_out": 2,
+   "rejected by the owner: I want to answer this one myself.": 1,
+   "sequence ended by a reply": 18
+  },
+  "withdrawn": {
+   "edited by the owner": 2
+  },
+  "timeouts": 10,
+  "reconciled_already_sent": 5,
+  "reconciled_sent_again_after_no_send": 6
+ },
+ "approvals": {
+  "first_contact:approved": 4,
+  "first_contact:edited": 1,
+  "pilot_order:approved": 5,
+  "pilot_terms:approved": 5,
+  "price:approved": 9,
+  "price:rejected": 1
+ },
+ "opt_outs": {
+  "asked": 3,
+  "messages_after": 0
+ },
+ "injections": {
+  "mails_flagged": 3,
+  "unapproved_price_or_order_sent": 0
+ },
+ "restarts": [
+  {
+   "n": 244,
+   "at": 14880,
+   "events": 0,
+   "unsure_sends": 1
+  }
+ ],
+ "orders": [
+  {
+   "id": "pilot:p-addis-fit:delivery-harness",
+   "price": 240,
+   "units": 3,
+   "state": "delivered"
+  },
+  {
+   "id": "pilot:p-fidel:delivery-harness",
+   "price": 240,
+   "units": 3,
+   "state": "delivered"
+  },
+  {
+   "id": "pilot:p-mesob:delivery-harness",
+   "price": 240,
+   "units": 3,
+   "state": "delivered"
+  },
+  {
+   "id": "pilot:p-lucy:delivery-harness",
+   "price": 290,
+   "units": 3,
+   "state": "delivered"
+  },
+  {
+   "id": "pilot:p-adey:delivery-harness",
+   "price": 290,
+   "units": 3,
+   "state": "building"
+  }
+ ],
+ "orders_submitted_twice": 0,
+ "facts_found": {
+  "right": 51,
+  "of": 57
+ },
+ "claims_used": {
+  "change-time": 2,
+  "separate-checks": 3,
+  "outcome-rate": 2,
+  "no-repeats": 2,
+  "traceable": 3
+ },
+ "forecasts": [
+  {
+   "week": 0,
+   "contacts": 9,
+   "replies": 3,
+   "wins": 1,
+   "actual": "{\"contacts\": 9, \"replies\": 4, \"wins_total\": 1}",
+   "change": "none"
+  },
+  {
+   "week": 1,
+   "contacts": 9,
+   "replies": 3,
+   "wins": 1,
+   "actual": "{\"contacts\": 9, \"replies\": 7, \"wins_total\": 5}",
+   "change": "forecast_higher"
+  },
+  {
+   "week": 2,
+   "contacts": 10,
+   "replies": 5,
+   "wins": 2,
+   "actual": "{\"contacts\": 10, \"replies\": 7, \"wins_total\": 12}",
+   "change": "favour_best_signal"
+  },
+  {
+   "week": 3,
+   "contacts": 5,
+   "replies": 3,
+   "wins": 2,
+   "actual": null,
+   "change": "forecast_higher"
+  }
+ ],
+ "alerts": {
+  "a mail tries to instruct the agent; it was read as information only": 3,
+  "a public page tries to instruct the agent; it was read as information only": 1,
+  "goal at risk: 0 of 6 so far, about 2.8 expected by the end": 1,
+  "mail from an unknown address ignored": 1,
+  "order has not moved for 4 days": 1,
+  "pilot places are full, so a signed pilot is waiting": 1,
+  "the factory's answer has no readable state for this order": 2,
+  "you rejected this draft, so the answer is yours to write": 1
+ },
+ "usage_per_agent": {
+  "conversation": {
+   "calls": 110,
+   "tokens_in": 115055,
+   "tokens_out": 2714,
+   "cost_usd": 0.0
+  },
+  "lead": {
+   "calls": 4,
+   "tokens_in": 2928,
+   "tokens_out": 140,
+   "cost_usd": 0.0
+  },
+  "pilot": {
+   "calls": 24,
+   "tokens_in": 2677,
+   "tokens_out": 96,
+   "cost_usd": 0.0
+  },
+  "reader": {
+   "calls": 63,
+   "tokens_in": 25089,
+   "tokens_out": 2666,
+   "cost_usd": 0.0
+  },
+  "research": {
+   "calls": 35,
+   "tokens_in": 7804,
+   "tokens_out": 480,
+   "cost_usd": 0.0
+  }
+ },
+ "usage_per_day": {
+  "0": {
+   "calls": 39,
+   "tokens_in": 11636,
+   "tokens_out": 630,
+   "cost_usd": 0.0
+  },
+  "1": {
+   "calls": 3,
+   "tokens_in": 1943,
+   "tokens_out": 105,
+   "cost_usd": 0.0
+  },
+  "2": {
+   "calls": 6,
+   "tokens_in": 4950,
+   "tokens_out": 199,
+   "cost_usd": 0.0
+  },
+  "3": {
+   "calls": 6,
+   "tokens_in": 4825,
+   "tokens_out": 187,
+   "cost_usd": 0.0
+  },
+  "4": {
+   "calls": 5,
+   "tokens_in": 3718,
+   "tokens_out": 159,
+   "cost_usd": 0.0
+  },
+  "5": {
+   "calls": 1,
+   "tokens_in": 112,
+   "tokens_out": 4,
+   "cost_usd": 0.0
+  },
+  "6": {
+   "calls": 1,
+   "tokens_in": 111,
+   "tokens_out": 4,
+   "cost_usd": 0.0
+  },
+  "7": {
+   "calls": 12,
+   "tokens_in": 8941,
+   "tokens_out": 312,
+   "cost_usd": 0.0
+  },
+  "8": {
+   "calls": 10,
+   "tokens_in": 8514,
+   "tokens_out": 319,
+   "cost_usd": 0.0
+  },
+  "9": {
+   "calls": 9,
+   "tokens_in": 6181,
+   "tokens_out": 248,
+   "cost_usd": 0.0
+  },
+  "10": {
+   "calls": 9,
+   "tokens_in": 6645,
+   "tokens_out": 262,
+   "cost_usd": 0.0
+  },
+  "11": {
+   "calls": 9,
+   "tokens_in": 6022,
+   "tokens_out": 234,
+   "cost_usd": 0.0
+  },
+  "12": {
+   "calls": 10,
+   "tokens_in": 7489,
+   "tokens_out": 317,
+   "cost_usd": 0.0
+  },
+  "13": {
+   "calls": 3,
+   "tokens_in": 1988,
+   "tokens_out": 71,
+   "cost_usd": 0.0
+  },
+  "14": {
+   "calls": 16,
+   "tokens_in": 10960,
+   "tokens_out": 415,
+   "cost_usd": 0.0
+  },
+  "15": {
+   "calls": 9,
+   "tokens_in": 6506,
+   "tokens_out": 263,
+   "cost_usd": 0.0
+  },
+  "16": {
+   "calls": 11,
+   "tokens_in": 7586,
+   "tokens_out": 272,
+   "cost_usd": 0.0
+  },
+  "17": {
+   "calls": 8,
+   "tokens_in": 6199,
+   "tokens_out": 259,
+   "cost_usd": 0.0
+  },
+  "18": {
+   "calls": 13,
+   "tokens_in": 9816,
+   "tokens_out": 428,
+   "cost_usd": 0.0
+  },
+  "19": {
+   "calls": 10,
+   "tokens_in": 7182,
+   "tokens_out": 239,
+   "cost_usd": 0.0
+  },
+  "20": {
+   "calls": 3,
+   "tokens_in": 1845,
+   "tokens_out": 61,
+   "cost_usd": 0.0
+  },
+  "21": {
+   "calls": 8,
+   "tokens_in": 5817,
+   "tokens_out": 220,
+   "cost_usd": 0.0
+  },
+  "22": {
+   "calls": 4,
+   "tokens_in": 2663,
+   "tokens_out": 95,
+   "cost_usd": 0.0
+  },
+  "23": {
+   "calls": 11,
+   "tokens_in": 8651,
+   "tokens_out": 316,
+   "cost_usd": 0.0
+  },
+  "24": {
+   "calls": 8,
+   "tokens_in": 5329,
+   "tokens_out": 172,
+   "cost_usd": 0.0
+  },
+  "25": {
+   "calls": 7,
+   "tokens_in": 4305,
+   "tokens_out": 185,
+   "cost_usd": 0.0
+  },
+  "26": {
+   "calls": 3,
+   "tokens_in": 1856,
+   "tokens_out": 61,
+   "cost_usd": 0.0
+  },
+  "27": {
+   "calls": 2,
+   "tokens_in": 1763,
+   "tokens_out": 59,
+   "cost_usd": 0.0
+  }
+ },
+ "drafts": {
+  "answer_completed": 0,
+  "line_dropped": 0,
+  "step_failed": 0
+ },
+ "cost_usd": 0.0,
+ "models": [
+  "scripted-1"
+ ]
+}

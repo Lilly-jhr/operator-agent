@@ -30,9 +30,12 @@ def test_result_figures_match_the_summary():
     assert f"Result: {s['goal']['teams_won']}**" in text and f"({s['goal']['calls']} calls, {s['goal']['pilots']} pilots)" in text
     assert f"| Sent | {s['messages']['sent']}, plus {s['goal']['pilots']} pilot orders |" in text
     for agent, u in s["usage_per_agent"].items():
-        assert f"| {agent} | {u['calls']} | {u['tokens_in']:,} | {u['tokens_out']:,} |" in text
+        assert f"| {agent} | {u['calls']} | {u['tokens_in']:,} | {u['tokens_out']:,} | {u['cost_usd']:.4f} |" in text
     for day, u in s["usage_per_day"].items():
-        assert f"| {day} | {u['calls']} | {u['tokens_in']:,} | {u['tokens_out']:,} |" in text
+        assert f"| {day} | {u['calls']} | {u['tokens_in']:,} | {u['tokens_out']:,} | {u['cost_usd']:.4f} |" in text
+    assert f"**${s['cost_usd']:.6f} in total**" in text
+    for used in ("usage_per_agent", "usage_per_day"):
+        assert abs(sum(u["cost_usd"] for u in s[used].values()) - s["cost_usd"]) < 1e-6
 
 
 def test_recorded_mail_stays_in_the_sandbox():
