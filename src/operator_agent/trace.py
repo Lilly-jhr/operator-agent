@@ -1,0 +1,18 @@
+"""One JSON line per step. Traces refer to outside text by id and never copy it, so forgetting a person reaches them too."""
+import json
+from pathlib import Path
+
+
+class Trace:
+    def __init__(self, folder):
+        self.folder = Path(folder)
+        self.folder.mkdir(parents=True, exist_ok=True)
+        self.n = sum(len(f.read_text().splitlines()) for f in self.folder.glob("*.jsonl"))      # numbering goes on after a restart
+        self.trigger = self.thread = None
+        self.at = 0
+
+    def write(self, step, **f):
+        self.n += 1
+        row = {"n": self.n, "at": self.at, "day": self.at // 1440, "trigger": self.trigger, "thread": self.thread, "step": step, **f}
+        with open(self.folder / f"day-{self.at // 1440:02d}.jsonl", "a") as fh:
+            fh.write(json.dumps(row, ensure_ascii=False) + "\n")

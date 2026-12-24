@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# The recorded four weeks: runs to day 10, dies right after sending a message, restarts, finishes. Then writes memory/, traces/ and runs/.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export PYTHONPATH=src:.
+PY=${PY:-.venv/bin/python}
+RUN=$(mktemp -d)
+SEED=${SEED:-1}
+"$PY" -m operator_agent run --folder "$RUN" --seed "$SEED" --days 10
+OPERATOR_HARD_CRASH=1 "$PY" -m operator_agent run --folder "$RUN" --seed "$SEED" --crash-at after_send && { echo "expected a crash"; exit 1; } || echo "process died as planned (exit $?)"
+"$PY" -m operator_agent run --folder "$RUN" --seed "$SEED"
+"$PY" scripts/report.py "$RUN" .
+rm -rf "$RUN"

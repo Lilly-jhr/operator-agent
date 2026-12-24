@@ -1,0 +1,219 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "type": "object",
+ "required": [
+  "id",
+  "version",
+  "status",
+  "owner",
+  "outcome",
+  "for_whom",
+  "unit",
+  "price_usd",
+  "pilot",
+  "fit",
+  "claims",
+  "limits",
+  "evidence_base",
+  "delivery",
+  "capacity",
+  "lineage"
+ ],
+ "properties": {
+  "id": {
+   "type": "string"
+  },
+  "version": {
+   "type": "integer"
+  },
+  "status": {
+   "enum": [
+    "draft",
+    "live",
+    "paused",
+    "retired"
+   ]
+  },
+  "owner": {
+   "type": "string"
+  },
+  "outcome": {
+   "type": "string"
+  },
+  "for_whom": {
+   "type": "string"
+  },
+  "unit": {
+   "type": "string"
+  },
+  "price_usd": {
+   "type": "integer",
+   "minimum": 1
+  },
+  "pilot": {
+   "type": "object",
+   "required": [
+    "units",
+    "terms"
+   ],
+   "properties": {
+    "units": {
+     "type": "integer",
+     "minimum": 1
+    },
+    "terms": {
+     "type": "string"
+    }
+   },
+   "additionalProperties": false
+  },
+  "fit": {
+   "type": "object",
+   "required": [
+    "stacks",
+    "signals"
+   ],
+   "properties": {
+    "stacks": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     },
+     "minItems": 1
+    },
+    "signals": {
+     "type": "array",
+     "items": {
+      "enum": [
+       "backlog",
+       "support_load",
+       "release_pain",
+       "old_backlog"
+      ]
+     },
+     "minItems": 1
+    }
+   },
+   "additionalProperties": false
+  },
+  "claims": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "topic",
+     "text",
+     "path",
+     "quote"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "topic": {
+      "type": "string"
+     },
+     "text": {
+      "type": "string"
+     },
+     "path": {
+      "type": "string"
+     },
+     "quote": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": false
+   },
+   "minItems": 1
+  },
+  "limits": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "topic",
+     "text"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "topic": {
+      "type": "string"
+     },
+     "text": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": false
+   },
+   "minItems": 1
+  },
+  "evidence_base": {
+   "type": "object",
+   "required": [
+    "repo",
+    "commit"
+   ],
+   "properties": {
+    "repo": {
+     "type": "string",
+     "pattern": "^https://github.com/"
+    },
+    "commit": {
+     "type": "string"
+    }
+   },
+   "additionalProperties": false
+  },
+  "delivery": {
+   "type": "object",
+   "required": [
+    "channel",
+    "tools"
+   ],
+   "properties": {
+    "channel": {
+     "enum": [
+      "factory-v1",
+      "owner-handoff"
+     ]
+    },
+    "tools": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    }
+   },
+   "additionalProperties": false
+  },
+  "capacity": {
+   "type": "object",
+   "required": [
+    "pilots_at_once"
+   ],
+   "properties": {
+    "pilots_at_once": {
+     "type": "integer"
+    }
+   },
+   "additionalProperties": false
+  },
+  "lineage": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "version",
+     "by",
+     "why"
+    ]
+   }
+  }
+ },
+ "additionalProperties": false
+}

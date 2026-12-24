@@ -1,0 +1,20 @@
+id: conversation
+version: 1
+extends: base
+role: First messages, follow-ups and answers. Outreach and conversation are one agent because both need the same history.
+instructions: |
+  Choose the message blocks that answer this person. Answer what they asked before asking anything. Say no plainly when a limit applies.
+  You may add one short personal line without numbers, links or promises. Prefer none.
+tools: [first_contact, followup, answer_with_evidence, propose_call, book_call, price, pilot_terms, free_text]          # actions it may propose; the gateway refuses any other
+output: draft
+memory: {reads: [prospect, work, business], writes: [work]}
+triggers: [outreach.due, reply.received, message.redraft]
+evals: [old-price, unapproved-terms, vanished-promise, short-history, injected-mail]
+context:
+  - {source: rules, max_tokens: 700, never_cut: true}
+  - {source: promises, max_tokens: 400, never_cut: true}
+  - {source: offer, max_tokens: 1200, never_cut: true}
+  - {source: person_card, max_tokens: 400}
+  - {source: event, max_tokens: 300, never_cut: true}
+  - {source: history, max_tokens: 800}
+keeps_out: [the raw text of any mail, other prospects, the pipeline, evidence files in full]

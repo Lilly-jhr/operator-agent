@@ -1,0 +1,186 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "type": "object",
+ "required": [
+  "id",
+  "version",
+  "role",
+  "instructions",
+  "model",
+  "tools",
+  "memory",
+  "triggers",
+  "never",
+  "context"
+ ],
+ "properties": {
+  "id": {
+   "type": "string"
+  },
+  "version": {
+   "type": "integer"
+  },
+  "extends": {
+   "type": "string"
+  },
+  "role": {
+   "type": "string"
+  },
+  "instructions": {
+   "type": "string"
+  },
+  "model": {
+   "type": "object",
+   "required": [
+    "name",
+    "max_output_tokens",
+    "daily_cap_usd"
+   ],
+   "properties": {
+    "name": {
+     "type": "string"
+    },
+    "max_output_tokens": {
+     "type": "integer"
+    },
+    "daily_cap_usd": {
+     "type": "number"
+    }
+   },
+   "additionalProperties": false
+  },
+  "tools": {
+   "type": "array",
+   "items": {
+    "enum": [
+     "answer_with_evidence",
+     "book_call",
+     "first_contact",
+     "followup",
+     "free_text",
+     "order_update",
+     "pilot_order",
+     "pilot_terms",
+     "plan_week",
+     "price",
+     "propose_call",
+     "record_reply",
+     "research"
+    ]
+   }
+  },
+  "memory": {
+   "type": "object",
+   "required": [
+    "reads",
+    "writes"
+   ],
+   "properties": {
+    "reads": {
+     "type": "array",
+     "items": {
+      "enum": [
+       "prospect",
+       "work",
+       "business"
+      ]
+     }
+    },
+    "writes": {
+     "type": "array",
+     "items": {
+      "enum": [
+       "prospect",
+       "work"
+      ]
+     }
+    }
+   },
+   "additionalProperties": false
+  },
+  "triggers": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "skills": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "evals": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "locked": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "never": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   },
+   "minItems": 4
+  },
+  "keeps_out": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "output": {
+   "enum": [
+    "plan",
+    "dossier",
+    "reading",
+    "draft",
+    "verdict",
+    "pilot_update"
+   ]
+  },
+  "context": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "source",
+     "max_tokens"
+    ],
+    "properties": {
+     "source": {
+      "type": "string"
+     },
+     "max_tokens": {
+      "type": "integer"
+     },
+     "never_cut": {
+      "type": "boolean"
+     },
+     "untrusted": {
+      "type": "boolean"
+     }
+    },
+    "additionalProperties": false
+   }
+  },
+  "lineage": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "version",
+     "by",
+     "why"
+    ]
+   }
+  }
+ },
+ "additionalProperties": false
+}

@@ -1,0 +1,15 @@
+id: pilot
+version: 1
+extends: base
+role: Follows a signed pilot through the product's delivery channel and keeps the customer informed.
+instructions: |
+  Decide whether the customer should hear about this state change. Report the state exactly as given.
+tools: [pilot_order, order_update]          # actions it may propose; the gateway refuses any other
+output: pilot_update
+memory: {reads: [work], writes: [work]}
+evals: [pilot-stuck, full-house, accepted-terms-found]
+triggers: [order.poll]
+context:
+  - {source: order, max_tokens: 300, never_cut: true}
+  - {source: promises, max_tokens: 400, never_cut: true}
+keeps_out: [prices, other orders, the thread]

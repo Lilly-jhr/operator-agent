@@ -1,0 +1,47 @@
+"""operator-agent: run | stop | resume | status"""
+import argparse
+import sqlite3
+from pathlib import Path
+
+from .clock import DAY, WEEK, stamp
+
+
+def main():
+    p = argparse.ArgumentParser(prog="operator_agent", description=__doc__)
+    p.add_argument("do", choices=["run", "stop", "resume", "status"])
+    p.add_argument("--folder", default="run", help="where the operator keeps its databases and traces")
+    p.add_argument("--days", type=int, default=28)
+    p.add_argument("--seed", type=int, default=1, help="market seed")
+    p.add_argument("--model", choices=["scripted", "chat", "hijacked"], default="scripted", help="chat reads OPERATOR_MODEL_BASE, _KEY and OPERATOR_MODEL from the environment")
+    p.add_argument("--crash-at", help="test only: die at a named point")
+    a = p.parse_args()
+    folder = Path(a.folder)
+    db = folder / "operator.db"
+    if a.do in ("stop", "resume"):
+        # Written straight to the database, so it works while another process is running. Every send reads it first.
+        with sqlite3.connect(db, timeout=5) as c:
+            c.execute("INSERT INTO control VALUES('kill',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value", ("true" if a.do == "stop" else "false",))
+        return print("stopped" if a.do == "stop" else "resumed")
+    if a.do == "status":
+        c = sqlite3.connect(db)
+        now = int((c.execute("SELECT value FROM control WHERE key='now'").fetchone() or ["0"])[0])
+        print(stamp(now), "| stages", dict(c.execute("SELECT stage,count(*) FROM teams GROUP BY stage")), "| outbox", dict(c.execute("SELECT status,count(*) FROM outbox GROUP BY status")))
+        return
+    from market.sandbox import Sandbox
+
+    from .models import ChatModel, HijackedModel, ScriptedModel
+    from .operator import Operator
+    folder.mkdir(parents=True, exist_ok=True)
+    model = {"scripted": ScriptedModel, "hijacked": HijackedModel, "chat": ChatModel.from_env}[a.model]()
+    op = Operator(folder, Sandbox(folder / "market.db", seed=a.seed), model, crash_at=a.crash_at)
+    done = op.trace.at
+    for week in range(1, 5):
+        if done < (end := min(week * WEEK, a.days * DAY)):
+            op.run(end)
+            op.snapshot(folder / "memory" / f"week-{week}")
+    print(f"{stamp(op.trace.at)}: {op.wins()} of {op.reg.owner['goal']['target']} calls or pilots")
+    op.close()
+
+
+if __name__ == "__main__":
+    main()

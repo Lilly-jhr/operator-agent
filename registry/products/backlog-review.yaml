@@ -1,0 +1,19 @@
+id: backlog-review
+version: 1
+status: live
+owner: dawit
+outcome: "We read your list of open tickets and tell you which ones are small and clear enough to hand over."
+for_whom: "teams that do not know where to start with an old backlog"
+unit: review
+price_usd: 150
+pilot: {units: 1, terms: "One review of up to 50 tickets, as a written list."}
+fit: {stacks: [python, go, java, ruby, php, typescript], signals: [old_backlog]}
+claims:
+  - {id: sample, topic: evidence, text: "You can read a sample review, done on our own harness's known gaps.", path: evidence/backlog-review-sample.md, quote: "Ready to hand over"}
+limits:
+  - {id: no-customer, topic: track_record, text: "No customer has bought a review yet. The sample is on our own backlog."}
+  - {id: scope, topic: unsupported, text: "A review is a written list only. It does not change your code."}
+evidence_base: {repo: "https://github.com/Lilly-jhr/operator-agent", commit: main}
+delivery: {channel: owner-handoff, tools: []}
+capacity: {pilots_at_once: 5}
+lineage: [{version: 1, by: dawit, at: 0, why: second product, added as an entry only}]

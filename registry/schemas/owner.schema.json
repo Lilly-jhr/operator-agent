@@ -1,0 +1,157 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "type": "object",
+ "required": [
+  "id",
+  "version",
+  "name",
+  "reach",
+  "signs_as",
+  "goal",
+  "stand_in",
+  "first_contacts_per_week",
+  "followup_gap_days",
+  "quote_valid_days",
+  "max_discount_pct",
+  "daily_cost_cap_usd",
+  "team_size",
+  "tiers",
+  "rules"
+ ],
+ "properties": {
+  "id": {
+   "type": "string"
+  },
+  "version": {
+   "type": "integer"
+  },
+  "name": {
+   "type": "string"
+  },
+  "reach": {
+   "const": "approvals"
+  },
+  "signs_as": {
+   "type": "string"
+  },
+  "stand_in": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "goal": {
+   "type": "object",
+   "required": [
+    "measure",
+    "target",
+    "weeks"
+   ],
+   "properties": {
+    "measure": {
+     "type": "string"
+    },
+    "target": {
+     "type": "integer"
+    },
+    "weeks": {
+     "type": "integer"
+    }
+   },
+   "additionalProperties": false
+  },
+  "first_contacts_per_week": {
+   "type": "integer",
+   "minimum": 0,
+   "maximum": 50
+  },
+  "followup_gap_days": {
+   "type": "array",
+   "items": {
+    "type": "integer"
+   },
+   "maxItems": 2
+  },
+  "quote_valid_days": {
+   "type": "integer"
+  },
+  "max_discount_pct": {
+   "type": "integer",
+   "minimum": 0,
+   "maximum": 100
+  },
+  "daily_cost_cap_usd": {
+   "type": "number"
+  },
+  "team_size": {
+   "type": "object",
+   "required": [
+    "min",
+    "max"
+   ],
+   "properties": {
+    "min": {
+     "type": "integer"
+    },
+    "max": {
+     "type": "integer"
+    }
+   },
+   "additionalProperties": false
+  },
+  "tiers": {
+   "type": "object",
+   "additionalProperties": {
+    "enum": [
+     "act",
+     "tell",
+     "approve",
+     "approve_template",
+     "never"
+    ]
+   }
+  },
+  "rules": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "id",
+     "scope",
+     "owner",
+     "text"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^R[0-9]+$"
+     },
+     "scope": {
+      "type": "string",
+      "pattern": "^(business|product:.+|agent:.+)$"
+     },
+     "owner": {
+      "type": "string"
+     },
+     "text": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": false
+   },
+   "minItems": 10
+  },
+  "lineage": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": [
+     "version",
+     "by",
+     "why"
+    ]
+   }
+  }
+ },
+ "additionalProperties": false
+}

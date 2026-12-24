@@ -1,0 +1,12 @@
+# The simulated owner. Everything Dawit does in the four weeks, written before the run.
+office_hours: [8, 18]
+answer_minutes: [30, 300]         # how long an approval waits, before office hours are applied
+decisions:
+  edit_first: {kind: first_contact, find: "Is this something your team would look at?", put: "Is this worth ten minutes of your team's time?", why: "Shorter ask."}
+  reject: {kind: price, number: 3, why: "I want to answer this one myself."}
+  deliver_twice_every: 4          # the approvals channel repeats itself
+commands:
+  - {id: cmd-price, day: 14, hour: 9, do: change, kind: product, entry: delivery-harness, patch: {price_usd: 290}, by: dawit, why: "Costs are higher than I thought."}
+  - {id: cmd-rule, day: 9, hour: 9, do: change, kind: owner, entry: dawit, patch: {first_contacts_per_week: 10}, by: dawit, why: "Quality is fine, one more a week."}
+  - {id: cmd-stop, day: 17, hour: 10, do: stop, by: dawit}
+  - {id: cmd-resume, day: 17, hour: 13, do: resume, by: dawit}

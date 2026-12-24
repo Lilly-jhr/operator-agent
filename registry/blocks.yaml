@@ -1,0 +1,33 @@
+# Every sentence an agent may send without the owner reading that exact message. {slots} are filled by code, never by a model.
+id: blocks
+version: 1
+blocks:
+  intro: "I'm writing for {owner}. {outcome} It is for {for_whom}."
+  why_backlog: "Your public page mentions a backlog of small changes, which is why I thought of you."
+  why_support_load: "Your public page mentions a growing number of support requests, which is why I thought of you."
+  why_release_pain: "Your public page mentions slow releases, which is why I thought of you."
+  why_old_backlog: "Your public page mentions an old backlog, which is why I thought of you."
+  ask_interest: "Is this something your team would look at?"
+  followup_1: "I wrote a few days ago about this: {outcome} Is it worth a short look, or should I leave it?"
+  followup_2: "This is my last note on this. If the timing is wrong, no answer is needed."
+  claim: "{claim_text} You can check it here: {claim_link}"
+  limit: "{limit_text}"
+  price: "The price is {price} per {unit}."
+  pilot_terms: "A pilot is {pilot_terms} The total is {pilot_total}."
+  ask_sign: "If you want to go ahead, reply that you accept these terms."
+  no_discount: "I can't offer a discount. {owner} decides those, and I have no approval for one."
+  ask_need: "What would a first small project have to prove for you?"
+  slots: "{owner} can do a 30 minute call at any of these times: (A) {slot_a}, (B) {slot_b}, (C) {slot_c}. Which one suits you?"
+  call_booked: "That is booked: {slot}. {owner} will be there."
+  quote_expired: "The price I gave you earlier has run out, so please use this one."
+  promised_note: "You asked me to write again around now. Is this a better time?"
+  order_placed: "Your pilot order is in. I will write when its state changes."
+  order_queued: "Your pilot is agreed. All our pilot places are taken right now, so yours starts when one frees up. I will write when it does."
+  order_state: "Your pilot order is now: {order_state}."
+  thanks_no: "Thank you for telling me. I won't follow up."
+  later: "Thank you, I'll leave it with you. Write whenever the timing is right."
+  later_date: "Thank you. I will leave you in peace and write again on {promise_date}, as you asked."
+  slot_taken: "Sorry, that time has just been taken."
+  welcome_back: "Good to hear from you again."
+templates:                    # first contacts the owner approves once
+  first_contact: [intro, why, ask_interest]

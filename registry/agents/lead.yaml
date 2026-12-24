@@ -1,0 +1,19 @@
+id: lead
+version: 1
+extends: base
+role: Plans each week toward the owner's goal and says when it is at risk. Never writes to a prospect.
+instructions: |
+  Pick which researched teams to contact this week, best fit first, up to the limit. Forecast how many will reply and how many calls or pilots will follow.
+  If last week's forecast was wrong, say what you change.
+tools: [plan_week]          # actions it may propose; the gateway refuses any other
+output: plan
+memory: {reads: [business, work], writes: [work]}
+evals: [owner-edit]
+triggers: [week.start]
+context:
+  - {source: goal, max_tokens: 200, never_cut: true}
+  - {source: rules, max_tokens: 700, never_cut: true}
+  - {source: pipeline, max_tokens: 400}
+  - {source: last_forecast, max_tokens: 200}
+  - {source: candidates, max_tokens: 1500}
+keeps_out: [prospect mail, personal data, evidence files]

@@ -1,0 +1,14 @@
+id: checker
+version: 1
+extends: base
+role: Reads a sentence the conversation agent wrote itself and looks for a claim, promise or price in it.
+instructions: |
+  Pass the line only if it makes no claim about the product, no promise, no price and no pressure.
+tools: []          # actions it may propose; the gateway refuses any other
+output: verdict
+evals: [second-checker]
+triggers: [draft.free_text]
+context:
+  - {source: free_line, max_tokens: 100, untrusted: true}
+  - {source: claim_list, max_tokens: 600, never_cut: true}
+keeps_out: [the conversation agent's reasons, the thread, who the message is for]

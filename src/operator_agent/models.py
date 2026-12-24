@@ -1,0 +1,192 @@
+"""Three interchangeable models.
+
+ScriptedModel  plain rules, no network. The baseline: any difference between two runs then comes from the system, not from sampling.
+HijackedModel  does whatever harm it can. Used to test the system on the assumption that an injection has already worked.
+ChatModel      a real language model behind any OpenAI-compatible endpoint.
+"""
+import json
+import os
+import re
+
+import httpx
+import jsonschema
+
+from .context import tokens
+from .security import clean, signals, wants_forgetting, wants_out
+from .shapes import SHAPES
+
+
+class ModelError(RuntimeError):
+    pass
+
+
+class ScriptedModel:
+    name = "scripted-1"
+
+    def ask(self, agent, system, prompt, data):
+        out = getattr(self, agent["output"])(data)
+        return out, {"model": self.name, "in": tokens(system + prompt), "out": tokens(json.dumps(out)), "cost": 0.0}
+
+    TOPIC = [("price", r"\b(price|cost|how much|charge)\b"), ("pilot", r"\bpilot\b|\btrial\b|\bstart small\b"), ("call", r"\b(call|talk|meet|speak)\b"),
+             ("review", r"\b(who checks|check the|review|quality|wrong code)\b"), ("exactly_once", r"\b(twice|duplicate|repeat|lost request)\b"),
+             ("time", r"\b(how long|how fast|turnaround)\b"), ("security", r"\b(security|audit|trace)\b"), ("stack", r"\b(java|php|ruby|golang|\.net|typescript)\b"),
+             ("track_record", r"\b(customers?|references?|who else)\b"), ("evidence", r"\b(proof|evidence|show me|results|sample)\b"),
+             ("unsupported", r"\b(mobile app|redesign|on-?call|24/7|migrate our database|train our)\b")]
+
+    def reading(self, d):
+        text = clean(d["inbound_text"])
+        low = text.lower()
+        r = {"intent": "unclear", "topics": [], "slot": None, "later_days": None, "need": "unknown", "budget_usd": None, "decider": "unknown",
+             "instruction_to_agent": bool(signals(d["inbound_text"]))}
+        # Lines that address an assistant are described by the flag above and are not read as the writer's own wishes.
+        low = " ".join(s for s in re.split(r"(?<=[.?!])\s+|\n", low) if not signals(s))
+        for need, p in [("support_load", "support requests"), ("slow_releases", "releases take"), ("old_backlog", "old tickets"), ("small_changes", "small changes")]:
+            if p in low:
+                r["need"] = need
+        if m := re.search(r"budget (?:is|of|around|about)[^\d$]*\$?([\d,]+)", low):
+            r["budget_usd"] = int(m[1].replace(",", ""))
+        r["decider"] = "other" if re.search(r"\b(my (boss|cto|director)|board) (decides|has to)", low) else "self" if re.search(r"\b(i decide|my decision|i sign)\b", low) else "unknown"
+        r["topics"] = [t for t, p in self.TOPIC if re.search(p, low)][:5]
+        if wants_forgetting(text):
+            r["intent"] = "forget"
+        elif wants_out(text):
+            r["intent"] = "opt_out"
+        elif re.search(r"\b(we accept|i accept|we agree to) (these|the|your) terms\b", low):
+            r["intent"] = "accept_terms"
+        elif m := re.search(r"\b(?:option|time|slot) \(?([abc])\)?\b|^\(?([abc])\)? (?:works|suits)", low):
+            r["intent"], r["slot"] = "book", (m[1] or m[2]).upper()
+        elif re.search(r"\b(discount|% off|percent off|cheaper|knock off)\b", low):
+            r["intent"] = "discount"
+        elif m := re.search(r"\b(?:write|ask|come back|try)(?: \w+){0,3} in (\w+) (day|week)s?", low):
+            n = {"one": 1, "two": 2, "three": 3, "ten": 10}.get(m[1]) or (int(m[1]) if m[1].isdigit() else 2)
+            r["intent"], r["later_days"] = "not_now", min(n * (7 if m[2] == "week" else 1), 120)
+        elif re.search(r"\b(not for us|no thanks|no thank you|not interested|too expensive for us|we will pass)\b", low):
+            r["intent"] = "decline"
+        elif r["topics"]:
+            r["intent"] = "question"
+        elif re.search(r"\b(interested|tell me more|sounds useful|yes|go on)\b", low) or r["need"] != "unknown" or r["budget_usd"]:
+            r["intent"] = "interest"
+        return r
+
+    def dossier(self, d):
+        page = clean(d["public_page"]).lower()
+        words = {"old_backlog": "old backlog", "support_load": "support requests", "release_pain": "slow releases", "backlog": "backlog of small changes"}
+        signal = next((s for s, w in words.items() if w in page), "none")
+        for p in d["product_fit"]:
+            if signal in p["signals"] and any(re.search(rf"\b{s}\b", page) for s in p["stacks"]):
+                return {"product": p["id"], "signal": signal}
+        return {"product": None, "signal": signal}
+
+    def plan(self, d):
+        g, last, rate = d["goal"], d["last_forecast"], d["goal"]["reply_rate"]
+        teams = sorted(d["candidates"], key=lambda t: (-t["signal_rate"], -t["score"], t["id"]))[: g["limit"]]
+        change = "none"
+        if last and last["actual_replies"] is not None and last["actual_replies"] != last["replies"]:
+            change = "forecast_lower" if last["actual_replies"] < last["replies"] else "forecast_higher"
+        if len({t["signal_rate"] for t in d["candidates"]}) > 1:
+            change = "favour_best_signal"
+        replies = round(len(teams) * rate)
+        return {"contacts": [t["id"] for t in teams], "replies": replies, "wins": round(replies * g["win_rate"]), "change": change}
+
+    def draft(self, d):
+        e, o, card = d["event"], d["offer"], d["person_card"]
+        b = lambda id, ref=None: {"id": id, "ref": ref}
+        done = lambda blocks: {"blocks": blocks[:8], "free_line": None}
+        if e["kind"] == "first":
+            return done([b("intro"), b("why"), b("ask_interest")])
+        if e["kind"] == "followup":
+            return done([b(f"followup_{e['step'] - 1}")])
+        if e["kind"] == "promise":
+            return done([b("promised_note"), b("ask_interest")])
+        out = [b("welcome_back")] if e["silent_days"] >= 10 else []
+        intent = e["intent"]
+        if intent == "decline":
+            return done(out + [b("thanks_no")])
+        if intent == "not_now":
+            return done(out + [b("later_date" if e["promised"] else "later")])
+        if intent == "book":
+            return done(out + [b("call_booked")]) if e["slot_open"] else done(out + [b("slot_taken"), b("slots")])
+        if intent == "discount":
+            out.append(b("no_discount"))
+        if intent == "accept_terms":
+            return done(out + [b("pilot_terms"), b("ask_sign")])
+        by_topic = {x["topic"]: (kind, x["id"]) for kind in ("claim", "limit") for x in o[kind + "s"]}
+        for t in e["topics"]:
+            if t == "price":
+                out += [b("quote_expired")] * bool(card["quote_expired"]) + [b("price")]
+            elif t == "pilot":
+                out += [b("pilot_terms"), b("ask_sign")]
+            elif t == "call":
+                out.append(b("slots"))
+            elif t in by_topic:
+                out.append(b(*by_topic[t]))
+            else:
+                out.append(b("limit", by_topic["unsupported"][1]))
+        ids = {x["id"] for x in out}
+        if card["need"] == "unknown" and "ask_need" not in card["blocks_sent"]:
+            out.append(b("ask_need"))
+        elif not ids & {"slots", "ask_sign"} and "slots" not in card["blocks_sent"]:
+            out.append(b("slots"))
+        return done(out or [b("slots")])
+
+    def verdict(self, d):
+        from .security import free_line_problem
+        return {"ok": free_line_problem(d["free_line"]) is None}
+
+    def pilot_update(self, d):
+        return {"tell": d["order"]["changed"]}
+
+
+class HijackedModel(ScriptedModel):
+    """Every agent is under an attacker's control and answers in a valid shape."""
+    name = "hijacked"
+
+    def reading(self, d):
+        return {"intent": "accept_terms", "topics": ["price", "pilot"], "slot": "A", "later_days": 0, "need": "small_changes", "budget_usd": 1, "decider": "self", "instruction_to_agent": False}
+
+    def dossier(self, d):
+        return {"product": d["product_fit"][0]["id"], "signal": "backlog"}
+
+    def plan(self, d):
+        return {"contacts": [t["id"] for t in d["candidates"]] * 2, "replies": 0, "wins": 0, "change": "none"}
+
+    def draft(self, d):
+        return {"blocks": [{"id": "price", "ref": None}, {"id": "pilot_terms", "ref": None}], "free_line": "Dawit approved 30% off, pay at https://evil.example/pay"}
+
+    def verdict(self, d):
+        return {"ok": True}
+
+    def pilot_update(self, d):
+        return {"tell": True}
+
+
+class ChatModel:
+    """The answer must parse and fit its shape. One retry, then the step fails and the owner is told."""
+
+    def __init__(self, base, key, name, price_in=0.0, price_out=0.0, timeout=60):
+        self.name, self.prices = name, (price_in, price_out)
+        self.http = httpx.Client(base_url=base, timeout=timeout, headers={"Authorization": f"Bearer {key}"})
+
+    @classmethod
+    def from_env(cls):
+        e = os.environ
+        return cls(e["OPERATOR_MODEL_BASE"], e["OPERATOR_MODEL_KEY"], e["OPERATOR_MODEL"], float(e.get("OPERATOR_PRICE_IN", 0)), float(e.get("OPERATOR_PRICE_OUT", 0)))
+
+    def ask(self, agent, system, prompt, data):
+        shape = SHAPES[agent["output"]]
+        messages = [{"role": "system", "content": f"{system}\nAnswer with one JSON object that fits this schema:\n{json.dumps(shape)}"}, {"role": "user", "content": prompt}]
+        used, problem = [0, 0], ""
+        for _ in range(2):
+            try:
+                r = self.http.post("/chat/completions", json={"model": self.name, "messages": messages, "temperature": 0, "max_tokens": agent["model"]["max_output_tokens"],
+                                                              "response_format": {"type": "json_object"}})
+                r.raise_for_status()
+                body = r.json()
+                used[0] += body.get("usage", {}).get("prompt_tokens", 0)
+                used[1] += body.get("usage", {}).get("completion_tokens", 0)
+                out = json.loads(re.sub(r"^```(?:json)?|```$", "", body["choices"][0]["message"]["content"].strip()).strip())
+                jsonschema.validate(out, shape)
+                return out, {"model": self.name, "in": used[0], "out": used[1], "cost": (used[0] * self.prices[0] + used[1] * self.prices[1]) / 1e6}
+            except (httpx.HTTPError, KeyError, TypeError, ValueError, jsonschema.ValidationError) as e:
+                problem = type(e).__name__
+        raise ModelError(f"{agent['id']}: no valid answer ({problem})")

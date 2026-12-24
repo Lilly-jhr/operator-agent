@@ -1,0 +1,24 @@
+"""What each agent may answer. Readings of outside text hold only fixed values and small numbers: no free text can pass through."""
+TOPICS = ["price", "pilot", "call", "evidence", "review", "exactly_once", "time", "security", "stack", "track_record", "unsupported"]
+INTENTS = ["interest", "question", "book", "accept_terms", "discount", "not_now", "decline", "opt_out", "forget", "unclear"]
+NEEDS = ["small_changes", "support_load", "slow_releases", "old_backlog", "unknown"]
+SIGNALS = ["backlog", "support_load", "release_pain", "old_backlog", "none"]
+
+
+def _obj(**p):
+    return {"type": "object", "additionalProperties": False, "required": list(p), "properties": p}
+
+
+_num = lambda top: {"type": ["integer", "null"], "minimum": 0, "maximum": top}
+_list = lambda item, n: {"type": "array", "maxItems": n, "items": item}
+_id = {"type": "string", "pattern": "^[a-z0-9-]{1,40}$"}
+
+SHAPES = {
+    "reading": _obj(intent={"enum": INTENTS}, topics=_list({"enum": TOPICS}, 5), slot={"enum": ["A", "B", "C", None]}, later_days=_num(120),
+                    need={"enum": NEEDS}, budget_usd=_num(1_000_000), decider={"enum": ["self", "other", "unknown"]}, instruction_to_agent={"type": "boolean"}),
+    "dossier": _obj(product={"anyOf": [_id, {"type": "null"}]}, signal={"enum": SIGNALS}),
+    "plan": _obj(contacts=_list(_id, 50), replies=_num(1000), wins=_num(1000), change={"enum": ["none", "forecast_lower", "forecast_higher", "favour_best_signal"]}),
+    "draft": _obj(blocks=_list(_obj(id={"type": "string", "pattern": "^[a-z0-9_]{1,30}$"}, ref={"anyOf": [_id, {"type": "null"}]}), 8), free_line={"type": ["string", "null"], "maxLength": 200}),
+    "verdict": _obj(ok={"type": "boolean"}),
+    "pilot_update": _obj(tell={"type": "boolean"}),
+}

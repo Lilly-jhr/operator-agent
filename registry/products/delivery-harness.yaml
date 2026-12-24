@@ -1,0 +1,24 @@
+id: delivery-harness
+version: 1
+status: live
+owner: dawit
+outcome: "We turn a written request into a tested, released change to a small Python service."
+for_whom: "small software teams with a backlog of small changes"
+unit: accepted change
+price_usd: 240
+pilot: {units: 3, terms: "Three accepted changes. You pay only for changes you accept."}
+fit: {stacks: [python], signals: [backlog, support_load, release_pain]}
+claims:
+  - {id: separate-checks, topic: review, text: "The checks that test each build are kept where the coding agent cannot read them.", path: DESIGN.md, quote: "Checks and how the builder is kept from them"}
+  - {id: no-repeats, topic: exactly_once, text: "In its third simulated client run, it handled all 312 requests exactly once.", path: CLAIMS.md, quote: "exactly-once 312/312, availability 312/312"}
+  - {id: outcome-rate, topic: evidence, text: "In its latest simulated client run, 38 of 42 graded cases came out right. The first run got 7 of 42.", path: CLAIMS.md, quote: "Outcomes 38 of 42"}
+  - {id: change-time, topic: time, text: "In that same simulated run, a change order took about 30 minutes from order to finish.", path: RESULTS.md, quote: "1775.3"}
+  - {id: traceable, topic: security, text: "Each release of our simulated client's app is tied to a commit you can open.", path: RELEASES.md, quote: "Provenance of each release commit"}
+limits:
+  - {id: stack, topic: stack, text: "It has only been shown on Python services. We have no evidence for other languages, so I would say no to those."}
+  - {id: simulated, topic: track_record, text: "All of our evidence so far is from simulated clients, not paying ones. A person also had to fix one release by hand."}
+  - {id: scope, topic: unsupported, text: "We cannot do that: nothing we have measured shows it."}
+evidence_base: {repo: "https://github.com/Lilly-jhr/vdh-harness", commit: 989f925dfc46a288657c41a1b5bd1cc1131abbc5}
+delivery: {channel: factory-v1, tools: [submit_order, order_status]}
+capacity: {pilots_at_once: 2}
+lineage: [{version: 1, by: dawit, at: 0, why: first entry}]
