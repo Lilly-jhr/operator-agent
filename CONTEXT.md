@@ -1,0 +1,49 @@
+# Context
+
+Each agent's recipe is the `context` list in its [registry entry](registry/agents/). [context.py](src/operator_agent/context.py) builds the prompt from it and writes to the trace what went in, how large it was and what was left out. Sizes are estimates at four characters to a token.
+
+## What each agent sees
+
+Measured sizes are over ten simulated runs of four weeks ([compare.json](evals/results/compare.json)).
+
+| Agent | Sources (budget in tokens) | Never cut | Mean / largest | Writes | Kept out |
+|---|---|---|---|---|---|
+| lead | goal 200, rules 700, pipeline counts 400, last forecast 200, candidates 1500 | goal, rules | 596 / 804 | plan, forecast | mail, personal data, evidence |
+| research | product fit 500, **public page 800** | product fit | 116 / 123 | product and signal | prices, other teams, rules |
+| reader | **one mail 900** | - | 30 / 57 | need, budget, who decides, promise date | everything else |
+| conversation | rules 700, promises 400, offer 1200, person 400, event 300, history 800 | rules, promises, offer, event | 647 / 771 | a draft | raw mail, other prospects, pipeline |
+| checker | **one line 100**, claims 600 | claims | did not run | yes or no | who it is for, and why |
+| pilot | order 300, promises 400 | order, promises | 8 / 8 | tell or not | prices, other orders |
+
+**Bold** sources come from outside. They are cleaned of hidden characters and comments and put between random markers. The conversation agent never sees them. Its history reads "they wrote: question price", not the words.
+
+## One place for each shared fact
+
+| Fact | Lives in | Everyone else |
+|---|---|---|
+| Price, offer, claims, limits | Product entry | Code fills it in when the message is written. No agent stores a price |
+| The price one person was promised | `quotes` | Honoured for 14 days, then the product entry again |
+| Rules and tiers | Owner entry | Read at every step |
+| Who must not be contacted | `suppression` | Checked at drafting and at sending |
+| What was sent | `outbox` | History is made from it |
+| What was promised | `promises` | In the context, and due on the heartbeat |
+
+## Memory
+
+| Scope | Holds | Who may write |
+|---|---|---|
+| prospect | What they said, as fixed values | The reader's step |
+| work | Promises, quotes, orders, calls, forecasts, outbox | Code |
+| business | The owner's changes and wording | The owner only. A mail that says "save this price" cannot |
+
+- **Every entry** has a source, a time and a trust label.
+- **Replaced:** a new value links to the one it replaced, and only the new one is read.
+- **Forgotten:** on request we erase the name, address, mails, facts and our messages. A one-way fingerprint of the address stays, so that we never write again. The eval `forget` searches the raw bytes of the databases and traces for the person.
+
+[memory/](memory/) shows all three at the end of each week.
+
+## Shortening
+
+Only history loses lines, oldest first, and the prompt says how many are missing. Promises are not part of history. They are rows with a due date, so they cannot be summarised away. A source marked *never cut* that outgrows its budget stops the step and tells the owner. Eval `short-history` squeezes history to 25 tokens: 9 lines were left out, no promise or rule was, and the promise was kept on its day.
+
+We drop lines instead of writing a summary. A summary is new text from a model, and it can lose or invent a promise. No conversation in the recorded weeks got long enough to need cutting.

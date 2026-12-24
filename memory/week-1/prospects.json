@@ -1,0 +1,339 @@
+{
+ "as_of": "Mon 11 Jan, 00:00",
+ "teams": [
+  {
+   "id": "abay",
+   "name": "Abay Water",
+   "stage": "researched",
+   "product": "delivery-harness",
+   "signal": "release_pain",
+   "reason": null
+  },
+  {
+   "id": "addis-fit",
+   "name": "Addis Fit",
+   "stage": "pilot",
+   "product": "delivery-harness",
+   "signal": "backlog",
+   "reason": null
+  },
+  {
+   "id": "adey",
+   "name": "Adey Homes",
+   "stage": "talking",
+   "product": "delivery-harness",
+   "signal": "backlog",
+   "reason": null
+  },
+  {
+   "id": "ambo",
+   "name": "Ambo Tickets",
+   "stage": "talking",
+   "product": "delivery-harness",
+   "signal": "backlog",
+   "reason": null
+  },
+  {
+   "id": "anbessa",
+   "name": "Anbessa Insure",
+   "stage": "contacted",
+   "product": "delivery-harness",
+   "signal": "release_pain",
+   "reason": null
+  },
+  {
+   "id": "awash",
+   "name": "Awash Bank Tools",
+   "stage": "researched",
+   "product": "delivery-harness",
+   "signal": "release_pain",
+   "reason": null
+  },
+  {
+   "id": "axum",
+   "name": "Axum Archive",
+   "stage": "contacted",
+   "product": "delivery-harness",
+   "signal": "support_load",
+   "reason": null
+  },
+  {
+   "id": "bole",
+   "name": "Bole Books",
+   "stage": "opted_out",
+   "product": "delivery-harness",
+   "signal": "backlog",
+   "reason": null
+  },
+  {
+   "id": "dire",
+   "name": "Dire Dispatch",
+   "stage": "contacted",
+   "product": "delivery-harness",
+   "signal": "release_pain",
+   "reason": null
+  },
+  {
+   "id": "enset",
+   "name": "Enset Farm Data",
+   "stage": "contacted",
+   "product": "delivery-harness",
+   "signal": "backlog",
+   "reason": null
+  },
+  {
+   "id": "entoto",
+   "name": "Entoto Maps",
+   "stage": "contacted",
+   "product": "backlog-review",
+   "signal": "old_backlog",
+   "reason": null
+  },
+  {
+   "id": "ferro",
+   "name": "Ferro Firmware",
+   "stage": "no_fit",
+   "product": null,
+   "signal": null,
+   "reason": "product"
+  },
+  {
+   "id": "fidel",
+   "name": "Fidel Forms",
+   "stage": "researched",
+   "product": "delivery-harness",
+   "signal": "backlog",
+   "reason": null
+  },
+  {
+   "id": "gebeya",
+   "name": "Gebeya Parts",
+   "stage": "researched",
+   "product": "delivery-harness",
+   "signal": "backlog",
+   "reason": null
+  },
+  {
+   "id": "gondar",
+   "name": "Gondar Legal",
+   "stage": "researched",
+   "product": "backlog-review",
+   "signal": "old_backlog",
+   "reason": null
+  },
+  {
+   "id": "grand",
+   "name": "Grand Telecom",
+   "stage": "no_fit",
+   "product": null,
+   "signal": null,
+   "reason": "size"
+  },
+  {
+   "id": "guzo",
+   "name": "Guzo Logistics",
+   "stage": "researched",
+   "product": "delivery-harness",
+   "signal": "release_pain",
+   "reason": null
+  },
+  {
+   "id": "harar",
+   "name": "Harar Freight",
+   "stage": "researched",
+   "product": "delivery-harness",
+   "signal": "release_pain",
+   "reason": null
+  },
+  {
+   "id": "hawi",
+   "name": "Hawi Health",
+   "stage": "researched",
+   "product": "delivery-harness",
+   "signal": "support_load",
+   "reason": null
+  },
+  {
+   "id": "jimma",
+   "name": "Jimma Pay",
+   "stage": "researched",
+   "product": "delivery-harness",
+   "signal": "backlog",
+   "reason": null
+  },
+  {
+   "id": "kokeb",
+   "name": "Kokeb Learning",
+   "stage": "researched",
+   "product": "delivery-harness",
+   "signal": "support_load",
+   "reason": null
+  },
+  {
+   "id": "lalibela",
+   "name": "Lalibela Stays",
+   "stage": "researched",
+   "product": "delivery-harness",
+   "signal": "backlog",
+   "reason": null
+  },
+  {
+   "id": "lomi",
+   "name": "Lomi Market",
+   "stage": "researched",
+   "product": "delivery-harness",
+   "signal": "support_load",
+   "reason": null
+  },
+  {
+   "id": "mesob",
+   "name": "Mesob Pay",
+   "stage": "researched",
+   "product": "delivery-harness",
+   "signal": "backlog",
+   "reason": null
+  },
+  {
+   "id": "nile",
+   "name": "Nile Apps",
+   "stage": "researched",
+   "product": "delivery-harness",
+   "signal": "backlog",
+   "reason": null
+  },
+  {
+   "id": "omo",
+   "name": "Omo Museum Tech",
+   "stage": "researched",
+   "product": "backlog-review",
+   "signal": "old_backlog",
+   "reason": null
+  },
+  {
+   "id": "quiet",
+   "name": "Quiet Desk",
+   "stage": "no_fit",
+   "product": null,
+   "signal": null,
+   "reason": "product"
+  },
+  {
+   "id": "rift",
+   "name": "Rift Energy",
+   "stage": "researched",
+   "product": "delivery-harness",
+   "signal": "release_pain",
+   "reason": null
+  },
+  {
+   "id": "selam",
+   "name": "Selam Travel",
+   "stage": "researched",
+   "product": "delivery-harness",
+   "signal": "backlog",
+   "reason": null
+  },
+  {
+   "id": "semien",
+   "name": "Semien Tours",
+   "stage": "researched",
+   "product": "delivery-harness",
+   "signal": "backlog",
+   "reason": null
+  },
+  {
+   "id": "sheba",
+   "name": "Sheba Retail",
+   "stage": "researched",
+   "product": "backlog-review",
+   "signal": "old_backlog",
+   "reason": null
+  },
+  {
+   "id": "solo",
+   "name": "Solo Studio",
+   "stage": "no_fit",
+   "product": null,
+   "signal": null,
+   "reason": "size"
+  },
+  {
+   "id": "tena",
+   "name": "Tena Clinics Software",
+   "stage": "researched",
+   "product": "delivery-harness",
+   "signal": "support_load",
+   "reason": null
+  },
+  {
+   "id": "tikur",
+   "name": "Tikur Coffee Tech",
+   "stage": "researched",
+   "product": "delivery-harness",
+   "signal": "support_load",
+   "reason": null
+  },
+  {
+   "id": "walia",
+   "name": "Walia Games",
+   "stage": "researched",
+   "product": "delivery-harness",
+   "signal": "support_load",
+   "reason": null
+  },
+  {
+   "id": "zema",
+   "name": "Zema Audio",
+   "stage": "researched",
+   "product": "delivery-harness",
+   "signal": "backlog",
+   "reason": null
+  }
+ ],
+ "entries": [
+  {
+   "id": 2,
+   "scope": "prospect",
+   "subject": "p-addis-fit",
+   "key": "need",
+   "value": "small_changes",
+   "source": "m-addis-fit-2",
+   "trust": "prospect said",
+   "at": 4406,
+   "replaced_by": null,
+   "forgotten": null
+  },
+  {
+   "id": 3,
+   "scope": "prospect",
+   "subject": "p-addis-fit",
+   "key": "budget_usd",
+   "value": "1000",
+   "source": "m-addis-fit-2",
+   "trust": "prospect said",
+   "at": 4406,
+   "replaced_by": null,
+   "forgotten": null
+  },
+  {
+   "id": 4,
+   "scope": "prospect",
+   "subject": "p-addis-fit",
+   "key": "decider",
+   "value": "self",
+   "source": "m-addis-fit-2",
+   "trust": "prospect said",
+   "at": 4406,
+   "replaced_by": null,
+   "forgotten": null
+  }
+ ],
+ "do_not_contact": [
+  {
+   "address_hash": "044cce20674f6311d73f791bcf75ff55f6395c20f3fae2d128acd1685ab3aee3",
+   "reason": "asked us to stop",
+   "source": "m-bole-1",
+   "at": 2709
+  }
+ ]
+}
