@@ -66,3 +66,9 @@ def test_two_workers_cannot_share_one_folder(tmp_path):
     assert q.wait(60) != 0 and "BlockingIOError" in q.stderr.read()
     p.kill()
     p.wait()
+
+
+def test_a_short_run_writes_only_the_weeks_it_reached(tmp_path):
+    assert start(tmp_path, "--days", "8").wait(60) == 0
+    assert sorted(p.name for p in (tmp_path / "memory").iterdir()) == ["week-1", "week-2"]
+    assert sorted(p.name for p in (tmp_path / "backups").iterdir()) == ["week-1.db", "week-2.db"]

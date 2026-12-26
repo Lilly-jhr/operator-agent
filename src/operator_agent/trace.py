@@ -1,4 +1,4 @@
-"""One JSON line per step. Traces refer to outside text by id and never copy it, so forgetting a person reaches them too."""
+"""One JSON line per step. Traces refer to outside text by id and never copy it. The facts a reader found are blanked when that person asks (erase.py)."""
 import json
 from pathlib import Path
 

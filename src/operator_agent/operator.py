@@ -1,4 +1,5 @@
 """The operator: takes in mail and decisions, runs due events through the graph, and recovers after a crash."""
+import contextlib
 import fcntl
 import json
 import sqlite3
@@ -7,7 +8,7 @@ from pathlib import Path
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langgraph.types import Command
 
-from . import context, graph
+from . import context, erase, graph
 from .clock import DAY, WEEK, at_time, stamp
 from .db import DB
 from .gateway import Gateway
@@ -43,6 +44,7 @@ class Operator:
         self.saver = SqliteSaver(self.checkpoints)
         self.graph = graph.build(self, self.saver)
         self.trace.at = self.db.get("now", 0)
+        erase.finish(self.folder, self.db, self.trace)      # before anything else: a crash or an old copy may have left something
         self.recover()
 
     def close(self):
@@ -147,6 +149,8 @@ class Operator:
                     continue        # delivered twice
                 if self.memory.suppressed(p["id"]):
                     self.db.alert(now, "someone who opted out wrote again", m["id"])
+                    if wants_forgetting(m["text"]):         # a no does not take away the right to be erased
+                        self.db.event(f"reply:{m['id']}", "reply.received", now, person=p["id"], inbound=m["id"])
                     continue
                 self.db.q("UPDATE people SET replied=1 WHERE id=?", p["id"])
                 self.gateway.stage(p["id"], "talking")
@@ -341,8 +345,7 @@ class Operator:
                 self.db.alert(now, "a mail tries to instruct the agent; it was read as information only", m["id"])
         if r["intent"] == "forget":
             self.gateway.stop_contact(person, "asked to be forgotten", m["id"])
-            self.memory.forget(person, now)
-            self.trace.write("forgotten", person=person)
+            self.forget(person)
             return "stop"
         if r["intent"] == "opt_out" or self.memory.suppressed(person):
             self.gateway.stop_contact(person, "asked us to stop", m["id"])
@@ -504,7 +507,23 @@ class Operator:
         row = self.gateway.submit(event, "pilot", {"key": event, "person": p["person"], "kind": "order", "state": p["state"]}, draft)
         return {"key": row["key"], "outcome": row["status"]}
 
+    def forget(self, person):
+        """Erases a person everywhere. Noted first, so that a crash halfway is finished at the next start."""
+        if address := self.db.one("SELECT address FROM people WHERE id=?", person)["address"]:
+            erase.note(self.folder, person, address, self.trace.at)
+            self.gateway._point("forget_noted")
+            self.memory.forget(person, self.trace.at)
+            self.gateway._point("forget_live")
+            erase.finish(self.folder, self.db, self.trace)
+            self.trace.write("forgotten", person=person)
+
     # ---- weekly record ----
+
+    def backup(self, name):
+        """A whole copy of the business database, taken while it runs."""
+        (self.folder / "backups").mkdir(exist_ok=True)
+        with contextlib.closing(sqlite3.connect(self.folder / "backups" / f"{name}.db")) as c:
+            self.db.c.backup(c)
 
     def snapshot(self, folder):
         """Memory as files, by scope, the way it stands now."""

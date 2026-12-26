@@ -1,0 +1,23 @@
+$schema: https://json-schema.org/draft/2020-12/schema
+type: object
+required: [id, version, blocks, templates]
+properties:
+  id: {type: string}
+  version: {type: integer}
+  blocks:
+    type: object
+    additionalProperties: {type: string, maxLength: 300}
+  templates:
+    type: object
+    additionalProperties:
+      type: array
+      items: {type: string}
+  lineage:
+    type: array
+    items:
+      type: object
+      required: [version, by, why]
+  use:
+    type: object
+    additionalProperties: {type: string, maxLength: 200}
+additionalProperties: false

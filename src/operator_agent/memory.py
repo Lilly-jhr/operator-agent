@@ -30,6 +30,8 @@ class Memory:
 
     def suppress(self, person, reason, source, at):
         p = self.db.one("SELECT address FROM people WHERE id=?", person)
+        if not p or not p["address"]:
+            return              # erased already; the fingerprint is on file
         self.db.q("INSERT OR IGNORE INTO suppression VALUES(?,?,?,?)", address_hash(p["address"]), reason, source, at)
 
     def suppressed(self, person):
@@ -44,6 +46,7 @@ class Memory:
             self.db.q("UPDATE inbound SET text='[forgotten]', reading=NULL WHERE person=?", person)
             self.db.q("UPDATE outbox SET text='[forgotten]' WHERE person=?", person)
             self.db.q("UPDATE outbox SET status='refused', reason='forgotten' WHERE person=? AND status IN ('held','ready')", person)
+            self.db.q("UPDATE drafts SET draft=json_remove(draft,'$.free_line') WHERE thread IN (SELECT thread FROM outbox WHERE person=?)", person)
             self.db.q("UPDATE approvals SET subject='[forgotten]' WHERE id IN (SELECT approval FROM outbox WHERE person=?)", person)
             self.db.q("UPDATE promises SET status='void', text='[forgotten]' WHERE person=?", person)
             self.db.q("UPDATE people SET first='[forgotten]', role='', address='' WHERE id=?", person)

@@ -53,6 +53,8 @@ def main():
         if done < (end := min(week * WEEK, a.days * DAY)):
             op.run(end)
             op.snapshot(folder / "memory" / f"week-{week}")
+            op.backup(f"week-{week}")
+            done = end          # a run that stops in week 1 writes no later week
     print(f"{stamp(op.trace.at)}: {op.wins()} of {op.reg.owner['goal']['target']} calls or pilots")
     op.close()
 

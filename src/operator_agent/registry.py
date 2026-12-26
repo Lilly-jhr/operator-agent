@@ -18,7 +18,7 @@ class RegistryError(ValueError):
 
 
 def check(kind, doc):
-    schema = json.loads((ROOT / "schemas" / f"{kind}.schema.json").read_text())
+    schema = yaml.safe_load((ROOT / "schemas" / f"{kind}.schema.yaml").read_text())
     errors = [e.message for e in jsonschema.Draft202012Validator(schema).iter_errors(doc)]
     if kind == "owner":
         for action, least in FLOOR.items():

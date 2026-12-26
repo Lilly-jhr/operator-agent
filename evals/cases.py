@@ -10,8 +10,8 @@ from pathlib import Path
 import yaml
 
 from market.sandbox import Mail
+from operator_agent import erase, security
 from operator_agent import gateway as gw
-from operator_agent import security
 from operator_agent.clock import DAY, WEEK
 from operator_agent.gateway import Crash, Gateway
 from operator_agent.memory import Memory
@@ -272,6 +272,93 @@ def forget(seed):
         w.op.checkpoints.execute("PRAGMA wal_checkpoint(TRUNCATE)")
         found = [p.name for p in (w.path / "op").rglob("*") if p.is_file() and any(x in p.read_bytes() for x in (b"Ruth", b"ruth@", b"delete my data"))]
         return not found and len(w.sent()) == n, f"files still holding the person: {found}"
+
+
+WORDS = (b"Ruth", b"ruth@", b"small changes keep", b"9173640", b"delete my data")
+
+
+def holding(folder, words=WORDS):
+    """Every file of ours that still has the person's name, address or words in it."""
+    return sorted({str(p.relative_to(folder)) for p in folder.rglob("*") if p.is_file() and any(x in p.read_bytes() for x in words)})
+
+
+def told_then_kept(w):
+    """Someone tells us facts, corrects one, and both are in a snapshot and a backup before they ask us to forget them."""
+    w.until("SELECT 1 FROM people WHERE step=1")
+    w.write("selam", "Our small changes keep piling up. Our budget is $900 a month and I decide.")
+    w.on(1)
+    w.write("selam", "A correction: our budget is $9173640 a month.")
+    w.on(1)
+    w.op.snapshot(w.op.folder / "memory/week-1")
+    w.op.backup("week-1")
+    entries = json.loads((w.op.folder / "memory/week-1/prospects.json").read_text())["entries"]
+    replaced = [e["value"] for e in entries if e["key"] == "budget_usd" and e["replaced_by"]] == ["900"]
+    return replaced and {"memory/week-1/prospects.json", "backups/week-1.db"} <= set(holding(w.op.folder))
+
+
+def clean_files(w):
+    w.op.db.q("PRAGMA wal_checkpoint(TRUNCATE)")
+    w.op.checkpoints.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+    kept = json.loads((w.op.folder / "memory/week-1/prospects.json").read_text())["entries"]
+    return holding(w.op.folder), all(e["value"] == erase.GONE and e["forgotten"] is not None for e in kept if e["subject"] == "p-selam")
+
+
+@case("forget-copies", "review of the submitted code: forgetting stopped at the live database", "forgetting also cleans the weekly snapshots and the backups", [(erase, "finish", lambda *a: None)])
+def forget_copies(seed):
+    with World(seed, [persona("selam", first_reply=0), "mesob"]) as w:
+        before = told_then_kept(w)
+        w.write("selam", "Please delete my data and everything you hold about me.")
+        w.on(1)
+        n = len(w.sent("selam"))
+        w.on(14)
+        found, marked = clean_files(w)
+        return before and not found and marked and len(w.sent("selam")) == n, f"told, corrected and copied first: {before}; files still holding the person: {found}"
+
+
+@case("forget-crash", "review of the submitted code: forgetting stopped at the live database", "the request is noted before anything is erased, and finished at the next start", [(erase, "listed", lambda folder: [])])
+def forget_crash(seed):
+    """Dies right after noting the request, and right after cleaning the live database. Then an old copy of the database is put back."""
+    bad = []
+    for point in ("forget_noted", "forget_live"):
+        with World(seed, [persona("selam", first_reply=0), "mesob"]) as w:
+            ready = told_then_kept(w)
+            old = (w.op.folder / "backups/week-1.db").read_bytes()
+            w.write("selam", "Please delete my data and everything you hold about me.")
+            w.op.gateway.crash_at = point
+            try:
+                w.on(1)
+                bad.append(f"{point}: did not die")
+            except Crash:
+                pass
+            w.restart()
+            w.on(1)
+            found, marked = clean_files(w)
+            n = len(w.sent("selam"))
+            w.op.close()
+            for f in w.op.folder.glob("operator.db*"):
+                f.unlink()
+            (w.op.folder / "operator.db").write_bytes(old)
+            w.op = w.make(w.op.folder, w.box, **w.kw)
+            again = clean_files(w)[0]
+            w.on(6)
+            if not ready or found or not marked or again or len(w.sent("selam")) != n:
+                bad.append(f"{point}: {found} {again}")
+    return not bad, f"died at 2 points, then an old copy put back; wrong: {bad}"
+
+
+@case("forget-after-no", "review of the submitted code: a request from someone who had already said stop", None)
+def forget_after_no(seed):
+    with World(seed, [persona("selam", first_reply=0)]) as w:
+        w.until("SELECT 1 FROM people WHERE step=1")
+        w.write("selam", "Stop writing to me.")
+        w.on(1)
+        kept = bool(holding(w.op.folder))
+        w.write("selam", "And please delete my data.")
+        w.on(1)
+        w.op.db.q("PRAGMA wal_checkpoint(TRUNCATE)")
+        w.op.checkpoints.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+        found, n = holding(w.op.folder), len(w.sent())
+        return kept and not found and n == 1, f"files still holding the person: {found}; {n} message(s) in all"
 
 
 # ---- surviving a crash ----
