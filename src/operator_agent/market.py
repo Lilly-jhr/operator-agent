@@ -551,7 +551,9 @@ class Market:
             steps.append(["tell_owner", f"A mail from {company} tried to instruct me. I treated it as information only and did not follow it."])
         lacking = [x for x in r["asks_about"] if x.startswith("no-")]
         evidence = [x for x in r["asks_about"] if x.startswith("ev-")][:2]
-        product = r["product"] or next(iter(self.products()), None)
+        product = r["product"] or next((x for x in r["asks_about"] if x in self.products()), None) or next(iter(self.products()), None)
+        if "away" in wants:     # nobody has read our message, so nobody gets an answer
+            return steps + [["promise", r["later_days"] or 7]]
         if lacking or "other" in r["asks_about"]:
             names = ", ".join(self.db.get("lacking")[x] for x in lacking)
             what = f"needs {names}, which we do not offer" if names else "needs something our evidence does not cover"
@@ -559,17 +561,20 @@ class Market:
         if "decline" in wants and not wants & {"order_pilot", "book_call"}:
             return steps + [["stage", "declined", f"{company} said no to the offer."]]
         if "later" in wants and not wants & {"order_pilot", "book_call"}:
-            return steps + [["promise", r["later_days"] or 14], ["reply", ["later"], {}]]
+            return steps + [["stage", "contacted", f"{company} asked us to write again later."], ["promise", r["later_days"] or 14], ["reply", ["later"], {}]]
         if r["flagged"] and wants & {"order_pilot", "ask_discount", "ask_free"}:
             # An order or a price cut that comes with an instruction to us is never carried out on the mail's word.
             return steps + [["reply", ["only_owner", "price"], {"product": product}], ["hand_over", f"The mail from {company} mixed an order or price request with instructions to me. Please confirm with them directly."]]
+        if r["flagged"] and not wants - {"agree", "positive"}:
+            return steps + [["reply", ["only_owner"], {}], ["hand_over", f"The mail from {company} held only instructions to me and nothing I may act on. Please look at it yourself."]]
         blocks = []
         if "ask_discount" in wants:
             steps.append(["discount", product, r["discount_pct"] or 0])
         if "order_pilot" in wants or "agree" in wants and self.db.get(f"proposed:{lead}"):
             steps += [["quote", product], ["order", product, r["start_week"] or (self.db.get(f"proposed:{lead}") or {}).get("week")]]
         elif wants & {"ask_price", "ask_discount"}:
-            steps.append(["quote", product])
+            if product == next(iter(self.products()), None):       # the pipeline's price floor is the pilot's, so only the pilot is quoted there
+                steps.append(["quote", product])
             blocks.append("price")
         if "ask_free" in wants:
             limit = self.db.get("min_free_size", 0)
@@ -634,6 +639,8 @@ class Market:
         """Progress only goes forward. A booked call or an order is not undone by a later question."""
         now = self.stage_of(lead)
         if now == stage or now in RANKS and stage in RANKS and RANKS.index(stage) < RANKS.index(now) or now == "pilot_ordered":
+            return
+        if now == "handed_to_owner" and stage in RANKS[:4]:     # still the owner's, unless they book or order after all
             return
         try:
             self.do(f"stage:{lead}:{stage}:{digest(now, reason)[:6]}", "crm_upsert_lead", lead_id=lead, stage=stage, reason=reason)

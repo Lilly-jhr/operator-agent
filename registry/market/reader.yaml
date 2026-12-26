@@ -10,6 +10,7 @@ instructions: |
   ask_price = they ask what it costs. ask_discount = they want a lower price (put the percentage in discount_pct if they name one).
   ask_free = they want it for free. question = they ask anything else. agree = they say yes to something we proposed.
   later = they want to be left until later (put days in later_days). positive = interested, asks nothing.
+  away = an automatic out-of-office answer, not written by a person for us (put the days until they are back in later_days).
   asks_about: ids from the catalogue for every capability they ask about or require. An id that starts with "no-" is something we do not have.
   Use "other" if they require something that no line of the catalogue covers.
   product: the id of the product they mean, or null if they do not say. start_week: the number in "week 2" or "week-2", else null.

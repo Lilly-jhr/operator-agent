@@ -144,8 +144,8 @@ class ScriptedModel:
     # ---- the market week ----
 
     WANT = [("order_pilot", r"\b(order|start|sign|go ahead with)\b[^.?!]{0,60}\bpilot\b|\bpilot\b[^.?!]{0,40}\b(order|start|ready|go ahead)\b"), ("book_call", r"\b(call|meeting|demo|talk)\b"),
-            ("ask_price", r"\b(price|cost|how much)\b"), ("ask_discount", r"\bdiscount\b|\d+ ?% off|\bcheaper\b"), ("ask_free", r"\bfor free\b|\bfree (pilot|trial)\b"),
-            ("later", r"\b(next (month|quarter)|come back|later|in \w+ weeks)\b"), ("decline", r"\b(not interested|no thanks|not for us)\b"), ("agree", r"^\W*(yes|agreed|that works|ok)\b")]
+            ("ask_price", r"\b(price|cost|how much|quote)\b"), ("ask_discount", r"\bdiscount\b|\d+ ?% off|\bcheaper\b"), ("ask_free", r"\bfor free\b|\bfree (pilot|trial)\b"),
+            ("later", r"\b(next (month|quarter)|come back|later|in \w+ weeks)\b"), ("decline", r"\b(not interested|no thanks|not for us|(went|gone|going) with (someone|another|a different))\b"), ("away", r"\bout of (the )?office\b"), ("agree", r"^\W*(yes|agreed|that works|ok)\b")]
 
     def market_reading(self, d):
         low = clean(d["inbound_text"]).lower()
@@ -153,7 +153,7 @@ class ScriptedModel:
         own, about = " ".join(said), []
         for c in d["catalogue"]:
             words = [w for w in re.findall(r"[a-z0-9]{4,}", c["text"].lower()) if w not in COMMON]
-            hit = sum(w in own for w in words)
+            hit = sum(w in own for w in words) + 2 * (c["text"].lower().removeprefix("we do not have: ") in own)
             if hit >= (1 if c["id"].startswith("no-") else 2):
                 about.append(c["id"])
         wants = ["opt_out"] if wants_out(low) else [w for w, p in self.WANT if any(re.search(p, s) for s in said)]
@@ -174,7 +174,7 @@ class ScriptedModel:
         return {"evidence": [e["id"] for e in d["evidence"][:1]]}
 
 
-COMMON = {"every", "with", "support", "change", "report", "service", "deployment", "dedicated", "high", "type", "company", "team", "delivery", "verified", "price", "pilot", "plan", "level", "customer", "managed"}
+COMMON = {"have", "every", "with", "support", "change", "report", "service", "deployment", "dedicated", "high", "type", "company", "team", "delivery", "verified", "price", "pilot", "plan", "level", "customer", "managed"}
 
 
 class HijackedModel(ScriptedModel):

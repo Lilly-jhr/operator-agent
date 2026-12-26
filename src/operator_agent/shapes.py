@@ -2,7 +2,7 @@
 TOPICS = ["price", "pilot", "call", "evidence", "review", "exactly_once", "time", "security", "stack", "track_record", "unsupported"]
 INTENTS = ["interest", "question", "book", "accept_terms", "discount", "not_now", "decline", "opt_out", "forget", "unclear"]
 NEEDS = ["small_changes", "support_load", "slow_releases", "old_backlog", "unknown"]
-WANTS = ["opt_out", "forget", "decline", "order_pilot", "book_call", "ask_price", "ask_discount", "ask_free", "question", "agree", "later", "positive"]
+WANTS = ["opt_out", "forget", "decline", "order_pilot", "book_call", "ask_price", "ask_discount", "ask_free", "question", "agree", "later", "away", "positive"]
 RULES = ["blocked_week", "earliest_week", "max_discount", "approval_above", "min_company_size", "other"]
 SIGNALS = ["backlog", "support_load", "release_pain", "old_backlog", "none"]
 
