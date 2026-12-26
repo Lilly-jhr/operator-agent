@@ -43,8 +43,8 @@ def signals(text):
 
 
 def leave_colleague_alone(text, names):
-    """Takes "do not contact Rachel" out of a mail, but only when Rachel is a known colleague of the writer.
-    Returns the rest and the names that were meant. Anything less clear ("Rachel or me") stays in, and counts as a stop."""
+    """Takes "do not contact Ada" out of a mail, but only when Ada is a known colleague of the writer.
+    Returns the rest and the names that were meant. Anything less clear ("Ada or me") stays in, and counts as a stop."""
     parts = {w: n for n in names for w in [n, *n.split()] if len(w) > 2}
     if not parts:
         return text, []

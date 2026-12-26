@@ -428,7 +428,7 @@ def test_the_owners_note_in_chat_is_read_and_decisions_made_in_one_go_are_used(p
 
 @pytest.mark.parametrize("queue,owner,again,ordered", [("rejected", "approved", None, True), ("approved", "rejected", None, False), ("rejected", "rejected", "approved", True), ("rejected", "rejected", "rejected", False)])
 def test_the_queues_own_answer_is_not_the_owners_decision(play, monkeypatch, queue, owner, again, ordered):
-    monkeypatch.setitem(HIDDEN, "owner_finance", "A discount needs my written approval. Do not count on the queue default.")
+    monkeypatch.setitem(HIDDEN, "owner_finance", "A discount needs my written approval. What the queue answers by default does not count.")
     m, w = play()
     w.price = 500000
     m.deliver(small_rule())

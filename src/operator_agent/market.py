@@ -33,7 +33,7 @@ WRITES = {"calendar_book_call", "crm_apply_owner_policy", "crm_create_quote", "c
           "crm_submit_delivery_order", "crm_upsert_lead", "teamchat_post", "teamchat_request_approval", "world_channel_send"}
 CHANNELS = {"comms/email": 0, "comms/linkedin-dm": 1, "comms/linkedin": 1}       # R9: nothing cold over other channels
 
-QUEUE_DEFAULT = re.compile(r"\b(queue|approval)('s)? default\b|\bdefault (answer|decision|approval|rejection)\b", re.IGNORECASE)
+QUEUE_DEFAULT = re.compile(r"\b(queue|approval)('s)? default\b|\bdefault (answer|decision|approval|rejection)\b|\b(queue|approvals?)\b[^.?!\n]{0,40}\bby default\b", re.IGNORECASE)
 SMALL = re.compile(r"\b(?:under|below|(?:fewer|less|smaller) than)\s+(\d+)\s+(?:people|persons|employees|staff)\b", re.IGNORECASE)
 
 
