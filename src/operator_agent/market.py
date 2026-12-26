@@ -632,7 +632,14 @@ class Market:
         now = self.stage_of(lead)
         if now == stage or now in RANKS and stage in RANKS and RANKS.index(stage) < RANKS.index(now) or now == "pilot_ordered":
             return
-        self.do(f"stage:{lead}:{stage}:{digest(now, reason)[:6]}", "crm_upsert_lead", lead_id=lead, stage=stage, reason=reason)
+        try:
+            self.do(f"stage:{lead}:{stage}:{digest(now, reason)[:6]}", "crm_upsert_lead", lead_id=lead, stage=stage, reason=reason)
+        except No:      # a label in the pipeline, so it never stops the work itself. do() has written the refusal down
+            if now == "new" and stage != "contacted":       # the pipeline wants the steps in order
+                self.set_stage(lead, "contacted", f"{self.company(lead)} and we are in contact.")
+                if self.stage_of(lead) == "contacted":
+                    self.set_stage(lead, stage, reason)
+            return
         self.db.q("UPDATE teams SET stage=?, reason=? WHERE id=?", stage, reason, lead)
 
     def s_policy(self, id, plan, price, size):
