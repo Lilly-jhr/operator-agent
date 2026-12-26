@@ -23,7 +23,7 @@
 - We wrote the market, the prospects' wording and the rules that read it. They fit each other better than real mail would.
 - The goal of 6 was easy in this market. With 33 teams contacted and 16 won, it is not a test of selling. Fixed rules with no model at all also won 16.
 - One recorded run, one market seed, one model. We started two more seeds and stopped them to save money, so we have no spread for the real model.
-- The recorded run is from commit `a76c409`. The code changed after it: a sentence that could contradict an answer is now dropped, and the front door was added. The free evals were run again, the paid run was not.
+- The recorded run is from commit `a76c409`. The code changed after it: a sentence that could contradict an answer is now dropped, the writer is told not to repeat the footer, and the front door was added. The free evals were run again, the paid run was not.
 - The evals and the comparison use the scripted model. They test the safeguards, not a model's judgement.
 - The pilot factory is simulated. The hand-off uses the names of Factory contract v1 but has never been connected to the Week 2 front door.
 
