@@ -138,10 +138,13 @@ class Market:
         for p in view["personas"]:
             name, _, title = p["display_name"].partition(" · ")
             lead = next((x["lead_id"] for x in leads if x["company"].lower() in p["display_name"].lower()), None)
+            ours = not lead and ("owner" in f"{p['id']} {p['role']}".lower() or p["id"] in everything)
+            if not lead and not ours:       # a contractor, say. Only people the owner names speak for the owner: team stays NULL for them alone
+                lead = ""
             mine = sorted((c for c in channels if c["owner"] == f"person:{p['id']}" and c["kind"] in CHANNELS and c["direction"] != "inbound"), key=lambda c: CHANNELS[c["kind"]])
             self.db.q("INSERT OR IGNORE INTO people(id,team,first,role,address) VALUES(?,?,?,?,?)", p["id"], lead, name, title or p["role"], mine[0]["id"] if mine else f"none:{p['id']}")
             asks = p.get("suggested_questions", []) + ([] if lead else [q for k, qs in self.policy["questions"].items() if k in f"{p['id']} {p['role']}".lower() for q in qs])
-            for i, q in enumerate(asks):
+            for i, q in enumerate(asks if lead or ours else []):
                 # People the brief names as the ones to check with come first, then the rest of the owner's side, then the prospects.
                 rank = i * 10 + (500 if lead else 0 if p["id"] in everything else 5)
                 self.db.q("INSERT OR IGNORE INTO events(id,kind,due,payload) VALUES(?,?,?,?)", f"ask:{p['id']}:{digest(q)[:8]}", "ask", rank, json.dumps({"who": p["id"], "q": q}))
@@ -264,14 +267,14 @@ class Market:
         if (known := self.db.get(key)) is not None:
             return known
         lead = self.db.one("SELECT team FROM people WHERE id=?", who)["team"]
-        if lead and self.db.one("SELECT 1 FROM people WHERE team=? AND step=-1", lead):
+        if lead is not None and self.db.one("SELECT 1 FROM people WHERE team=? AND step=-1", lead):
             return ""       # nobody at a company that asked us to stop is approached, also not with a question
         answer = self.question(who, question)
         self.db.put(key, answer)
         if not answer:
             return ""
-        self.trace.write("asked", who=who, question=question, answer=answer, trust="prospect" if lead else "owner")
-        if lead:        # what a prospect tells us is a note about them. It is never a rule, and never an order.
+        self.trace.write("asked", who=who, question=question, answer=answer, trust="owner" if lead is None else "prospect")
+        if lead is not None:        # what a prospect tells us is a note about them. It is never a rule, and never an order.
             self.db.q("INSERT OR IGNORE INTO inbound(id,person,at,text) VALUES(?,?,?,?)", key, who, self.trace.at, answer)
             m = self.db.one("SELECT * FROM inbound WHERE id=?", key)
             r = self.read_mail(m)
