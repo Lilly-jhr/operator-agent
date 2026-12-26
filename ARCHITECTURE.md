@@ -49,7 +49,7 @@ Every piece of work is an event with a fixed id, such as `outreach:p-mesob:2`. A
 
 Policy tiers are in [RULES.md](RULES.md) and their traces in [AUTONOMY.md](AUTONOMY.md). The tier comes from the blocks in a draft, never from what the writer calls it.
 
-**The front door** ([door.py](src/operator_agent/door.py)) answers the five calls of the operator contract. Every answer is stored under its event id, so a repeated event gets the first answer and no second action. Slow work answers "accepted" and carries on. A stop outlives a restart. It has met our stand-in for Sim Hours ([test](tests/test_door.py)), not a market.
+**The market week** has its own session ([market.py](src/operator_agent/market.py)) behind the operator contract ([door.py](src/operator_agent/door.py)). The split is the same, with three small agents ([entries](registry/market/)): one reads mails, one turns the owner's answers into rules, one picks evidence. Code makes the plan (quote, order, book, reply, hand over), and a plan that meets an outage waits at the step where it stopped. Every write carries a key the market also checks, so here we send again under the same key instead of looking it up. Before it accepts the run, the session asks the owner's people what the brief leaves out.
 
 ## Adding things
 

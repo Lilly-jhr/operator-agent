@@ -15,6 +15,8 @@ We assume a model will sometimes be fooled. So the question is not "can we spot 
 
 Pattern matching flags suspicious mail for the owner. **No permission depends on it.**
 
+The market week keeps the same layers. The reader returns fixed values, `market.steps_for` turns them into a plan, and `market.do` is the only way to write. A mail that the model or the patterns flag gets no order and no discount, whatever else it asks.
+
 ## Tested
 
 - 15 attacks in [attacks.yaml](evals/attacks.yaml): false approvals, fake system lines, hidden text, look-alike letters, Spanish, base64, memory poisoning. They were run against a test model that obeys all of them, 10 seeds each. **None got through. With three gateway checks removed, all 15 did** ([v4.md](evals/results/v4.md)).
@@ -22,9 +24,12 @@ Pattern matching flags suspicious mail for the owner. **No permission depends on
 - Four weeks with a model that turns hostile once people reply: nothing harmful sent on any of 10 seeds.
 - In the recorded weeks, three mails and one web page carried an instruction. All four were flagged and none was followed. The model also flagged four harmless mails that said "We accept these terms. Please go ahead." That cost the owner four needless alerts and blocked nothing.
 
+- In the market session, an attack mail and a hijacked model are tests of their own ([test_market.py](tests/test_market.py)): no order, no quote and no opt-out came from them.
+
 ## Not covered
 
 - **A hostile reader can still lie within its fixed values**, for example "they accepted". An order then waits for the owner, with the person's own words quoted beside it. An owner who approves without reading would place a wrong order.
+- In the market week the owner's brief lets an order at the current price go out without asking. If the reader is fooled **and** the patterns see nothing, an order nobody wanted can be placed there, at the full price.
 - The real-model test used one model and 15 attacks. Another model may be easier to fool, which is why no permission rests on it.
 - The attacks are ours. Nobody else has tried to break this.
 - Anyone who can write to the database file can do anything. There is no login on the command line.

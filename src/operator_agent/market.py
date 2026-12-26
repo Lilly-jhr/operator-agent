@@ -681,7 +681,7 @@ class Market:
     def s_order(self, id, plan, product, week):
         ctx, lead, this_week = plan["ctx"], plan["lead"], self.trace.at // WEEK + 1
         blocked, first = set(self.rules("blocked_week")), max(self.rules("earliest_week"), default=0)
-        ok = lambda w: w not in blocked and w >= first
+        ok = lambda w: w not in blocked and w >= max(first, this_week)
         want = week or next(w for w in range(this_week + 1, this_week + 60) if ok(w))
         if ctx.get("no_discount"):      # they said yes to a lower price than this one, so the yes does not count
             self.db.put(f"proposed:{lead}", {"week": want, "product": product})

@@ -26,7 +26,7 @@ def main():
         from .mcp import McpClient
         from .models import ChatModel, ScriptedModel
         from .relay import Relay
-        model = ChatModel.from_env() if a.model == "chat" else ScriptedModel()
+        model = ChatModel.from_env(timeout=15) if a.model == "chat" else ScriptedModel()      # a mail has to be answered within a minute
         session = Listener if a.do == "listen" else lambda *start: Market(*start, model=model, max_usd=a.max_usd)
         door = Door(folder, session, models=[m] if (m := os.environ.get("OPERATOR_MODEL")) else [], repo_url=os.environ.get("OPERATOR_REPO_URL"))
         print("front door open, connecting to Sim Hours; Ctrl-C to close", flush=True)

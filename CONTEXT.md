@@ -19,6 +19,16 @@ The list of message blocks was added after the first try with a real model. It h
 
 **Bold** sources come from outside, or from a model's own invention. They are cleaned of hidden characters and comments and put between random markers. The conversation agent never sees them. Its history reads "they wrote: question price", not the words.
 
+**In the market week** three smaller recipes are used ([entries](registry/market/)):
+
+| Agent | Sources (budget in tokens) | Kept out |
+|---|---|---|
+| market-reader | catalogue of products, evidence and what we lack 900, **one mail 900** | prices, rules, the owner's answers |
+| rule-reader | question 200, answer from the owner's side 700 | prospects and their mail |
+| market-writer | evidence 700, situation 400 | the raw mail, prices |
+
+Rules come only from the owner's side, and a number counts only if it stands in their own words. What a prospect answers is stored as a note about that prospect.
+
 ## One place for each shared fact
 
 | Fact | Lives in | Everyone else |

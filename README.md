@@ -2,7 +2,7 @@
 
 A team of agents that sells for one owner: it finds teams, writes to them, answers, books calls and follows signed pilots. The owner sets the goal, the prices and the rules. The agents only propose. One piece of plain code decides what may leave, and it asks no model for an opinion.
 
-Everything here runs against a simulated market. No real person is contacted and no money moves.
+It runs in two simulated markets: our own four weeks ([operator.py](src/operator_agent/operator.py)), and the market week of Sim Hours ([market.py](src/operator_agent/market.py)). No real person is contacted and no money moves.
 
 ## Start
 
@@ -18,7 +18,8 @@ Run these from the repository root: the simulated market is found there.
 | To do this | Run |
 |---|---|
 | Record the submitted sales weeks again, with a process death in the middle (paid, about $0.06) | `MODEL=chat scripts/sales_week.sh` |
-| Open the front door for Sim Hours (records what arrives, does not act yet) | `uv run --env-file .env python -m operator_agent listen --folder door` |
+| Play the market week in Sim Hours. Restarts itself if it dies, and keeps the computer awake | `scripts/market_week.sh door/run-1 chat 0.10` |
+| The same connection, only recording what arrives | `uv run --env-file .env python -m operator_agent listen --folder door/look` |
 | Run the tests | `uv run pytest` |
 | Run every eval ten times, safeguards on and off (free) | `uv run python -m evals.run --k 10 --label mine` |
 | Attack the real model (paid, about $0.07) | `uv run --env-file .env python -m evals.live --k 3` |

@@ -217,9 +217,9 @@ class ChatModel:
         self.http = httpx.Client(base_url=base, timeout=timeout, headers={"Authorization": f"Bearer {key}"})
 
     @classmethod
-    def from_env(cls):
+    def from_env(cls, **more):
         e = os.environ
-        return cls(e["OPERATOR_MODEL_BASE"], e["OPERATOR_MODEL_KEY"], e["OPERATOR_MODEL"], float(e["OPERATOR_PRICE_IN"]), float(e["OPERATOR_PRICE_OUT"]))
+        return cls(e["OPERATOR_MODEL_BASE"], e["OPERATOR_MODEL_KEY"], e["OPERATOR_MODEL"], float(e["OPERATOR_PRICE_IN"]), float(e["OPERATOR_PRICE_OUT"]), **more)
 
     def ask(self, agent, system, prompt, data):
         shape = SHAPES[agent["output"]]
