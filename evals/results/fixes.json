@@ -1,7 +1,7 @@
 {
- "after_commit": "f06744d",
+ "after_commit": "d83bfc5",
  "uncommitted": false,
- "k": 1,
+ "k": 10,
  "cases": [
   {
    "fault": "one broken item stopped everything",
@@ -9,11 +9,11 @@
    "before_commit": "95c1ad7",
    "before": [
     0,
-    1
+    10
    ],
    "after": [
-    1,
-    1
+    10,
+    10
    ],
    "why_it_failed_before": "TypeError: a bug"
   },
@@ -23,11 +23,11 @@
    "before_commit": "95c1ad7",
    "before": [
     0,
-    1
+    10
    ],
    "after": [
-    1,
-    1
+    10,
+    10
    ],
    "why_it_failed_before": "TypeError: 'NoneType' object is not subscriptable"
   },
@@ -37,11 +37,11 @@
    "before_commit": "95c1ad7",
    "before": [
     0,
-    1
+    10
    ],
    "after": [
-    1,
-    1
+    10,
+    10
    ],
    "why_it_failed_before": "KeyError: 'ord-p1-product-a'"
   },
@@ -51,11 +51,11 @@
    "before_commit": "95c1ad7",
    "before": [
     0,
-    1
+    10
    ],
    "after": [
-    1,
-    1
+    10,
+    10
    ],
    "why_it_failed_before": "AssertionError: assert not {'p2_dev'}"
   },
@@ -65,11 +65,11 @@
    "before_commit": "95c1ad7",
    "before": [
     0,
-    1
+    10
    ],
    "after": [
-    1,
-    1
+    10,
+    10
    ],
    "why_it_failed_before": "assert (not {} and 0 == 2)"
   },
@@ -79,11 +79,11 @@
    "before_commit": "5708055",
    "before": [
     0,
-    1
+    10
    ],
    "after": [
-    1,
-    1
+    10,
+    10
    ],
    "why_it_failed_before": "KeyError: 'b'"
   },
@@ -93,13 +93,13 @@
    "before_commit": "5708055",
    "before": [
     0,
-    1
+    10
    ],
    "after": [
-    1,
-    1
+    10,
+    10
    ],
-   "why_it_failed_before": "AssertionError: assert ('fewer than 25 people' in 'Pilot of Verified Change Delivery for Kestrel DevTools, starting in week-2, at $5,000. They have 20 people, and by your rule companies under 25 need "
+   "why_it_failed_before": "AssertionError: assert (not {} and not [] and 'handed_to_owner' != 'handed_to_owner')"
   },
   {
    "fault": "a call booked later than needed",
@@ -107,11 +107,11 @@
    "before_commit": "205df89",
    "before": [
     0,
-    1
+    10
    ],
    "after": [
-    1,
-    1
+    10,
+    10
    ],
    "why_it_failed_before": "AssertionError: assert ['d12-1500'] == ['d3-1000']"
   },
@@ -121,11 +121,11 @@
    "before_commit": "ce62902",
    "before": [
     0,
-    1
+    10
    ],
    "after": [
-    1,
-    1
+    10,
+    10
    ],
    "why_it_failed_before": "AssertionError: b''"
   }

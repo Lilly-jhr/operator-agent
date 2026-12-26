@@ -52,7 +52,7 @@ Rules come only from the owner's side, and a number counts only if it stands in 
 - **Replaced:** a new value links to the one it replaced, and only the new one is read.
 - **Forgotten:** on request we erase the name, address, mails, facts and our messages. A one-way fingerprint of the address stays, so that we never write again. The eval `forget` searches the raw bytes of the databases and traces for the person.
 
-[memory/](memory/) shows all three at the end of each week.
+[memory/](memory/) shows the three scopes at the end of each week. The price change stands there as version 2 of the product, $290 in [week 3](memory/week-3/business.json) after $240 in [week 2](memory/week-2/business.json). One person asked to be forgotten on [day 7](traces/day-07.jsonl#L26), before we held any fact about them, so no entry there carries a "replaced" or "forgotten" mark. Those are shown by `test_memory_replaces_and_keeps_the_old_entry` and the eval `forget`.
 
 ## Shortening
 
