@@ -257,7 +257,9 @@ def test_a_process_that_dies_in_the_middle_of_a_mail_goes_on_after_the_restart(p
     w.armed = True
     with pytest.raises(Killed):
         m.deliver(mail("p1_cto", "Ready to book a call and order Product A pilot for week-2."))
+    asked = len(w.asked)
     play(world=w, quiet=False)
+    assert len(w.asked) == asked        # the market is waiting for its answer, so questions come later
     assert len(w.orders) == 1 and len(w.books) == 1 and [x[0] for x in w.sent] == ["p1_cto"] and w.leads["p1"]["stage"] == "pilot_ordered"
 
 

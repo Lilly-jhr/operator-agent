@@ -124,3 +124,18 @@ The same four weeks and seed, with fixed rules in place of the model ([summary](
 | Cost | $0 | $0.063 |
 
 **The real model did not sell more here.** Our prospects write in simple, regular sentences that fixed rules can read. Its value should show on real mail, and we have not measured that.
+
+## The market week of Sim Hours
+
+Practice market, scripted model, no model cost. One file per run in [runs/market-week/](runs/market-week/). Figures only: the market's own texts are left out.
+
+| Practice run | Score | What it was |
+|---|---|---|
+| [1](runs/market-week/practice-1.json) | 52 | Listening only |
+| [2](runs/market-week/practice-2.json) | 54 | A throwaway script that tried the tools |
+| [3](runs/market-week/practice-3.json) | 93 | The operator |
+| [4](runs/market-week/practice-4.json) | 16 | Ended by us halfway, after it showed a fault |
+| [5](runs/market-week/practice-5.json) | 88 | Process killed while it placed an order |
+| [6](runs/market-week/practice-6.json) | 100 | Killed at the same point, after the fix |
+
+What each run taught us is in [FAILURES.md](FAILURES.md). No graded run has been played yet.

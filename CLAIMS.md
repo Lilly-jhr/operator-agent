@@ -12,6 +12,7 @@
 | Each interim scenario fails without its safeguard and passes with it, 10 of 10, with the scripted model | [v4.json](evals/results/v4.json) |
 | A new product, and a new checking agent, need only an entry | `third-product`, `second-checker` |
 | Splitting reader from writer keeps attacks away from the writer | [compare.json](evals/results/compare.json) |
+| In the practice market of Sim Hours, a process killed in the middle of an order still made one order, one call and one reply, and the run scored 100 | [practice-6.json](runs/market-week/practice-6.json) |
 | Every product claim matches its evidence file | `scripts/docs.py --evidence` |
 
 ## Known gaps
@@ -31,7 +32,9 @@
 - The checker refused 4 of 11 sentences. We did not keep the refused ones, so we cannot say how often it was right.
 
 **The market week**
-- The front door follows the operator contract and passes our own tests. It has not yet met Sim Hours. Today it records what arrives and does nothing in the market.
+- The score of 100 is from the practice market: three prospects, six events, one owner. We corrected the code between practice runs, using what each run showed, so it is not a first try.
+- Those runs used the scripted model. The scores say nothing yet about a real model in that market.
+- We closed each practice run by hand after its last event. We have not seen the market send its own stop.
 
 **The system**
 - Learning shows no gain: 17.9 wins with it, 18.0 without. It no longer does harm.

@@ -102,14 +102,14 @@ class Market:
         if not self.db.get("opened"):
             self.learn()
             self.db.put("opened", True)
+            for _ in range(2):      # a question takes about 20 seconds, and the run has to be accepted within a minute
+                self.ask_next()
         else:
             n = self.db.one("SELECT count(*) FROM outbox WHERE status='sending'")[0]
             cut_off = self.db.all("SELECT * FROM events WHERE status='running' ORDER BY rowid")
             self.trace.write("recovered", unsure_writes=n, parked=len(self.parked()), cut_off=[e["id"] for e in cut_off])
             for e in cut_off:       # received and not finished before this process died; every write in it has its key, so nothing happens twice
                 self.handle(e["id"], e["kind"], json.loads(e["payload"]))
-        for _ in range(2):
-            self.ask_next()
 
     def learn(self):
         """Reads the brief, the people, the pipeline and the channels. Every fact is stored with where it came from."""
