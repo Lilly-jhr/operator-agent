@@ -129,6 +129,10 @@ class Market:
         view, leads, channels = self.get("view"), self.get("crm_list_leads")["leads"], self.get("world_channel_list")["channels"]
         for x in leads:
             self.db.q("INSERT OR IGNORE INTO teams(id,name,size,stage) VALUES(?,?,?,?)", x["lead_id"], x["company"], x["size"], x["stage"])
+        (self.folder / "channels.json").write_text(json.dumps(channels, indent=1, ensure_ascii=False))
+        cheap = lambda c: next((f["production_cost_cents"] for f in c.get("formats", []) if f["kind"] == "text"), None)
+        self.db.put("media", [c["id"] for c in channels if c["kind"].startswith("media/") and not c["owner"].startswith("person:") and c["mode"] == "broadcast"
+                              and cheap(c) is not None and cheap(c) <= self.policy["media"]["max_cost_cents"]])
         team = [c for c in channels if c["owner"].startswith("person:") and c["mode"] == "group"]
         self.db.put("owner_channel", team[0]["handle"].lstrip("#") if team else "approvals")
         for p in view["personas"]:
@@ -814,7 +818,37 @@ class Market:
             if not self.db.one("SELECT 1 FROM drafts WHERE thread=?", id):
                 self.plan(id, p["team"], p["id"], [["first", ["intro", "evidence", "ask_interest"] if first else ["followup", "offer_call"]]])
                 n += 1
+        for c in self.db.get("media", []):
+            if n >= limit or self.stopped.is_set():
+                return n
+            n += self.post(c)
         return n
+
+    def post(self, channel):
+        """One public post on the owner's own channel, made of the offer and one evidence file. Another only after a week, and only if the last paid."""
+        rows = self.db.all("SELECT * FROM outbox WHERE key LIKE ? ORDER BY made", f"post:{channel}:%")
+        if any(r["status"] == "refused" for r in rows) or len(rows) - sum(r["status"] == "sending" for r in rows) >= self.policy["media"]["max_posts"]:
+            return 0
+        if rows and rows[-1]["status"] == "sent" and self.trace.at - rows[-1]["made"] < self.policy["media"]["every_days"] * DAY:
+            return 0
+        self.trace.thread = f"post:{channel}"
+        try:
+            k = len(rows)
+            if rows and rows[-1]["status"] == "sending":
+                k -= 1      # the answer was lost: the same post under the same key
+            elif rows and self.get("world_channel_metrics", channel_id=channel)["roi_bp"] <= 0:
+                self.db.put("media", [c for c in self.db.get("media") if c != channel])
+                self.trace.write("posts_stopped", channel=channel, reason="the last post cost more than it brought in")
+                return 0
+            have, products = self.db.get("evidence"), list(self.products().values())
+            if not have or not products:
+                return 0
+            e = list(have)[k % len(have)]
+            text = self.policy["blocks"]["post"].format(product_name=products[0]["name"], product_what=products[0]["what"], evidence_text=have[e])
+            self.do(f"post:{channel}:{k + 1}", "world_channel_send", channel_id=channel, format="text", evidence_refs=[e], payload={"text": text})
+        except (Later, No):
+            return 0
+        return 1
 
     def inbox(self):
         try:

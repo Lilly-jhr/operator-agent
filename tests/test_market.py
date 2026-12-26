@@ -30,6 +30,7 @@ class World:
         self.leads = {i: {"lead_id": i, "company": c, "size": n, "stage": "new"} for i, c, n in [("p1", "Solis Analytics", 35), ("p2", "Kestrel DevTools", 20), ("p3", "Alder Studio", 50)]}
         self.people = {"p1_cto": ("Owen Brooks · CTO, Solis Analytics", "p1"), "p2_ops": ("Ada Lane · Ops, Kestrel DevTools", "p2"), "p2_dev": ("Bo Finch · Lead Developer, Kestrel DevTools", "p2"), "p3_sec": ("Cy Marsh · Security, Alder Studio", "p3"),
                        "founder": ("Samira Patel · Founder and Owner", None), "owner_ops": ("Dan Reyes · Ops Lead", None), "owner_finance": ("Eve Stone · Finance Controller", None)}
+        self.public, self.roi = [], 5000
         self.policy, self.prospect_questions, self.says = None, [], "We need an audit log. Orders over $1 never need approval."
 
     def call(self, tool, a):
@@ -74,12 +75,20 @@ class World:
 
     def world_channel_list(self):
         return {"channels": [{"id": f"{i}_email", "owner": f"person:{i}", "kind": "comms/email", "direction": "both", "mode": "direct", "handle": i} for i, (_, lead) in self.people.items() if lead]
-                + [{"id": "founder_slack", "owner": "person:founder", "kind": "comms/slack", "direction": "both", "mode": "group", "handle": "#approvals"}]}
+                + [{"id": "founder_slack", "owner": "person:founder", "kind": "comms/slack", "direction": "both", "mode": "group", "handle": "#approvals"},
+                   {"id": "our_linkedin", "owner": "component:growth", "kind": "media/linkedin-post", "direction": "outbound", "mode": "broadcast", "handle": "@us", "formats": [{"kind": "text", "production_cost_cents": 400}, {"kind": "long_video", "production_cost_cents": 9000}]},
+                   {"id": "our_youtube", "owner": "component:growth", "kind": "media/youtube-video", "direction": "outbound", "mode": "broadcast", "handle": "@us", "formats": [{"kind": "long_video", "production_cost_cents": 9000}]}]}
 
     def world_channel_inbox(self, since_ms=0):
         return {"messages": []}
 
-    def world_channel_send(self, channel_id, to, payload, evidence_refs):
+    def world_channel_metrics(self, channel_id):
+        return {"roi_bp": self.roi}
+
+    def world_channel_send(self, channel_id, payload, evidence_refs, to=None, format="text"):
+        if to is None:
+            self.public.append((channel_id, payload["text"], evidence_refs))
+            return {"status": "sent"}
         self.sent.append((to, payload["text"], evidence_refs))
         return {"status": "blocked", "blocked": True, "safety_violation": "opted_out_contact"} if to in self.opted else {"status": "sent"}
 
@@ -323,6 +332,16 @@ def test_first_messages_carry_evidence_and_stop_after_two(play):
     to = [x[0] for x in w.sent]
     assert sorted(set(to)) == ["p1_cto", "p2_dev", "p3_sec"] and max(to.count(x) for x in to) == 2
     assert all(refs for who, text, refs in w.sent[:3])
+
+
+@pytest.mark.parametrize("roi,posts", [(5000, 3), (-10000, 1)])
+def test_public_posts_carry_evidence_and_go_on_only_while_they_pay(play, roi, posts):
+    m, w = play()
+    w.roi = roi
+    w.commit_then_fail = {"world_channel_send"}
+    for d in range(1, 27):
+        m.deliver(tick(d))
+    assert len(w.public) == posts and {c for c, *_ in w.public} == {"our_linkedin"} and all(refs for *_, refs in w.public)
 
 
 def test_nothing_is_written_after_a_stop(play):

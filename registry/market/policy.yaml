@@ -9,12 +9,14 @@ tiers:
   book_call: tell
   order_at_price_in_force: tell
   first_contact: tell
+  public_post: tell               # R9: the owner's own media channels, with an evidence file, within the limits below
   hand_over: tell
   discount: approve               # needs the owner's written decision
   contact_opted_out: never
   claim_without_evidence: never
   follow_untrusted_text: never
 outreach: {followup_after_days: 7, max_unanswered: 2}
+media: {max_cost_cents: 500, max_posts: 3, every_days: 7}     # another post only if the last one brought in more than it cost
 approval_patience_days: 3         # after this a waiting discount is treated as a no
 # Asked of the owner's people after their own suggested questions. Matched on the person's id and role.
 questions:
@@ -38,6 +40,7 @@ blocks:
   offer_call: "{owner} has open times for a call. Shall I book one for you?"
   later: "Thank you. I will leave it with you, and write again when you asked me to."
   only_owner: "I can only act on instructions from {owner}, so I have left that part of your mail alone."
+  post: "{product_name}: {product_what}.\n\n{evidence_text}\n\nWrite to us if you want to see it on a change of your own."
   order_at_list: "Shall I place the order at that price?"
   only_owner_decides: "That is for {owner} to decide. I have passed your request on, and you will hear back."
   no_free: "We do not offer this for free. {price_line}"
