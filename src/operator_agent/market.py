@@ -870,7 +870,7 @@ class Market:
         text = clean(self.db.one("SELECT text FROM inbound WHERE id=?", id)["text"]).lower()
         slots = [s for s in self.get("calendar_list_slots", owner=owner)["slots"] if self.still_ahead(s)]
         # A slot whose own name stands in the mail comes first, otherwise the earliest.
-        for slot in sorted(slots, key=lambda s: s.lower() not in text):
+        for slot in sorted(slots, key=lambda s: (s.lower() not in text, self.starts(s))):
             try:
                 self.do(f"book:{lead}:{slot}", "calendar_book_call", lead_id=lead, slot=slot, attendees=f"{plan['person']}, {owner}")
             except No as e:
@@ -883,12 +883,14 @@ class Market:
             return f"call booked: {slot}"
         raise No("no open slot is left in the calendar")
 
-    def still_ahead(self, slot):
+    @staticmethod
+    def starts(slot):
+        """The minute a slot starts, from its name. The calendar lists them by name, where d12 stands before d3."""
         m = re.search(r"d(\d+)-(\d\d)(\d\d)$", slot)
-        if not m:
-            return True
-        start = self.zero.hour * 60 + self.zero.minute
-        return int(m[1]) * DAY + int(m[2]) * 60 + int(m[3]) > self.trace.at + start
+        return int(m[1]) * DAY + int(m[2]) * 60 + int(m[3]) if m else float("inf")
+
+    def still_ahead(self, slot):
+        return self.starts(slot) > self.trace.at + self.zero.hour * 60 + self.zero.minute
 
     def s_promise(self, id, plan, days):
         self.db.q("INSERT OR IGNORE INTO promises(person,text,due,source) VALUES(?,?,?,?)", plan["person"], "asked to be written to later", self.trace.at + days * DAY, id)

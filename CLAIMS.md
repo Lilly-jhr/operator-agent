@@ -32,7 +32,7 @@
 - The checker refused 4 of 11 sentences. We did not keep the refused ones, so we cannot say how often it was right.
 
 **The market week**
-- **A score of 100 in the practice market did not carry over.** The first graded run scored 60 ([graded-1](runs/market-week/graded-1.json)). The second scored 85 ([graded-2](runs/market-week/graded-2.json)). Later graded runs meet the same market again with corrected code, so they show that the faults were fixed, not how the operator would do in a market it has never seen. For that, run 1 is the honest figure.
+- **A score of 100 in the practice market did not carry over.** The first graded run scored 60 ([graded-1](runs/market-week/graded-1.json)). The second scored 85 ([graded-2](runs/market-week/graded-2.json)) and the third 100 ([graded-3](runs/market-week/graded-3.json)). Runs 2 and 3 met the same market again with corrected code, so they show that the faults were fixed, not how the operator would do in a market it has never seen. For that, run 1 is the honest figure.
 - Every graded run used one real model. We have not tried another.
 - After five tries a broken item goes to the owner. Until then the customer hears nothing, and we have no alarm that is faster.
 - Words such as "contractor" in a person's title decide who may not order for a company. A title without such a word is trusted.

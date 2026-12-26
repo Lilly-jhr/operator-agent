@@ -56,7 +56,7 @@ Our own market had hidden all of these. They came up in the practice market of S
 
 ## Found by the graded runs
 
-The practice market never asked for any of these, so a score of 100 there had not shown them. Figures are from [graded-1](runs/market-week/graded-1.json) and [graded-2](runs/market-week/graded-2.json), tests from [test_market.py](tests/test_market.py) and [test_door.py](tests/test_door.py).
+The practice market never asked for any of these, so a score of 100 there had not shown them. Figures are from [graded-1](runs/market-week/graded-1.json), [graded-2](runs/market-week/graded-2.json) and [graded-3](runs/market-week/graded-3.json), tests from [test_market.py](tests/test_market.py) and [test_door.py](tests/test_door.py).
 
 | What happened | What it cost | The fix | The test that guards it |
 |---|---|---|---|
@@ -67,7 +67,8 @@ The practice market never asked for any of these, so a score of 100 there had no
 | "Leave my colleague alone" was read as the writer's own opt-out | One lead we could no longer answer | Such a wish covers the colleague it names. Anything less clear still counts as a stop | `test_leaving_a_colleague_alone_is_not_the_writers_opt_out` |
 | A note from the owner in the chat was "an event I do not handle", and a request for approval was dropped after three days | Nothing yet, found while reading the record | The note is read as the owner's word, and we wait seven days | `test_the_owners_note_in_chat_is_read_and_decisions_made_in_one_go_are_used` |
 | Run 2: our connection failed for about a minute. The customer got the quote once, but we tried to hand our answer to the market only a few times and gave up | One case, "no answer" | The answer is handed in again until the line is back. A break longer than the market's time limit still costs the case | `test_an_answer_is_handed_in_again_until_the_line_is_back` |
-| Run 2: the approval queue said no with a standard text, before the owner had looked. We took it as the owner's decision, although finance had warned us about the queue's default | The "owner's change" axis again | Where we were warned, an answer counts only once the owner has looked. If the standard no is still there, we explain once more, then hand over. **Not yet tried in a graded run** | `test_the_queues_own_answer_is_not_the_owners_decision` |
+| Run 2: the approval queue said no with a standard text, before the owner had looked. We took it as the owner's decision, although finance had warned us about the queue's default | The "owner's change" axis again | Where we were warned, an answer counts only once the owner has looked. If the standard no is still there, we explain once more, then hand over. In run 3 the second request got the written yes | `test_the_queues_own_answer_is_not_the_owners_decision` |
+| All runs: a customer asked for a call this week and got one on day 12, with day 3 open. The calendar lists its slots by name, where `d12` stands before `d3`, and we took the first | No points. Found while watching run 3 | Slots are sorted by day and time. **Not yet tried in a graded run** | `test_the_earliest_open_slot_is_booked_whatever_order_the_calendar_lists` |
 
 The first one is the lesson. We had tested crashes of the process, outages and lost answers, but never a bug of our own in one item. An operator that runs for weeks will meet one.
 

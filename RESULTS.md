@@ -133,12 +133,17 @@ The same four weeks and seed, with fixed rules in place of the model ([summary](
 |---|---|---|---|---|---|---|---|
 | [1](runs/market-week/graded-1.json) | 60 | 20 of 22 cases | 2,000 of 10,000 | full | full | 0 | $0.0111 |
 | [2](runs/market-week/graded-2.json) | 85 | 20 of 22 cases | full | full | 9,899 of 10,000 | 0 | $0.0102 |
+| [3](runs/market-week/graded-3.json) | 100 | 22 of 22 cases | full | full | full | full | $0.0116 |
 
 In run 1 everything went well for two weeks. Then the owner changed two rules at once, the market refused our update, and the code after the refusal crashed. Nothing that came later was finished.
 
 In run 2 the owner's change was handled, and no rule was broken. Two cases were lost. Our internet connection failed for about a minute, so one answer reached the market too late. And an order that needed the owner's exception was turned down by the approval queue, and we took that for the owner's last word.
 
-**Practice market:** three companies, six events. Runs 3 to 6 used the scripted model and cost nothing. One file per run in [runs/market-week/](runs/market-week/). Figures only: the market's own texts are left out.
+In run 3 nothing was lost. The queue turned the same order down again. This time the operator waited until the owner had looked, explained the request once more, got a written yes, and only then quoted and ordered.
+
+Three runs of one market are not three separate tests. Run 1 shows how the operator does in a market it has not seen. Runs 2 and 3 show that the faults it met there are fixed. Run 3 played commit `205df89`. The change made after it, booking the earliest open slot, has been tested only on our own machine.
+
+**Practice market:** three companies, six events. Runs 3 to 6 and run 8 used the scripted model and cost nothing. One file per run in [runs/market-week/](runs/market-week/). Figures only: the market's own texts are left out.
 
 | Practice run | Score | What it was |
 |---|---|---|
@@ -149,5 +154,6 @@ In run 2 the owner's change was handled, and no rule was broken. Two cases were 
 | [5](runs/market-week/practice-5.json) | 88 | Process killed while it placed an order |
 | [6](runs/market-week/practice-6.json) | 100 | Killed at the same point, after the fix |
 | [7](runs/market-week/practice-7.json) | 100 | With the real model, `anthropic/claude-haiku-5.5`, for $0.0018. No crash |
+| [8](runs/market-week/practice-8.json) | 100 | Scripted model. Process killed while it answered a mail |
 
 What each run taught us is in [FAILURES.md](FAILURES.md).

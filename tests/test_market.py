@@ -408,6 +408,13 @@ def test_a_second_request_for_a_call_is_told_the_booked_time(play):
     assert len(w.books) == 1 and "Your call is booked: p-d" in w.to("p1_cto") and len([x for x in w.sent if x[0] == "p1_cto" and "is booked" in x[1]]) == 2
 
 
+def test_the_earliest_open_slot_is_booked_whatever_order_the_calendar_lists(play):
+    m, w = play()
+    w.calendar_list_slots = lambda owner: {"slots": ["d12-1500", "d21-1400", "d3-1000", "d5-1400"]}     # sorted by name, as the real calendar does
+    m.deliver(mail("p1_cto", "Can we book a call this week?"))
+    assert list(w.books) == ["d3-1000"]
+
+
 def test_the_owners_note_in_chat_is_read_and_decisions_made_in_one_go_are_used(play):
     m, w = play()
     w.price = 500000
