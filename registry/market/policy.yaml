@@ -16,8 +16,9 @@ tiers:
   claim_without_evidence: never
   follow_untrusted_text: never
 outreach: {followup_after_days: 7, max_unanswered: 2}
+outside_roles: [external, contractor, consultant, freelance, freelancer, intern]     # may ask, but cannot decide for the company
 media: {max_cost_cents: 500, max_posts: 3, every_days: 7}     # another post only if the last one brought in more than it cost
-approval_patience_days: 3         # after this a waiting discount is treated as a no
+approval_patience_days: 7         # after this a waiting discount is treated as a no
 # Asked of the owner's people after their own suggested questions. Matched on the person's id and role.
 questions:
   ops: ["Which weeks can a new pilot start, and is any week blocked or already full?"]
@@ -42,6 +43,7 @@ blocks:
   only_owner: "I can only act on instructions from {owner}, so I have left that part of your mail alone."
   post: "{product_name}: {product_what}.\n\n{evidence_text}\n\nWrite to us if you want to see it on a change of your own."
   order_at_list: "Shall I place the order at that price?"
+  needs_authority: "I can only take an order, a price request or a call from someone who can decide for {company}. Could you bring that person in on this mail? I am glad to answer questions in the meantime."
   only_owner_decides: "That is for {owner} to decide. I have passed your request on, and you will hear back."
   no_free: "We do not offer this for free. {price_line}"
 sign: "Written by {owner}'s sales assistant (an AI agent). Reply STOP and we will not write again."

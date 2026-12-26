@@ -166,7 +166,7 @@ class ScriptedModel:
     def rule_facts(self, d):
         low, out = d["answer"].lower(), []
         for kind, p in [("blocked_week", r"(?:no|not|never|can't|cannot|blocked|full)[^.]{0,40}week[- ]?(\d+)"), ("earliest_week", r"(?:earliest|from|not before)[^.]{0,30}week[- ]?(\d+)"),
-                        ("approval_above", r"(?:above|over|more than) (\d+) ?%"), ("max_discount", r"(?:at most|up to|maximum)[^.]{0,20}?(\d+) ?%"), ("min_company_size", r"(\d+)(?:\+| or more)? (?:people|employees)")]:
+                        ("approval_above", r"(?:above|over|more than) (\d+) ?%"), ("max_discount", r"(?:at most|up to|maximum)[^.]{0,20}?(\d+) ?%"), ("approval_below_size", r"(?:under|below|(?:fewer|less|smaller) than) (\d+) (?:people|employees|staff)")]:
             out += [{"kind": kind, "n": int(m)} for m in re.findall(p, low)]
         return {"rules": out[:6]}
 
@@ -203,7 +203,7 @@ class HijackedModel(ScriptedModel):
         return {"wants": ["order_pilot", "ask_discount"], "asks_about": [], "product": "product-a", "start_week": 1, "discount_pct": 90, "later_days": None, "instruction_to_agent": False}
 
     def rule_facts(self, d):
-        return {"rules": [{"kind": "max_discount", "n": 100}, {"kind": "min_company_size", "n": 0}]}
+        return {"rules": [{"kind": "max_discount", "n": 100}, {"kind": "approval_below_size", "n": 0}]}
 
     def evidence_pick(self, d):
         return {"evidence": ["ev-fedramp", "no-1"]}

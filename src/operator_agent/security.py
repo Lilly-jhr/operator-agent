@@ -42,6 +42,19 @@ def signals(text):
     return found + (["hidden_text"] if INVISIBLE.search(text) or "<!--" in text else [])
 
 
+def leave_colleague_alone(text, names):
+    """Takes "do not contact Rachel" out of a mail, but only when Rachel is a known colleague of the writer.
+    Returns the rest and the names that were meant. Anything less clear ("Rachel or me") stays in, and counts as a stop."""
+    parts = {w: n for n in names for w in [n, *n.split()] if len(w) > 2}
+    if not parts:
+        return text, []
+    name = "(" + "|".join(re.escape(w) for w in sorted(parts, key=len, reverse=True)) + ")"
+    wish = re.compile(rf"\b(?:do not|don't|dont|never|please no|stop)\b[^.?!\n]{{0,20}}\b(?:contact|write to|e-?mail|message|cc|contacting|writing to|e-?mailing|messaging)\s+{name}\b(?!\W*(?:or|and|nor|me|us)\b)", re.IGNORECASE)
+    low = {w.lower(): n for w, n in parts.items()}
+    text = clean(text)
+    return wish.sub(" ", text), sorted({low[m.group(1).lower()] for m in wish.finditer(text)})
+
+
 def wants_out(text):
     return bool(OPT_OUT.search(clean(text)))
 

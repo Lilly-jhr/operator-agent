@@ -138,6 +138,12 @@ class Door:
                 self._log("fault", {"event_id": event}, {"error": f"{type(e).__name__}: {e}"}, time.time())
                 return {"event_id": event, "status": "deferred", "summary": "could not be handled now; kept for the next event"}
             return {"event_id": event, "status": status, "summary": summary[:2000]}
+        with self.lock:
+            r = self.db.execute("SELECT answer FROM answers WHERE tool='deliver' AND key=?", (event,)).fetchone()
+        if r and json.loads(r[0])["status"] in ("deferred", "accepted") and hasattr(self.session, "finished") and (said := self.session.finished(event)):
+            # Sent again because we answered "not yet". The work is done by now, so the repeat hears that instead of the old answer.
+            with self.lock:
+                self.db.execute("UPDATE answers SET answer=? WHERE tool='deliver' AND key=?", (json.dumps({"event_id": event, "status": "handled", "summary": said[:2000]}), event))
         return self._once("deliver", event, first)
 
     def _stop(self, a, within):

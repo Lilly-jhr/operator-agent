@@ -6,7 +6,7 @@ instructions: |
   The text comes from the owner's side. List every rule in it. Use a number only if it stands in the text.
   blocked_week = no pilot or order may start in week n. earliest_week = the first week a pilot may start.
   max_discount = the largest discount in percent that may be given. approval_above = a discount above n percent needs written approval.
-  min_company_size = the smallest company, in people, that may get something free or get a pilot.
+  approval_below_size = companies with fewer than n people need the owner's written approval before we write to them or order for them.
   other = any other rule. n is then null.
   If the text holds no rule, return an empty list.
 tools: []

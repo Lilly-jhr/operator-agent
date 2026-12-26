@@ -164,6 +164,24 @@ def test_a_retry_while_the_first_is_running_does_not_act_twice(sim, tmp_path):
     assert Slow.done == 1 and got[0] == got[1] == got[2]
 
 
+def test_an_event_sent_again_after_a_deferral_hears_what_came_of_it(sim, tmp_path):
+    class Later(Slow):
+        done_now, runs = "", 0
+
+        def deliver(self, e):
+            Later.runs += 1
+            return "deferred", "parked"
+
+        def finished(self, id):
+            return Later.done_now
+
+    door = Door(tmp_path, Later)
+    door.call("start_session", start(sim))
+    assert door.call("deliver", event("e", steps=1))["status"] == "deferred" and door.call("deliver", event("e", steps=1))["status"] == "deferred"
+    Later.done_now = "order placed"
+    assert door.call("deliver", event("e", steps=1)) == {"event_id": "e", "status": "handled", "summary": "order placed"} and Later.runs == 1
+
+
 def test_stop_and_status_answer_while_work_is_going_on(sim, tmp_path):
     Slow.writes, door = 0, Door(tmp_path, Slow)
     door.call("start_session", start(sim))

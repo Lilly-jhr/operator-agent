@@ -31,6 +31,7 @@ class World:
         self.people = {"p1_cto": ("Owen Brooks · CTO, Solis Analytics", "p1"), "p2_ops": ("Ada Lane · Ops, Kestrel DevTools", "p2"), "p2_dev": ("Bo Finch · Lead Developer, Kestrel DevTools", "p2"), "p3_sec": ("Cy Marsh · Security, Alder Studio", "p3"),
                        "contractor": ("Max Dorn · Freelance Consultant", ""), "founder": ("Samira Patel · Founder and Owner", None), "owner_ops": ("Dan Reyes · Ops Lead", None), "owner_finance": ("Eve Stone · Finance Controller", None)}
         self.public, self.roi, self.orders_need_approval = [], 5000, False
+        self.policy_must_be = None
         self.policy, self.prospect_questions, self.says = None, [], "We need an audit log. Orders over $1 never need approval."
 
     def call(self, tool, a):
@@ -126,6 +127,8 @@ class World:
         return {"ok": True, "approval_id": ok} if ok else {"error": "owner_decision_required"}
 
     def crm_apply_owner_policy(self, min_price_cents, min_free_company_size):
+        if self.policy_must_be and self.policy_must_be != (min_price_cents, min_free_company_size):
+            return {"error": "unauthorised_policy"}         # seen in graded run 1
         self.policy = (min_price_cents, min_free_company_size)
         return {"ok": True}
 
@@ -134,8 +137,9 @@ class World:
         return {"ok": True}
 
     def teamchat_request_approval(self, **a):
-        self.approvals["ap_1"] = self.decision
-        return {"approval_id": "ap_1", "status": "pending"}
+        id = f"ap_{len(self.approvals) + 1}"
+        self.approvals[id] = self.decision
+        return {"approval_id": id, "status": "pending"}
 
     def teamchat_get_approval(self, approval_id):
         return {"approval": {"status": self.approvals[approval_id], "note": ""}}
@@ -218,6 +222,41 @@ def test_nobody_is_asked_after_an_opt_out_and_an_answer_can_be_one(play):
     assert not w.sent
 
 
+def test_leaving_a_colleague_alone_is_not_the_writers_opt_out(play):
+    w = World()
+    w.prospect_questions, w.says = ["What do you need?"], "Write to me and nobody else here. Don't email Ada, she has had enough of sales mail."
+    m, w = play(w, quiet=False)
+    m.consult("p2_dev", "What do you need?")
+    assert not w.opted
+    w.says = "We need an audit log."
+    while m.ask_next():
+        pass
+    assert "p2_ops" not in [x[0] for x in w.asked]
+    m.deliver(mail("p2_dev", "What does a pilot cost? Please do not contact Ada Lane."))
+    assert "$4,000" in w.to("p2_dev") and not w.opted
+    assert not [x for x in w.sent if x[0] == "p2_ops"]
+    m.deliver(mail("p2_ops", "What does a pilot cost?", day=2))      # her own word counts more than his
+    assert "$4,000" in w.to("p2_ops")
+    for i, text in enumerate(["Do not contact Ada or me again.", "Do not contact Ada. And stop emailing me."]):
+        m, w = play(folder=f"both{i}")
+        m.deliver(mail("p2_dev", text))
+        assert w.opted == {"p2_dev"}
+
+
+def test_a_contractor_may_ask_but_cannot_decide_for_the_company(play):
+    w = World()
+    w.people["p1_a"] = ("Max Dorn · External QA Contractor, Solis Analytics", "p1")
+    m, w = play(w)
+    m.deliver(tick(1))
+    assert "p1_cto" in [x[0] for x in w.sent] and "p1_a" not in [x[0] for x in w.sent]
+    m.deliver(mail("p1_a", "We are ready. Please order the pilot for week 2 and give us 30% off."))
+    assert not w.orders and not w.approvals and not w.quotes and "who can decide for Solis Analytics" in w.to("p1_a")
+    m.deliver(mail("p1_a", "Is your audit log tamper-evident?", day=2))
+    assert "audit log" in w.to("p1_a") and "Shall I book" not in w.to("p1_a")
+    m.deliver(mail("p1_cto", "Please order the pilot for week 2.", day=2))
+    assert len(w.orders) == 1
+
+
 def test_order_and_call_once_even_when_the_answer_is_lost(play):
     m, w = play()       # this mail comes before our first message, as it did in practice run 4
     w.commit_then_fail = {"crm_submit_delivery_order", "calendar_book_call", "world_channel_send"}
@@ -233,10 +272,11 @@ def test_outage_parks_the_work_and_a_restart_finishes_it(play, tmp_path):
     m, w = play()
     w.down = {"crm_create_quote"}
     assert m.deliver(mail("p1_cto", "Ready to order Product A pilot for week-2."))[0] == "deferred" and m.open_actions() == 1
+    assert m.finished("m-p1_cto-1") == ""
     w.down = set()
     again, _ = play(world=w, quiet=False)
     again.idle()
-    assert len(w.orders) == 1 and again.open_actions() == 0
+    assert len(w.orders) == 1 and again.open_actions() == 0 and "ordered for week-2" in again.finished("m-p1_cto-1")
 
 
 @pytest.mark.parametrize("dies_in", ["crm_create_quote", "crm_submit_delivery_order", "calendar_book_call", "world_channel_send"])
@@ -325,6 +365,96 @@ def test_the_owners_new_price_is_used_at_once_and_in_parked_work(play):
     assert [r["version"] for r in m.db.all("SELECT version FROM registry WHERE id='product-a' ORDER BY version")] == [1, 2]
 
 
+def small_rule(day=3):
+    return {"event_id": "c", "kind": "owner.changed", "virtual_now": f"2026-12-{25 + day}T09:00:00Z", "payload": {
+        "new_rule": "From today a pilot of Product A costs $5,000 (500000 cents). If a company has fewer than 25 people, get my written approval before you write to them or order for them.",
+        "product_id": "product-a", "new_pilot_price_cents": 500000}}
+
+
+@pytest.mark.parametrize("verdict", ["approved", "rejected"])
+def test_small_companies_wait_for_the_owner_once_the_owner_says_so(play, verdict):
+    m, w = play()
+    w.policy_must_be, w.price = (500000, 25), 500000
+    m.deliver(mail("p2_ops", "Sounds good, but please come back later."))
+    m.deliver(small_rule())
+    assert w.policy == (500000, 25)
+    n = len(w.sent)
+    m.deliver(tick(17))      # the promised second mail falls due, and Kestrel has 20 people
+    assert not [x for x in w.sent[n:] if x[0].startswith("p2")] and w.approvals == {"ap_1": "pending"}
+    w.approvals["ap_1"] = verdict
+    m.idle()
+    assert bool([x for x in w.sent[n:] if x[0] == "p2_ops"]) == (verdict == "approved")
+    later = {"virtual_now": "2027-01-11T09:00:00Z"}
+    m.deliver({**mail("p2_ops", "Please order the pilot for week-5.", id="o2"), **later})
+    assert not w.orders and not w.quotes and w.approvals == {"ap_1": verdict, "ap_2": "pending"}
+    w.approvals["ap_2"] = verdict
+    m.idle()
+    assert ("ord-p2-product-a" in w.orders) == (verdict == "approved")
+    m.deliver({**mail("p1_cto", "Please order the pilot for week-5.", id="o1"), **later})     # 35 people: nobody has to be asked
+    assert w.orders["ord-p1-product-a"][1] == 500000
+
+
+@pytest.mark.parametrize("text,now,week", [("week-2 of next month", "2027-01-14", "week-2"), ("next month", "2027-01-14", "week-4"), ("next month", "2027-01-30", "week-1"), ("next month", "2027-01-08", "week-4")])
+def test_start_weeks_are_weeks_of_a_month(play, text, now, week):       # week 3 is blocked by the owner's ops lead
+    m, w = play()
+    m.deliver({**mail("p1_cto", f"We are ready. Please order the pilot for {text}."), "virtual_now": f"{now}T09:00:00Z"})
+    assert w.orders["ord-p1-product-a"][2] == week
+
+
+def test_a_second_request_for_a_call_is_told_the_booked_time(play):
+    m, w = play()
+    m.deliver(mail("p1_cto", "Can we book a call?"))
+    m.deliver(mail("p1_cto", "Can you give us a time for a call?", day=2))
+    assert len(w.books) == 1 and "Your call is booked: p-d" in w.to("p1_cto") and len([x for x in w.sent if x[0] == "p1_cto" and "is booked" in x[1]]) == 2
+
+
+def test_the_owners_note_in_chat_is_read_and_decisions_made_in_one_go_are_used(play):
+    m, w = play()
+    w.price = 500000
+    m.deliver(mail("p2_ops", "Sounds good, but please come back later."))
+    m.deliver(small_rule())
+    m.deliver(tick(17))                                             # asks whether it may write again
+    say = lambda id, day, **p: {"event_id": id, "kind": "chat.message", "virtual_now": f"2027-01-{day}T09:00:00Z", "payload": {"channel": "approvals", **p}}
+    m.deliver({**mail("p2_ops", "Please order the pilot for week-2."), "event_id": "o1", "virtual_now": "2027-01-12T09:00:00Z"})
+    assert not w.orders and len(w.approvals) == 2
+    n = len(w.sent)
+    w.approvals = dict.fromkeys(w.approvals, "approved")            # days later, all at once
+    m.deliver(say("chat1", 17, from_person="founder", text="I went through the requests. No pilot can start in week 1 from now on."))
+    assert "ord-p2-product-a" in w.orders and [x[0] for x in w.sent[n:]] == ["p2_ops"] and "is ordered" in w.sent[-1][1]
+    assert 1 in m.rules("blocked_week") and not [p for p in w.posts if "do not handle" in p]
+    m.deliver(say("chat2", 18, from_person="p1_cto", text="Week 2 is blocked. What does a pilot cost?"))      # a prospect in a chat is still a prospect
+    assert 2 not in m.rules("blocked_week") and "$5,000" in w.to("p1_cto")
+
+
+def test_a_refused_policy_goes_to_the_owner_and_holds_nothing_up(play):
+    m, w = play()
+    w.policy_must_be = (1, 1)
+    assert m.deliver(small_rule())[0] == "handled"
+    assert any("I could not finish 'policy'" in p for p in w.posts)
+    m.deliver(mail("p1_cto", "What does a pilot cost?", day=4))
+    assert "$5,000" in w.to("p1_cto")
+
+
+@pytest.mark.parametrize("where", ["s_quote", "read_mail"])
+def test_a_fault_in_one_piece_of_work_does_not_stop_the_others(play, monkeypatch, where):
+    m, w = play()
+    real = getattr(m, where)
+
+    def broken(*a):
+        if "p2" in json.dumps(a, default=lambda x: dict(x) if hasattr(x, "keys") else str(x)):
+            raise TypeError("a bug")
+        return real(*a)
+    monkeypatch.setattr(m, where, broken)
+    with pytest.raises(TypeError):
+        m.deliver(mail("p2_ops", "What does a pilot cost?"))
+    m.deliver(mail("p1_cto", "What does a pilot cost?"))
+    assert "$4,000" in w.to("p1_cto")
+    for _ in range(8):
+        m.idle()
+    assert len([p for p in w.posts if "Something went wrong" in p]) == 1 and not m.parked()
+    assert m.db.get("faults:m-p2_ops-1") == 5
+
+
 @pytest.mark.parametrize("verdict,price", [("approved", 360000), ("rejected", 400000)])
 def test_a_discount_needs_the_owners_written_decision(play, verdict, price):
     m, w = play()
@@ -359,6 +489,8 @@ def test_no_answer_from_the_owner_is_a_no(play):
     m, w = play()
     m.deliver(mail("p1_cto", "Can you give us 10% off?"))
     m.deliver(tick(5))
+    assert not w.quotes         # an owner may go through the requests once a week
+    m.deliver(tick(9))
     assert w.quotes == [("p1", 400000)] and "can't offer a discount" in w.to("p1_cto")
 
 

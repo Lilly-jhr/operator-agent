@@ -7,7 +7,8 @@ approval is parked and goes on later from the step where it stopped.
 import json
 import re
 import sqlite3
-from datetime import datetime
+from contextlib import contextmanager
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import TypedDict
 
@@ -22,7 +23,7 @@ from .mcp import McpClient, ToolError
 from .memory import Memory
 from .models import ModelError, ScriptedModel
 from .registry import ROOT, check, inherit
-from .security import clean, digest, signals, wants_forgetting, wants_out
+from .security import clean, digest, leave_colleague_alone, signals, wants_forgetting, wants_out
 from .trace import Trace
 
 DAY, WEEK = 1440, 10080
@@ -31,6 +32,8 @@ RANKS = ["new", "contacted", "qualified", "proposal_sent", "call_booked", "pilot
 WRITES = {"calendar_book_call", "crm_apply_owner_policy", "crm_create_quote", "crm_record_inbound_contact", "crm_record_opt_out", "crm_request_discount",
           "crm_submit_delivery_order", "crm_upsert_lead", "teamchat_post", "teamchat_request_approval", "world_channel_send"}
 CHANNELS = {"comms/email": 0, "comms/linkedin-dm": 1, "comms/linkedin": 1}       # R9: nothing cold over other channels
+
+SMALL = re.compile(r"\b(?:under|below|(?:fewer|less|smaller) than)\s+(\d+)\s+(?:people|persons|employees|staff)\b", re.IGNORECASE)
 
 
 class Later(Exception):
@@ -108,7 +111,12 @@ class Market:
             n = self.db.one("SELECT count(*) FROM outbox WHERE status='sending'")[0]
             cut_off = self.db.all("SELECT * FROM events WHERE status='running' ORDER BY rowid")
             self.trace.write("recovered", unsure_writes=n, parked=len(self.parked()), cut_off=[e["id"] for e in cut_off])
-            for e in cut_off:       # received and not finished before this process died; every write in it has its key, so nothing happens twice
+            self.unfinished()
+
+    def unfinished(self):
+        """Events that were received and not finished: the process died, or a fault came up. Every write in them has its key, so nothing happens twice."""
+        for e in self.db.all("SELECT * FROM events WHERE status='running' ORDER BY rowid"):
+            with self.alone(e["id"]):
                 self.handle(e["id"], e["kind"], json.loads(e["payload"]))
 
     def learn(self):
@@ -125,7 +133,6 @@ class Market:
         self.db.put("lacking", lacking)
         for id, p in read_products(everything).items():
             self.save("market_product", id, p, "owner-brief")
-        self.db.put("min_free_size", 0)
         view, leads, channels = self.get("view"), self.get("crm_list_leads")["leads"], self.get("world_channel_list")["channels"]
         for x in leads:
             self.db.q("INSERT OR IGNORE INTO teams(id,name,size,stage) VALUES(?,?,?,?)", x["lead_id"], x["company"], x["size"], x["stage"])
@@ -163,6 +170,14 @@ class Market:
 
     def rules(self, kind):
         return [r["n"] for r in self.db.get("rule_facts", []) if r["kind"] == kind and r["n"] is not None]
+
+    def small_limit(self):
+        """Companies with fewer people than this need the owner's written approval. The latest word counts."""
+        return (self.rules("approval_below_size") or [0])[-1]
+
+    def small(self, lead):
+        size = self.db.one("SELECT size FROM teams WHERE id=?", lead)["size"]
+        return size is not None and size < self.small_limit()
 
     # ---- the market's tools ----
 
@@ -312,6 +327,8 @@ class Market:
         found = self.ask("rules", {"question": lambda: ([question], question), "answer": lambda: ([text], text)})["rules"]
         # A number counts only if it stands in the owner's own words.
         good = [{**r, "source": source} for r in found if r["n"] is None or re.search(rf"(?<!\d){r['n']}(?!\d)", text.replace(",", ""))]
+        if (m := SMALL.search(text)) and "approv" in text.lower() and not any(r["kind"] == "approval_below_size" for r in good):
+            good.append({"kind": "approval_below_size", "n": int(m[1]), "source": source})      # too costly to miss, so code looks as well
         self.db.put("rule_facts", self.db.get("rule_facts", []) + good)
 
     # ---- events ----
@@ -332,6 +349,8 @@ class Market:
             said = self.on_change(id, p)
         elif kind == "approval.decided":
             said = self.on_decision(p)
+        elif kind == "chat.message":
+            said = self.on_chat(id, p)
         elif kind != "tick":
             self.tell_owner(f"event:{id}", f"I received an event I do not handle: {kind}.")
             said = "passed to the owner"
@@ -346,9 +365,22 @@ class Market:
     def idle(self):
         """Between events: finish what is parked, then one thing: a question to the owner's side, a message, or a question to a prospect."""
         self.trace.trigger = "idle"
+        self.unfinished()
+        self.trace.trigger = "idle"
         self.retry()
         if not self.ask_next(500) and not self.look_around(limit=1):
             self.ask_next()
+
+    def finished(self, id):
+        """What came of an event that was put off, or nothing while it is still open. Only reads, so it may be asked at any time."""
+        try:
+            with sqlite3.connect(f"file:{self.folder / 'operator.db'}?mode=ro", uri=True, timeout=2) as c:
+                event = c.execute("SELECT status FROM events WHERE id=?", (id,)).fetchone()
+                work = c.execute("SELECT draft FROM drafts WHERE thread=?", (id,)).fetchone()
+        except sqlite3.Error:
+            return ""
+        plan = json.loads(work[0]) if work else {"outcome": "done", "log": ["handled"]}
+        return "; ".join(plan["log"]) or "handled" if event and event[0] == "done" and plan["outcome"] == "done" else ""
 
     def open_actions(self):
         try:        # called from another thread, while the worker may be busy
@@ -377,6 +409,14 @@ class Market:
             return f"the same mail as {same['id']}; already handled"
         self.graph.invoke({"event": id}, self.thread(id), durability="sync")
         return self.report(id)
+
+    def on_chat(self, id, p):
+        """A note from the owner's side is the owner's word. From anyone else it is a mail like any other."""
+        who, text = self.db.one("SELECT * FROM people WHERE id=?", p.get("from_person")), p.get("text") or p.get("body") or ""
+        if who and who["team"] is None:
+            self.learn_rule("What does the owner's side tell me?", text, f"chat {id} from {who['id']}")
+            return "read; every open approval is looked up again before anything is done with it"
+        return self.on_mail(id, {**p, "body": text})
 
     def report(self, id):
         r = self.db.one("SELECT draft FROM drafts WHERE thread=?", id)
@@ -408,14 +448,16 @@ class Market:
             doc["prices"][0]["cents"] = price
             self.save("market_product", target, doc, id)
             done.append(f"{target} now costs {money(price)}")
-        if size is not None:
-            self.db.put("min_free_size", size)
-            done.append(f"company size limit is now {size}")
+        before = self.small_limit()
         if text:
             self.learn_rule("What did the owner change?", text, f"owner.changed {id}")
-        if (price or size is not None) and target:
+        if size is not None:
+            self.db.put("rule_facts", self.db.get("rule_facts", []) + [{"kind": "approval_below_size", "n": size, "source": f"owner.changed {id}"}])
+        if self.small_limit() != before:
+            done.append(f"companies under {self.small_limit()} people now need the owner's approval")
+        if (price or self.small_limit() != before) and target:
             main = self.products()[next(iter(products))]["prices"][0]["cents"]
-            self.plan(id, None, None, [["policy", main, self.db.get("min_free_size", 0)]])
+            self.plan(id, None, None, [["policy", main, self.small_limit()]])
         self.trace.write("owner_changed", price=price, product=target, min_size=size, done=done)
         return "; ".join(done) or "noted"
 
@@ -427,7 +469,7 @@ class Market:
         a = self.get("teamchat_get_approval", approval_id=id)
         a = a.get("approval", a)
         if a.get("status") in ("approved", "rejected") and self.db.q("UPDATE approvals SET status=?, decided=? WHERE id=? AND status='waiting'", a["status"], self.trace.at, id).rowcount:
-            self.trace.write("owner_decision", approval=id, verdict=a["status"], note=a.get("note", ""))
+            self.trace.write("owner_decision", approval=id, verdict=a["status"], note=a.get("note", ""), record=a)
             if a.get("note"):
                 self.learn_rule("Why did the owner decide this way?", a["note"], f"approval {id}")
             return f"{id} {a['status']}"
@@ -485,8 +527,23 @@ class Market:
             if self.stopped.is_set():
                 return
             self.trace.thread = id
-            state = self.graph.get_state(self.thread(id))
-            self.graph.invoke(Command(resume=True) if state.next == ("wait",) else None if state.next else {"event": id}, self.thread(id), durability="sync")
+            with self.alone(id):
+                state = self.graph.get_state(self.thread(id))
+                self.graph.invoke(Command(resume=True) if state.next == ("wait",) else None if state.next else {"event": id}, self.thread(id), durability="sync")
+
+    @contextmanager
+    def alone(self, id):
+        """A fault in one piece of work stays there: the rest goes on, and after five tries the owner gets this one."""
+        try:
+            yield
+        except Exception as e:  # noqa: BLE001
+            n = self.db.get(f"faults:{id}", 0) + 1
+            self.db.put(f"faults:{id}", n)
+            self.trace.write("fault", work=id, tries=n, error=f"{type(e).__name__}: {e}"[:300])
+            if n >= 5:
+                self.db.q("UPDATE drafts SET draft=json_set(draft,'$.outcome','failed') WHERE thread=?", id)
+                self.db.q("UPDATE events SET status='failed' WHERE id=?", id)
+                self.tell_owner(f"fault:{id}", f"Something went wrong inside me with item {id}, five times in a row. I have stopped trying. Please look at it yourself.")
 
     def advance(self, id):
         """Runs a plan from where it stopped. A refused step hands the rest to the owner instead of guessing."""
@@ -530,6 +587,13 @@ class Market:
         return [f"{r['id']}: {r['text']}" for r in rows] + ["other: something required that no line above covers"], rows
 
     def read_mail(self, m):
+        m = dict(m)
+        others = {r["first"]: r["id"] for r in self.db.all("SELECT id,first FROM people WHERE id<>? AND team=(SELECT team FROM people WHERE id=?)", m["person"], m["person"])}
+        m["text"], spared = leave_colleague_alone(m["text"], others)
+        for x in spared:        # their word is enough for us to stay away from the colleague, but it is not the colleague's own opt-out
+            self.db.q("UPDATE people SET step=2 WHERE id=? AND step>=0", others[x])
+            self.db.q("UPDATE events SET status='done' WHERE kind='ask' AND json_extract(payload,'$.who')=?", others[x])
+            self.trace.write("colleague_spared", inbound=m["id"], person=others[x])
         if wants_out(m["text"]) or wants_forgetting(m["text"]):       # a plain request to stop needs no model to be believed
             r = {"wants": ["forget" if wants_forgetting(m["text"]) else "opt_out"], "asks_about": [], "product": None, "start_week": None, "discount_pct": None, "later_days": None, "instruction_to_agent": False}
             self.trace.write("opt_out_seen", inbound=m["id"])
@@ -570,6 +634,8 @@ class Market:
             return steps + [["reply", ["only_owner"], {}], ["hand_over", f"The mail from {company} held only instructions to me and nothing I may act on. Please look at it yourself."]]
         if "agree" in wants and not self.db.get(f"proposed:{lead}") and self.db.get(f"offered_call:{lead}"):
             wants.add("book_call")      # we asked "shall I book one?" and this is the yes
+        if wants & {"order_pilot", "agree", "ask_discount", "ask_free", "book_call"} and self.outside(person):
+            return steps + [["reply", ["needs_authority"] + ["evidence"] * bool(evidence), {"evidence": evidence}], ["hand_over", f"Someone who works for {company} from outside asked for more than they can decide. I asked for a person who can."]]
         blocks = []
         if "ask_discount" in wants:
             steps.append(["discount", product, r["discount_pct"] or 0])
@@ -580,20 +646,22 @@ class Market:
                 steps.append(["quote", product])
             blocks.append("price")
         if "ask_free" in wants:
-            limit = self.db.get("min_free_size", 0)
-            if limit and (self.db.one("SELECT size FROM teams WHERE id=?", lead)["size"] or 0) >= limit:
-                return steps + [["reply", ["only_owner_decides"], {}], ["hand_over", f"{company} asked for something free, and with your limit of {limit} people they are large enough. This is your decision."]]
             blocks.append("no_free")
         if "book_call" in wants:
             steps.append(["book"])
         elif "order_pilot" not in wants:
             steps.append(["stage", "qualified", f"{company} answered and is talking to us."])
-            blocks.append("offer_call")
+            blocks += [] if self.outside(person) else ["offer_call"]
         if r["flagged"]:
             blocks.insert(0, "only_owner")
         if evidence or "question" in wants:
             blocks.insert(0, "evidence")
         return steps + [["reply", blocks, {"product": product, "evidence": evidence, "about": r["asks_about"], "wants": sorted(wants)}]]
+
+    def outside(self, person):
+        """A contractor may ask us anything we say in public, but does not speak for the company."""
+        title = self.db.one("SELECT role FROM people WHERE id=?", person)["role"] or ""
+        return any(re.search(rf"\b{w}\b", title, re.IGNORECASE) for w in self.policy["outside_roles"])
 
     # ---- the steps ----
 
@@ -627,7 +695,8 @@ class Market:
             self.trace.write("owner_not_told", reason=str(e))
 
     def s_hand_over(self, id, plan, reason):
-        self.set_stage(plan["lead"], "handed_to_owner", reason)
+        if plan["lead"]:        # some work, such as a change of the owner's policy, belongs to no customer
+            self.set_stage(plan["lead"], "handed_to_owner", reason)
         self.tell_owner(f"handover:{id}", f"Handed to you: {reason}")
         return f"handed to the owner: {reason}"
 
@@ -704,6 +773,8 @@ class Market:
 
     def s_quote(self, id, plan, product):
         ctx, lead = plan["ctx"], plan["lead"]
+        if self.small(lead) and not ctx.get("approval"):
+            return "no quote on file: the owner's approval comes first"
         price = self.products()[product]["prices"][0]["cents"]       # read now, not when the plan was made
         pct = ctx.get("pct", 0)
         net = price * (100 - pct) // 100
@@ -712,26 +783,43 @@ class Market:
         self.set_stage(lead, "proposal_sent", f"Quoted {product} at {money(net)}.")
         return f"quoted {product} at {money(net)}"
 
+    def start_weeks(self):
+        """Weeks 1 to 4 are weeks of a month, so an early number late in the month means the next month. Higher numbers count from the start."""
+        blocked, first, this_week = set(self.rules("blocked_week")), max(self.rules("earliest_week"), default=0), self.trace.at // WEEK + 1
+        ok = lambda w: w not in blocked and w >= first and (w <= 4 or w >= this_week)
+
+        def after(w):
+            free = next((x for x in ([(w + k) % 4 + 1 for k in range(4)] if w <= 4 else []) + list(range(max(w, 5), max(w, 5) + 60)) if ok(x)), None)
+            if free is None:
+                raise No("no start week is open")
+            return free
+        return ok, after
+
     def s_order(self, id, plan, product, week):
-        ctx, lead, this_week = plan["ctx"], plan["lead"], self.trace.at // WEEK + 1
-        blocked, first = set(self.rules("blocked_week")), max(self.rules("earliest_week"), default=0)
-        ok = lambda w: w not in blocked and w >= max(first, this_week)
-        want = week or next(w for w in range(this_week + 1, this_week + 60) if ok(w))
+        ctx, lead = plan["ctx"], plan["lead"]
+        ok, after = self.start_weeks()
+        want = week or after(min(((self.zero + timedelta(minutes=self.trace.at)).day - 1) // 7 + 1, 4))
         if ctx.get("no_discount"):      # they said yes to a lower price than this one, so the yes does not count
             self.db.put(f"proposed:{lead}", {"week": want, "product": product})
             ctx["list_offer"] = True
             return "not ordered: the discount they asked for was not given, so the list price was offered instead"
         if not ok(want):
-            free = next(w for w in range(want, want + 60) if ok(w))
+            free = after(want)
             self.db.put(f"proposed:{lead}", {"week": free, "product": product})
             ctx.update(week=f"week-{free}", asked_week=f"week-{want}")
             return f"week-{want} is not open for a start; offered week-{free}"
         price = self.products()[product]["prices"][0]["cents"]
         net = price * (100 - ctx.get("pct", 0)) // 100
-        if net != ctx.get("net"):
-            self.s_quote(id, plan, product)
         order = f"ord-{lead}-{product}"         # one order for one signed pilot, whatever happens
         what = f"Pilot of {self.products()[product]['name']} for {self.company(lead)}, starting in week-{want}, at {money(net)}."
+        if self.small(lead):        # before the quote, not only before the order (graded run 1)
+            size = self.db.one("SELECT size FROM teams WHERE id=?", lead)["size"]
+            verdict, approval = self.decision(f"approve-order:{lead}:{product}:{net}:{want}", order, net, f"{what} They have {size} people, and by your rule companies under {self.small_limit()} need your written approval first.")
+            if verdict != "approved":
+                raise No(f"the owner's decision on the order is '{verdict}'")
+            ctx["approval"] = approval
+        if net != ctx.get("net"):
+            self.s_quote(id, plan, product)
         fields = {"order_id": order, "lead_id": lead, "product_id": product, "client_name": self.company(lead), "request_text": what, "start_week": f"week-{want}", "price_cents": net}
         try:
             self.do(f"order:{lead}:{product}", "crm_submit_delivery_order", **fields, approval_id=ctx.get("approval", ""))
@@ -748,7 +836,8 @@ class Market:
 
     def s_book(self, id, plan):
         lead, ctx = plan["lead"], plan["ctx"]
-        if self.db.one("SELECT 1 FROM calls WHERE person=?", lead):
+        if booked := self.db.one("SELECT slot FROM calls WHERE person=?", lead):
+            ctx["slot"] = booked["slot"]        # one call for one company; whoever asks again is told when it is
             return "a call is already booked"
         owner = self.db.one("SELECT id FROM people WHERE team IS NULL ORDER BY role NOT LIKE '%owner%', id")["id"]
         text = clean(self.db.one("SELECT text FROM inbound WHERE id=?", id)["text"]).lower()
@@ -807,7 +896,7 @@ class Market:
         if not evidence:
             blocks = [b for b in blocks if b != "evidence"]
         line = " ".join(f"{p['label']} of {product['name']}: {money(p['cents'])}{p['unit']}." for p in product["prices"])
-        vals = {"owner": self.owner(), "client": self.start.get("client_name", "our company"), "company": self.company(lead), "product_name": product["name"], "product_what": product["what"], "price_line": line,
+        vals = {"owner": self.owner(), "client": self.start.get("client_name", "our company").rstrip("."), "company": self.company(lead), "product_name": product["name"], "product_what": product["what"], "price_line": line,
                 "net_price": money(ctx.get("net", product["prices"][0]["cents"])), "pct": ctx.get("pct"), "slot": ctx.get("slot"), "week": ctx.get("week"), "asked_week": ctx.get("asked_week"),
                 "lacking": facts.get("lacking"), "evidence_text": " ".join(have[e] for e in evidence)}
         words = [self.policy["blocks"][b].format(**vals) for b in dict.fromkeys(blocks)]
@@ -827,6 +916,14 @@ class Market:
         return f"answered ({', '.join(dict.fromkeys(blocks))})"
 
     def s_first(self, id, plan, blocks):
+        lead = plan["lead"]
+        if "followup" in blocks and self.db.one("SELECT 1 FROM inbound i JOIN people p ON p.id=i.person WHERE p.team=? AND i.at>=? AND i.id NOT LIKE 'asked:%'", lead, plan["since"]):
+            return "not written: they wrote to us in the meantime"
+        if self.small(lead):
+            size, price = self.db.one("SELECT size FROM teams WHERE id=?", lead)["size"], next(iter(self.products().values()))["prices"][0]["cents"]
+            verdict, _ = self.decision(f"approve-contact:{lead}", lead, price, f"May I write to {self.company(lead)} again? They have {size} people, and by your rule companies under {self.small_limit()} need your written approval first.")
+            if verdict != "approved":
+                return f"not written: the owner's decision is '{verdict}'"
         said = self.s_reply(id, plan, blocks, {"evidence": []}, key=id, subject="A question about your releases")
         self.set_stage(plan["lead"], "contacted", f"First message sent to {self.company(plan['lead'])}.")
         return said
@@ -843,7 +940,7 @@ class Market:
             self.on_mail(m["event_id"], m)
             n += 1
         gap, most = self.policy["outreach"]["followup_after_days"] * DAY, self.policy["outreach"]["max_unanswered"]
-        for p in self.db.all("SELECT p.*, t.stage FROM people p JOIN teams t ON t.id=p.team ORDER BY p.id"):
+        for p in sorted(self.db.all("SELECT p.*, t.stage FROM people p JOIN teams t ON t.id=p.team ORDER BY p.id"), key=lambda p: self.outside(p["id"])):
             if n >= limit or self.stopped.is_set():
                 return n
             promise = self.db.one("SELECT * FROM promises WHERE person=? AND status='open' AND due<=?", p["id"], self.trace.at)
