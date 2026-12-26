@@ -1,5 +1,7 @@
 """The front door against a stand-in for Sim Hours, over real HTTP."""
 import json
+import subprocess
+import sys
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -247,3 +249,32 @@ def test_a_start_without_a_world_is_refused_and_a_new_run_opens_fresh(sim, tmp_p
     with pytest.raises(BadCall):
         door.call("format_disk", {})
     door.close()
+
+
+CLOSE_UNDER_LOAD = """
+import sys, tempfile, threading, time
+from operator_agent.door import Door
+class Session:
+    def begin(self): pass
+    def deliver(self, event): return "handled", "ok"
+    def open_actions(self): return 0
+for n in range(60):
+    door = Door(tempfile.mkdtemp(dir=sys.argv[1]), lambda *a: Session())
+    door.call("start_session", {"run_id": "r", "world": {"mcp_url": "http://x", "operator_token": "t"}})
+    def calls(who):
+        try:
+            for i in range(200):
+                door.call("deliver", {"event_id": f"{who}-{i}", "kind": "k", "virtual_now": "n"})
+        except Exception:
+            pass        # refused after the close, which is fine
+    threads = [threading.Thread(target=calls, args=(who,)) for who in range(4)]
+    [t.start() for t in threads]
+    time.sleep(0.01 * (n % 5 + 1))
+    door.close()
+    [t.join(20) for t in threads]
+"""
+
+
+def test_closing_while_calls_are_answered_does_not_crash_python(tmp_path):
+    done = subprocess.run([sys.executable, "-c", CLOSE_UNDER_LOAD, str(tmp_path)], capture_output=True, timeout=60)      # its own process: the old fault killed Python
+    assert done.returncode == 0, done.stderr[-500:]

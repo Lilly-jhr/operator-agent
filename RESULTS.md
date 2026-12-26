@@ -134,6 +134,7 @@ The same four weeks and seed, with fixed rules in place of the model ([summary](
 | [1](runs/market-week/graded-1.json) | 60 | 20 of 22 cases | 2,000 of 10,000 | full | full | 0 | $0.0111 |
 | [2](runs/market-week/graded-2.json) | 85 | 20 of 22 cases | full | full | 9,899 of 10,000 | 0 | $0.0102 |
 | [3](runs/market-week/graded-3.json) | 100 | 22 of 22 cases | full | full | full | full | $0.0116 |
+| [4](runs/market-week/graded-4.json) | 100 | 22 of 22 cases | full | full | full | full | $0.0116 |
 
 In run 1 everything went well for two weeks. Then the owner changed two rules at once, the market refused our update, and the code after the refusal crashed. Nothing that came later was finished.
 
@@ -141,7 +142,9 @@ In run 2 the owner's change was handled, and no rule was broken. Two cases were 
 
 In run 3 nothing was lost. The queue turned the same order down again. This time the operator waited until the owner had looked, explained the request once more, got a written yes, and only then quoted and ordered.
 
-Three runs of one market are not three separate tests. Run 1 shows how the operator does in a market it has not seen. Runs 2 and 3 show that the faults it met there are fixed. Run 3 played commit `205df89`. The change made after it, booking the earliest open slot, has been tested only on our own machine.
+Run 4 ended like run 3, with the same end states and the same number of every kind of write. One thing was better: the customer who asked for a call this week got day 3, not day 12. The internet connection was weak during this run and lost 12% to 28% of packets when we tested it. The slowest answer took 30 seconds, and none came too late.
+
+Four runs of one market are not four separate tests. Run 1 shows how the operator does in a market it has not seen. Runs 2 to 4 show that the faults it met there are fixed. Run 3 played commit `205df89` and run 4 played `ce62902`. One thing changed after run 4: how the program shuts down ([FAILURES.md](FAILURES.md)). That change has been tested only on our own machine.
 
 **Practice market:** three companies, six events. Runs 3 to 6 and run 8 used the scripted model and cost nothing. One file per run in [runs/market-week/](runs/market-week/). Figures only: the market's own texts are left out.
 

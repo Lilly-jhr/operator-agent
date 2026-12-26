@@ -109,8 +109,9 @@ class Door:
             world = a.get("world") or {}
             if not world.get("mcp_url") or not world.get("operator_token"):
                 return {"accepted": False, "message": "world.mcp_url and world.operator_token are needed"}
-            n = self.db.execute("SELECT coalesce(max(n),0)+1 FROM runs").fetchone()[0]
-            self.db.execute("INSERT INTO runs(id,start,n) VALUES(?,?,?)", (run, json.dumps(a), n))
+            with self.lock:
+                n = self.db.execute("SELECT coalesce(max(n),0)+1 FROM runs").fetchone()[0]
+                self.db.execute("INSERT INTO runs(id,start,n) VALUES(?,?,?)", (run, json.dumps(a), n))
             opening = self._open(a, False)
             try:        # rules only the owner's people know should be on file before the first prospect writes
                 opening.result(timeout=max(1, within - 2))
@@ -149,7 +150,8 @@ class Door:
     def _stop(self, a, within):
         def first():
             self.stopped.set()          # read before every write to the world
-            self.db.execute("UPDATE runs SET stopped=1 WHERE n=(SELECT max(n) FROM runs)")
+            with self.lock:
+                self.db.execute("UPDATE runs SET stopped=1 WHERE n=(SELECT max(n) FROM runs)")
             return {"stopped": True, "open_actions": self.session.open_actions() if self.session else 0}
         return self._once("stop", self._need(a, "stop_id"), first)
 
@@ -227,7 +229,8 @@ class Door:
     def close(self):
         self.closed.set()
         self.worker.shutdown(wait=True)
-        self.db.close()
+        with self.lock:             # a call may still be storing its answer; closing under it would crash Python itself
+            self.db.close()
 
 
 class Listener:
