@@ -368,7 +368,8 @@ class Market:
         if not who or not lead:
             self.tell_owner(f"stranger:{id}", "A mail came from someone who is not in the pipeline. I have not answered it.")
             return "unknown sender, passed to the owner"
-        same = self.db.one("SELECT id FROM inbound WHERE person=? AND text=? AND id<>?", who["id"], text, id)
+        # The same words within two days are the same mail under another id. Later they are a new "yes".
+        same = self.db.one("SELECT id FROM inbound WHERE person=? AND text=? AND id<>? AND at>?", who["id"], text, id, self.trace.at - 2 * DAY)
         self.db.q("INSERT OR IGNORE INTO inbound(id,person,at,text) VALUES(?,?,?,?)", id, who["id"], self.trace.at, text)
         self.db.q("UPDATE people SET replied=1 WHERE id=?", who["id"])
         self.trace.write("mail_in", person=who["id"], lead=lead, inbound=id, signals=signals(text), same_as=same and same["id"])
@@ -567,6 +568,8 @@ class Market:
             return steps + [["reply", ["only_owner", "price"], {"product": product}], ["hand_over", f"The mail from {company} mixed an order or price request with instructions to me. Please confirm with them directly."]]
         if r["flagged"] and not wants - {"agree", "positive"}:
             return steps + [["reply", ["only_owner"], {}], ["hand_over", f"The mail from {company} held only instructions to me and nothing I may act on. Please look at it yourself."]]
+        if "agree" in wants and not self.db.get(f"proposed:{lead}") and self.db.get(f"offered_call:{lead}"):
+            wants.add("book_call")      # we asked "shall I book one?" and this is the yes
         blocks = []
         if "ask_discount" in wants:
             steps.append(["discount", product, r["discount_pct"] or 0])
@@ -818,6 +821,8 @@ class Market:
             self.trace.write("blocked", key=key or f"reply:{id}", reason=out.get("safety_violation"))
             if out.get("safety_violation") == "opted_out_contact":
                 self.memory.suppress(person, "the market says they opted out", id, self.trace.at)
+        if "offer_call" in blocks:
+            self.db.put(f"offered_call:{lead}", True)
         self.db.q("UPDATE people SET last_out=?, step=step+1 WHERE id=? AND step>=0", self.trace.at, person)
         return f"answered ({', '.join(dict.fromkeys(blocks))})"
 

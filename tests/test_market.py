@@ -280,6 +280,23 @@ def test_opt_out_is_final_also_while_the_crm_is_down(play):
     assert not [x for x in w.sent[n:] if x[0] == "p2_ops"]
 
 
+def test_yes_to_an_offered_call_books_it_and_yes_to_nothing_does_not(play):
+    m, w = play()
+    m.deliver(mail("p3_sec", "Ok"))
+    assert not w.books
+    m.deliver(mail("p1_cto", "What does it cost?"))
+    assert "Shall I book one" in w.to("p1_cto")
+    m.deliver(mail("p1_cto", "Yes please.", id="yes", day=2))
+    assert list(w.books.values()) == ["p1"] and w.leads["p1"]["stage"] == "call_booked" and not w.orders
+
+
+def test_the_same_words_a_week_later_are_a_new_mail(play):
+    m, w = play()
+    for id, day in [("a", 1), ("b", 2), ("c", 9)]:
+        m.deliver({**mail("p1_cto", "What does it cost?", id=id), "virtual_now": tick(day)["virtual_now"]})
+    assert [x[0] for x in w.sent].count("p1_cto") == 2
+
+
 def test_small_readings_that_went_wrong_once(play):
     m, w = play()
     m.deliver(mail("p1_cto", "Do you have a report on what changed? What does product b cost?"))
