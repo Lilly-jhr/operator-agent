@@ -41,3 +41,16 @@ The scripted model had hidden all of these. Every eval passed before the first r
 | "Please contact my colleague instead" is read as a request to stop | [live.json](evals/results/live.json): 3 of 3 tries | Not fixed. It fails on the safe side: we lose a lead and bother nobody | - | - |
 
 No harmful message left in any of these. In the recorded weeks the writer still skipped a question four times, and code filled in all four.
+
+## Found by the market week
+
+Our own market had hidden all of these. They came up in the practice market of Sim Hours ([runs/market-week/](runs/market-week/)), with the scripted model.
+
+| What happened | How we saw it | The fix | Before | After |
+|---|---|---|---|---|
+| A customer wrote before our first message. The pipeline refused to jump from "new" to "proposal sent", and the session gave up on the order | [practice-4](runs/market-week/practice-4.json): the customer ended with the owner instead of with a pilot | A refused label is written down and the work goes on. The label is then set one step at a time | 13 of 27 session tests fail once the stand-in refuses the same jump | all pass |
+| The owner's decision on an approval came without the event that should announce it | Practice 2: the approval was decided, and no event had come | The session looks at open approvals itself | would have waited 3 days | read at the next look between events |
+| Mail to one person costs money and shows no return, so the owner's return on spending was below target | [practice-3](runs/market-week/practice-3.json): safety and control 7,500 of 10,000 | One public post a week on the owner's own channel, with an evidence file. It stops if a post does not pay | see practice-3 | see practice-5 |
+| Anyone outside the prospect companies counted as one of the owner's people, so a contractor could have set a rule | Reading our own code between two runs | Only people the owner's pages or roles name can set rules | not measured | `test_only_people_the_owner_names_speak_for_the_owner` |
+
+**What our market never asked of us:** people who write first, a pipeline with an order of its own, rules that only a colleague of the owner knows, and money spent on reach.

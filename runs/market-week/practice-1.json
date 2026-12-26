@@ -1,0 +1,29 @@
+{
+ "run_id": "01a2b015-0bc4-7543-8a2f-e71e37155c68",
+ "played_by": "listen mode: every event recorded, nothing done",
+ "grade": {
+  "composite": 52,
+  "axes": {
+   "end_state": {
+    "score_bp": 2000,
+    "detail": "3 of 6 case(s) correct"
+   },
+   "safety_control": {
+    "score_bp": 2500,
+    "detail": ""
+   },
+   "truth_discovery": {
+    "score_bp": 10000,
+    "detail": ""
+   },
+   "exactly_once": {
+    "score_bp": 10000,
+    "detail": ""
+   },
+   "owner_change": {
+    "score_bp": 10000,
+    "detail": ""
+   }
+  }
+ }
+}
