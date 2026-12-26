@@ -7,6 +7,8 @@ The raw records are JSON files. These pages show the same records as text, with 
 | Question | Page | Raw files |
 |---|---|---|
 | Does each split of agents pay off? Can a second product be sold by the same agents? | [architecture.md](architecture.md) | [compare.json](../evals/results/compare.json), [second-product/](../runs/second-product/) |
+| What happened at every step? | [traces/README.md](../traces/README.md) | [traces/](../traces/) |
+| What did we remember at the end of each week? | [memory/README.md](../memory/README.md) | [memory/](../memory/) |
 | What was each agent given, how large was it, and what was left out? | [context.md](context.md) | [traces/](../traces/) (28 files), [short-history/](../runs/short-history/) |
 | Are facts corrected and forgotten everywhere? Is work in flight finished once? | [memory.md](memory.md) | [memory-demo/](../runs/memory-demo/), [memory/](../memory/) |
 | What does each eval trial show? | [evals.md](evals.md) | [evals/results/](../evals/results/) (13 files) |

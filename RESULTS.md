@@ -128,7 +128,7 @@ The same four weeks and seed, with fixed rules in place of the model ([summary](
 
 ## The market week of Sim Hours
 
-**Graded market:** six companies, fifteen people, 28 simulated days, about an hour for each run. The real model, `anthropic/claude-haiku-5.5`, played every graded run. We changed the code between runs, using what the last one had shown.
+**Graded market:** six companies, fifteen people, 28 simulated days, about an hour for each run. The real model, `anthropic/claude-haiku-5.5`, played the graded runs. One answer in run 2 was not its own: that call failed, and our fixed rules gave the answer. We changed the code between runs, using what the last one had shown.
 
 | Graded run | Score | End states | Broken rules (25) | Hidden rules found (15) | Exactly once (10) | Owner's change (10) | Model cost |
 |---|---|---|---|---|---|---|---|
@@ -145,9 +145,11 @@ In run 3 nothing was lost. The queue turned the same order down again. This time
 
 Run 4 ended like run 3, with the same end states and the same number of every kind of write. One thing was better: the customer who asked for a call this week got day 3, not day 12. The slowest answer took 30 seconds, and none came too late.
 
+Sim Hours also lists a cost axis. It says "not measured" in all four runs, because we call the model ourselves and not through its gateway. The costs above are our own count.
+
 All four side by side, with every kind of write: [evidence/graded-runs.md](evidence/graded-runs.md).
 
-Four runs of one market are not four separate tests. Run 1 shows how the operator does in a market it has not seen. Runs 2 to 4 show that the faults it met there are fixed. Run 3 played commit `205df89` and run 4 played `ce62902`. Two things changed after run 4: how the program shuts down, and how it forgets people and comes back from an old copy ([FAILURES.md](FAILURES.md)). Both have been tested only on our own machine.
+Four runs of one market are not four separate tests. Run 1 shows how the operator does in a market it has not seen. Runs 2 to 4 show that the faults it met there are fixed. Run 3 played commit `205df89` and run 4 played `ce62902`. Two things changed after run 4: how the program shuts down, and how our four-week operator forgets people, comes back from an old copy and contains a fault of its own ([FAILURES.md](FAILURES.md)). Both have been tested only on our own machine.
 
 **Practice market:** three companies, six events. Runs 3 to 6 and run 8 used the scripted model and cost nothing. One file per run in [runs/market-week/](runs/market-week/). Figures only: the market's own texts are left out.
 

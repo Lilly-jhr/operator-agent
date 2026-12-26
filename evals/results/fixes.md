@@ -1,6 +1,6 @@
 # The faults of the graded runs, before and after
 
-Each test 10 times on the commit that played the run, and 10 times on `4832fbc`. Written by `python -m evals.fixes`.
+Each test 10 times on the commit that played the run, and 10 times on `f87bea6`. Written by `python -m evals.fixes`.
 
 | Fault | Before | Commit | After | Test |
 |---|---|---|---|---|

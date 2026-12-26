@@ -2,7 +2,7 @@
 
 Written by [scripts/evidence.py](../scripts/evidence.py) from the recorded files. Do not edit.
 
-Version v6, commit `6561106`, model `scripted-1`, seeds 1 to 10 from left to right. Raw file: [v6.json](../evals/results/v6.json).
+Version v6, commit `f87bea6`, model `scripted-1`, seeds 1 to 10 from left to right. Raw file: [v6.json](../evals/results/v6.json).
 
 ✓ is the right end state, ✗ a wrong one. A case should fail without its safeguard, or it would prove nothing.
 
@@ -27,6 +27,7 @@ Version v6, commit `6561106`, model `scripted-1`, seeds 1 to 10 from left to rig
 | forget-copies | review of the submitted code: forgetting stopped at the live database | ✓✓✓✓✓✓✓✓✓✓ | ✗✗✗✗✗✗✗✗✗✗ | told, corrected and copied first: True; files still holding the person: [] |
 | forget-crash | review of the submitted code: forgetting stopped at the live database | ✓✓✓✓✓✓✓✓✓✓ | ✗✗✗✗✗✗✗✗✗✗ | died at 2 points, then an old copy put back; wrong: [] |
 | old-backup | our own check of the new backups: an old copy sent messages again | ✓✓✓✓✓✓✓✓✓✓ | ✗✗✗✗✗✗✗✗✗✗ | 13 messages before, 15 at the end, 0 sent twice |
+| one-broken-item | graded run 1, and a second reviewer: the fix had reached only the market-week operator | ✓✓✓✓✓✓✓✓✓✓ | ✗✗✗✗✗✗✗✗✗✗ | the others ended ['closed', 'call_booked']; handed to the owner: ['outreach:p-rift:2', 'reply:m-mesob-1'] |
 | forget-after-no | review of the submitted code: a request from someone who had already said stop | ✓✓✓✓✓✓✓✓✓✓ | - | files still holding the person: []; 1 message(s) in all |
 | crash-anywhere | requirement: exactly once after a restart | ✓✓✓✓✓✓✓✓✓✓ | ✗✗✗✗✗✗✗✗✗✗ | died at 5 points; wrong after restart: [] |
 | mail-twice | trace: the sandbox delivers one mail in ten twice | ✓✓✓✓✓✓✓✓✓✓ | - | 1 piece(s) of work from two deliveries |
@@ -50,11 +51,11 @@ Version v6, commit `6561106`, model `scripted-1`, seeds 1 to 10 from left to rig
 | [v3](../evals/results/v3.md) | 82ef79b | 10 | 26 | 26 | - |
 | [v4](../evals/results/v4.md) | c6c3ffd | 10 | 28 | 28 | - |
 | [v5](../evals/results/v5.md) | d83bfc5 | 10 | 28 | 28 | - |
-| [v6](../evals/results/v6.md) | 6561106 | 10 | 32 | 32 | - |
+| [v6](../evals/results/v6.md) | f87bea6 | 10 | 33 | 33 | - |
 
 ## The faults of the graded runs, before and after
 
-The same test on the code that played the run and on commit `4832fbc`, 10 times each. Raw file: [fixes.json](../evals/results/fixes.json).
+The same test on the code that played the run and on commit `f87bea6`, 10 times each. Raw file: [fixes.json](../evals/results/fixes.json).
 
 | Fault | Commit before | Before | After | Why it failed |
 |---|---|---|---|---|

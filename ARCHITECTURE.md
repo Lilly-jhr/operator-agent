@@ -45,11 +45,11 @@ Every piece of work is an event with a fixed id, such as `outreach:p-mesob:2`. A
 - **Sending** uses an outbox. The row is marked `sending` before the send. After a crash or a lost answer, the gateway looks for the row's key in the mailbox and sends again only if it is not there.
 - **Checkpoints hold ids, not text**, so a restart cannot bring back an old price or an attack.
 - **At the moment of sending** everything is checked again: kill switch, opt-out, newer reply, price version, approval, weekly limit.
-- **The heartbeat** runs daily. It looks for due promises, stale approvals and a goal at risk, and otherwise does nothing.
+- **The heartbeat** runs daily. It looks for due promises and stale approvals, and once a week whether the goal is at risk. Otherwise it does nothing.
 
 Policy tiers are in [RULES.md](RULES.md) and their traces in [AUTONOMY.md](AUTONOMY.md). The tier comes from the blocks in a draft, never from what the writer calls it.
 
-**The market week** has its own session ([market.py](src/operator_agent/market.py)) behind the operator contract ([door.py](src/operator_agent/door.py)). The split is the same, with three small agents ([entries](registry/market/)): one reads mails, one turns the owner's answers into rules, one picks evidence. Code makes the plan (quote, order, book, reply, hand over), and a plan that meets an outage waits at the step where it stopped. Every write carries a key the market also checks, so here we send again under the same key instead of looking it up. A fault in one item stays there: after five tries the owner gets it, and the rest goes on. Before it accepts the run, the session asks the owner's people what the brief leaves out.
+**The market week** has its own session ([market.py](src/operator_agent/market.py)) behind the operator contract ([door.py](src/operator_agent/door.py)). The split is the same, with three small agents ([entries](registry/market/)): one reads mails, one turns the owner's answers into rules, one picks evidence. Code makes the plan (quote, order, book, reply, hand over), and a plan that meets an outage waits at the step where it stopped. Every write carries a key the market also checks, so here we send again under the same key instead of looking it up. A fault in one item stays there: after five tries the owner gets it, and the rest goes on. If the model fails, fixed rules give that one answer. Before it accepts the run, the session asks the owner's people what the brief leaves out.
 
 ## Adding things
 

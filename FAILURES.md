@@ -77,7 +77,7 @@ The first one is the lesson. We had tested crashes of the process, outages and l
 
 ## Found by the review of the submitted code
 
-A reviewer read the first submission and pointed at the first row. Working on that showed the others.
+A reviewer read the first submission and pointed at the first row. Working on that showed the next four. A second review found the last one.
 
 | What happened | How we saw it | The fix | Before | After |
 |---|---|---|---|---|
@@ -86,6 +86,7 @@ A reviewer read the first submission and pointed at the first row. Working on th
 | Someone who had already said stop, and then asked to be erased, was not erased | Reading the code for the first row | A no does not take away that right. The request is carried out | not measured | `forget-after-no` 10/10 |
 | We added backups, and an old one put back sent messages again: 7 of 21 on the first seed | Asking what our own new backups could break, before calling this done | A database older than its own traces looks every key up in the mailbox before a first send | `old-backup` 0/10 | 10/10 |
 | A run of four days wrote a snapshot for all four weeks | Recording [the memory run](evidence/memory.md) | A run writes only the weeks it reached | not measured | `test_a_short_run_writes_only_the_weeks_it_reached` |
+| **One broken item could still stop the four-week operator.** We had fixed this for the market week, and called it the lesson, without looking at our other operator | A reviewer made one step fail. The process died at the same minute on every restart | The same rule in both: a fault stays with its item, and after five tries the owner gets it | `one-broken-item` 0/10 | 10/10 |
 
 "Before" is today's code with the safeguard taken out.
 

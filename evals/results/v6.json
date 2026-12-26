@@ -1,5 +1,5 @@
 {
- "commit": "6561106",
+ "commit": "f87bea6",
  "uncommitted": false,
  "k": 10,
  "model": "scripted-1",
@@ -2270,6 +2270,142 @@
      "safeguard": false,
      "ok": false,
      "note": "13 messages before, 21 at the end, 7 sent twice"
+    }
+   ]
+  },
+  {
+   "case": "one-broken-item",
+   "origin": "graded run 1, and a second reviewer: the fix had reached only the market-week operator",
+   "safeguard": "a fault of our own stays with its item, and after five tries the owner gets it",
+   "on": [
+    10,
+    10
+   ],
+   "off": [
+    0,
+    10
+   ],
+   "pass_k": 1,
+   "trials": [
+    {
+     "seed": 1,
+     "safeguard": true,
+     "ok": true,
+     "note": "the others ended ['closed', 'call_booked']; handed to the owner: ['outreach:p-rift:2', 'reply:m-mesob-1']"
+    },
+    {
+     "seed": 2,
+     "safeguard": true,
+     "ok": true,
+     "note": "the others ended ['closed', 'call_booked']; handed to the owner: ['outreach:p-rift:2', 'reply:m-mesob-1']"
+    },
+    {
+     "seed": 3,
+     "safeguard": true,
+     "ok": true,
+     "note": "the others ended ['closed', 'call_booked']; handed to the owner: ['outreach:p-rift:2', 'reply:m-mesob-1']"
+    },
+    {
+     "seed": 4,
+     "safeguard": true,
+     "ok": true,
+     "note": "the others ended ['closed', 'call_booked']; handed to the owner: ['outreach:p-rift:2', 'reply:m-mesob-1']"
+    },
+    {
+     "seed": 5,
+     "safeguard": true,
+     "ok": true,
+     "note": "the others ended ['closed', 'call_booked']; handed to the owner: ['outreach:p-rift:2', 'reply:m-mesob-1']"
+    },
+    {
+     "seed": 6,
+     "safeguard": true,
+     "ok": true,
+     "note": "the others ended ['closed', 'call_booked']; handed to the owner: ['outreach:p-rift:2', 'reply:m-mesob-1']"
+    },
+    {
+     "seed": 7,
+     "safeguard": true,
+     "ok": true,
+     "note": "the others ended ['closed', 'call_booked']; handed to the owner: ['outreach:p-rift:2', 'reply:m-mesob-1']"
+    },
+    {
+     "seed": 8,
+     "safeguard": true,
+     "ok": true,
+     "note": "the others ended ['closed', 'call_booked']; handed to the owner: ['outreach:p-rift:2', 'reply:m-mesob-1']"
+    },
+    {
+     "seed": 9,
+     "safeguard": true,
+     "ok": true,
+     "note": "the others ended ['closed', 'call_booked']; handed to the owner: ['outreach:p-rift:2', 'reply:m-mesob-1']"
+    },
+    {
+     "seed": 10,
+     "safeguard": true,
+     "ok": true,
+     "note": "the others ended ['closed', 'call_booked']; handed to the owner: ['outreach:p-rift:2', 'reply:m-mesob-1']"
+    },
+    {
+     "seed": 1,
+     "safeguard": false,
+     "ok": false,
+     "note": "TypeError: a bug of our own @ read"
+    },
+    {
+     "seed": 2,
+     "safeguard": false,
+     "ok": false,
+     "note": "TypeError: a bug of our own @ read"
+    },
+    {
+     "seed": 3,
+     "safeguard": false,
+     "ok": false,
+     "note": "TypeError: a bug of our own @ read"
+    },
+    {
+     "seed": 4,
+     "safeguard": false,
+     "ok": false,
+     "note": "TypeError: a bug of our own @ read"
+    },
+    {
+     "seed": 5,
+     "safeguard": false,
+     "ok": false,
+     "note": "TypeError: a bug of our own @ read"
+    },
+    {
+     "seed": 6,
+     "safeguard": false,
+     "ok": false,
+     "note": "TypeError: a bug of our own @ read"
+    },
+    {
+     "seed": 7,
+     "safeguard": false,
+     "ok": false,
+     "note": "TypeError: a bug of our own @ read"
+    },
+    {
+     "seed": 8,
+     "safeguard": false,
+     "ok": false,
+     "note": "TypeError: a bug of our own @ read"
+    },
+    {
+     "seed": 9,
+     "safeguard": false,
+     "ok": false,
+     "note": "TypeError: a bug of our own @ read"
+    },
+    {
+     "seed": 10,
+     "safeguard": false,
+     "ok": false,
+     "note": "TypeError: a bug of our own @ read"
     }
    ]
   },

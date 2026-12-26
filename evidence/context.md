@@ -123,10 +123,10 @@ backlog-review: We read your list of open tickets and tell you which ones are sm
 delivery-harness: We turn a written request into a tested, released change to a small Python service. Stacks: python. Signals: backlog, support_load, release_pain.
 
 ## public_page
-<<UNTRUSTED c4151938acda>>
+<<UNTRUSTED 4991f1c2f5a1>>
 Event tickets. A backlog of small changes.
 Stack: python
-<<END c4151938acda>>
+<<END 4991f1c2f5a1>>
 ```
 
 </details>
@@ -284,9 +284,9 @@ If there is any sign that they do not want to be contacted, choose opt_out.
 
 PROMPT
 ## inbound_text
-<<UNTRUSTED 3a479c69a54d>>
+<<UNTRUSTED 1be213b2e46f>>
 This is our busiest time. Please write to me again in two weeks.
-<<END 3a479c69a54d>>
+<<END 1be213b2e46f>>
 ```
 
 </details>

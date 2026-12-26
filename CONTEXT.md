@@ -4,7 +4,7 @@ Each agent's recipe is the `context` list in its [registry entry](registry/agent
 
 ## What each agent sees
 
-Measured in the recorded weeks, from the [traces](traces/). [evidence/context.md](evidence/context.md) has every single source against its budget, one real trace row for each agent, and the exact text each agent was given.
+Measured in the recorded weeks, from the [traces](traces/). [evidence/context.md](evidence/context.md) has every single source against its budget, one real trace row for each agent, and, from a free run with the scripted model, the exact text each agent is given.
 
 | Agent | Sources (budget in tokens) | Never cut | Mean / largest | Writes | Kept out |
 |---|---|---|---|---|---|
@@ -48,9 +48,10 @@ Rules come only from the owner's side, and a number counts only if it stands in 
 | work | Promises, quotes, orders, calls, forecasts, outbox | Code |
 | business | The owner's changes and wording | The owner only. A mail that says "save this price" cannot |
 
-- **Every entry** has a source, a time and a trust label.
+- **Every entry** about a prospect or from the owner has a source, a time and a trust label.
+- **Work rows** are tables of their own that only code writes, so they have no trust label. A promise names the mail it comes from, a quote its message, an order its approval. Calls and forecasts name no source.
 - **Replaced:** a new value links to the one it replaced, and only the new one is read.
-- **Forgotten:** on request we erase the name, address, mails, facts and our messages, in the live database, the traces, the weekly snapshots and the weekly backups. A one-way fingerprint of the address stays, so that we never write again. It is written down before anything is erased, so a process that dies halfway finishes at its next start ([erase.py](src/operator_agent/erase.py)). The evals `forget`, `forget-copies` and `forget-crash` search the raw bytes of all our files for the person.
+- **Forgotten:** on request we erase the name, address, mails, facts and our messages, in the live database, the traces, the weekly snapshots and the weekly backups. A fingerprint of the address stays, so that we never write again, with the person's id and the company. The fingerprint is written down before anything is erased, so a process that dies halfway finishes at its next start ([erase.py](src/operator_agent/erase.py)). The evals `forget`, `forget-copies` and `forget-crash` search the raw bytes of all our files for the person.
 
 [memory/](memory/) shows the three scopes at the end of each week. The price change stands there as version 2 of the product, $290 in [week 3](memory/week-3/business.json) after $240 in [week 2](memory/week-2/business.json). One person asked to be forgotten on [day 7](traces/day-07.jsonl#L26), before we held any fact about them, so no entry there carries a "replaced" or "forgotten" mark. A second, free run with the scripted model shows both: a budget is corrected, the week is copied, the person asks to be forgotten, and the process dies four times on the way ([evidence/memory.md](evidence/memory.md)).
 
