@@ -8,7 +8,7 @@ instructions: |
 tools: [first_contact, answer_with_evidence]
 output: evidence_pick
 memory: {reads: [prospect, work], writes: []}
-evals: [market-week]
+evals: [tests/test_market.py]
 triggers: [mail.received, outreach.due]
 context:
   - {source: evidence, max_tokens: 700, never_cut: true}

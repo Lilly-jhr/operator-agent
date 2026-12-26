@@ -3,6 +3,7 @@ import contextlib
 import fcntl
 import json
 import sqlite3
+import traceback
 from pathlib import Path
 
 from langgraph.checkpoint.sqlite import SqliteSaver
@@ -115,6 +116,20 @@ class Operator:
             self.trace.write("step_failed", reason=str(x), gave_up=last)
             if last:
                 self.db.alert(self.trace.at, "work given up after three tries", e["id"])
+        except SpendLimit:
+            raise
+        except Exception as x:  # noqa: BLE001
+            last = self.fault(e["id"], x)
+            self.db.q("UPDATE events SET status=?, due=? WHERE id=?", "failed" if last else "new", self.trace.at + 60, e["id"])
+
+    def fault(self, work, x):
+        """A fault of our own in one piece of work stays there: the rest goes on, and after five tries the owner gets this one."""
+        n = self.db.get(f"faults:{work}", 0) + 1
+        self.db.put(f"faults:{work}", n)
+        self.trace.write("fault", work=work, tries=n, reason=f"{type(x).__name__} in {traceback.extract_tb(x.__traceback__)[-1].name}")      # no message: it could quote a mail
+        if n >= 5:
+            self.db.alert(self.trace.at, "something went wrong inside me five times with this item, so it is yours", work)
+        return n >= 5
 
     def settle(self):
         """Finishes every approved or half-sent action, whichever way it got there."""
@@ -123,11 +138,16 @@ class Operator:
                 continue
             self.trace.trigger, self.trace.thread = self.trace.trigger or "settle", r["thread"]
             config = {"configurable": {"thread_id": r["thread"]}}
-            state = self.graph.get_state(config)
-            if state.next == ("await_owner",):
-                self.graph.invoke(Command(resume=True), config, durability="sync")
-            else:
-                self.gateway.commit(r["key"])
+            try:
+                if self.graph.get_state(config).next == ("await_owner",):
+                    self.graph.invoke(Command(resume=True), config, durability="sync")
+                else:
+                    self.gateway.commit(r["key"])
+            except SpendLimit:
+                raise
+            except Exception as x:  # noqa: BLE001
+                if self.fault(r["key"], x):
+                    self.db.q("UPDATE outbox SET status='failed', reason='given up after five faults' WHERE key=?", r["key"])
 
     def look_first(self):
         """The traces know of later work than the database: someone put an old copy back. From now on every key is looked up before a first send."""

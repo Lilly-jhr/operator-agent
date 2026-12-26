@@ -23,7 +23,7 @@ instructions: |
 tools: [record_reply]
 output: market_reading
 memory: {reads: [], writes: [prospect]}
-evals: [market-week]
+evals: [tests/test_market.py]
 triggers: [mail.received]
 context:
   - {source: catalogue, max_tokens: 900, never_cut: true}

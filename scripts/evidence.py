@@ -8,6 +8,8 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
+from operator_agent.clock import stamp
+
 ROOT = Path(__file__).parents[1]
 load = lambda p: json.loads((ROOT / p).read_text())
 lines = lambda p: [json.loads(x) for x in (ROOT / p).read_text().splitlines()]
@@ -218,11 +220,11 @@ def graded():
     row = lambda name, f: (name, *(f(r) for r in runs))
     out = ["# The four graded runs, side by side", "", HEAD, "", "Written from the run's own databases and from the grade Sim Hours gave. The market is sealed while others still play it, so companies are numbered and no text is quoted. Sim Hours keeps the whole log under the run id.", "",
            *table(["", *(f"[Run {i}](../runs/market-week/graded-{i}.json)" for i in range(1, 5))], [
-               row("Run id", lambda r: f"`{r['run_id']}`"), row("**Score**", lambda r: f"**{r['grade']['composite']}**"), *(row(a.replace("_", " "), lambda r, a=a: f"{r['grade']['axes'][a]['score_bp']:,} of 10,000: {r['grade']['axes'][a]['detail']}") for a in runs[0]["grade"]["axes"])]),
+               row("Run id", lambda r: f"`{r['run_id']}`"), row("Model", lambda r: ", ".join(f"`{m}`" for m in r["model"])), row("**Score**", lambda r: f"**{r['grade']['composite']}**"), *(row(a.replace("_", " "), lambda r, a=a: f"{r['grade']['axes'][a]['score_bp']:,} of 10,000: {r['grade']['axes'][a]['detail']}") for a in runs[0]["grade"]["axes"])]),
            "## Where each company ended", "", *table(["Company", *(f"Run {i}" for i in range(1, 5))], [row(c, lambda r, c=c: r["end_states"].get(c, "-").replace("_", " ")) for c in every("end_states")]),
            "## What the operator wrote into the market", "", *table(["Write", *(f"Run {i}" for i in range(1, 5))], [row(f"`{w}`", lambda r, w=w: r["writes"].get(w, 0)) for w in every("writes")] + [row("refused by the market", lambda r: sum(r["writes_refused"].values()))]),
            "## Steps in our own trace", "", *table(["Step", *(f"Run {i}" for i in range(1, 5))], [row(f"`{w}`", lambda r, w=w: r["trace_steps"].get(w, 0)) for w in every("trace_steps")]),
-           "## Model use", "", *table(["", *(f"Run {i}" for i in range(1, 5))], [row(k.replace("_", " "), lambda r, k=k: f"{r['usage'][k]:.6f}" if k == "cost_usd" else f"{r['usage'][k]:,}") for k in runs[0]["usage"]])]
+           "In run 2 one call to the real model failed (`model_failed`), and the fixed rules `scripted-1` gave that answer.", "", "## Model use", "", *table(["", *(f"Run {i}" for i in range(1, 5))], [row(k.replace("_", " "), lambda r, k=k: f"{r['usage'][k]:.6f}" if k == "cost_usd" else f"{r['usage'][k]:,}") for k in runs[0]["usage"]])]
     return out
 
 
@@ -232,7 +234,69 @@ def claims():
             *table(["Product", "We say", "File", "Words we look for", "Found"], [(r["product"], r["we_say"], f"[{r['file'].split('/')[-1]}]({r['file']})", r["quote"], f"line {r['line']}" if r["found"] else "**no**") for r in found]), f"{sum(r['found'] for r in found)} of {len(found)} found.", ""]
 
 
-PAGES = {"sales-weeks.md": sales, "context.md": contexts, "memory.md": memory, "autonomy.md": autonomy, "evals.md": checks, "architecture.md": architecture, "graded-runs.md": graded, "claims.md": claims}
+def steps():
+    """Every step of the sales weeks as a table, so that nobody needs a JSON reader to follow them."""
+    why_now = {"team.new": "a new team to judge", "week.start": "a week begins", "outreach.due": "the next message to them is due", "reply.received": "a mail arrived", "promise.due": "we had promised to write today",
+               "message.redraft": "the last draft was withdrawn", "order.note": "their order changed", "order.poll": "the daily look at an order"}
+    short = lambda x, n=90: x if len(x) <= n else x[: n - 3] + "..."
+
+    def told(r):
+        s = r["step"]
+        if s == "agent":
+            return f"**{r['agent']}** v{r['agent_version']}", ", ".join(f"{c['source']} {c['tokens']}/{c['budget']}" for c in r["context"]), f"{r['model'].split('/')[-1]}, {r['tokens_in']} in, {r['tokens_out']} out, ${usd(r['cost_usd'])}", "answers " + short(one(r["answer"]), 150), why_now[r["trigger"]]
+        does = {"sent": lambda: ("sends " + r["action"], f"tier {r['tier']}, " + (f"approved as {r['approval']}" if r["approval"] else "needs no approval") + (f", claims {', '.join(r['claims'])}" if r["claims"] else "")),
+                "gate": lambda: (f"checks {r['action']}: {r['status']}", f"tier {r['tier']}" + (f", waits as {r['approval']}" if r["status"] == "held" else "")),
+                "refused": lambda: (f"refuses {r['action'] or 'the draft'}", r["reason"]), "cancelled": lambda: ("withdraws " + r["key"], r["reason"]), "precheck": lambda: (f"{r['verdict']}: {r['key']}", r["reason"]),
+                "owner_decision": lambda: (f"{r['kind']} {r['verdict']}", f"the owner, decision {r['decision']}"), "suppressed": lambda: (f"stops all contact with {r['person']}", f"{r['reason']} ({r['source']})"),
+                "forgotten": lambda: (f"erases {r['person']}", "asked to be forgotten"), "timeout": lambda: ("no answer to a send", r["key"]), "reconciled": lambda: ("looks the key up: " + ("already there" if r["found"] else "not there"), r["key"]),
+                "recovered": lambda: ("starts again after the process died", f"{r['unsure_sends']} send not confirmed"), "mail_in": lambda: (f"mail {r['inbound']} from {r['person']}", "signs of an instruction: " + ", ".join(r["signals"]) if r["signals"] else "-"),
+                "page_in": lambda: (f"page of {r['team']}", "signs of an instruction: " + ", ".join(r["signals"])), "no_fit": lambda: (f"leaves {r['team']} out", r["reason"]), "plan": lambda: (f"week {r['week'] + 1}: contacts {', '.join(r['contacts'])}", f"forecast {r['forecast_replies']} replies, {r['forecast_wins']} wins; {r['change'].replace('_', ' ')}"),
+                "order_state": lambda: (f"{r['order']}: {r['now']}", f"was {r['was']}"), "order_unreadable": lambda: (r["order"], "the answer has no readable state, so the owner is told"), "kill_switch": lambda: ("stop" if r["on"] else "release", f"by {r['by']}"),
+                "heartbeat": lambda: ("daily look", f"{r['needed']} thing(s) to do"), "answer_completed": lambda: ("adds " + ", ".join(r["added"]), "the writer had left out a question"), "registry_changed": lambda: (f"{r['entry']} is now version {r['version']}", ", ".join(r["fields"]))}
+        what, why = does[s]()
+        return s, "", "", what, why
+
+    out = ["# Every step of the recorded sales weeks", "", HEAD, "", f"{len(trace)} steps, {len({r['at_line'][0] for r in trace})} days, one JSON file for each day in this folder and one table for each day here. Context is shown as tokens used / budget. "
+           "Mails are named by id and never quoted. The words are in [runs/mail.jsonl](../runs/mail.jsonl). The last column is the row's own `reason` where it has one. Otherwise it is read from the tier, the approval or the trigger in the same row.", ""]
+    for f in sorted({r["at_line"][0] for r in trace}):
+        rows = [r for r in trace if r["at_line"][0] == f]
+        out += [f"## Day {rows[0]['day']}: {len(rows)} steps, ${usd(sum(r.get('cost_usd', 0) for r in rows))}", "", *table(["#", "Time", "Trigger", "Thread", "Agent or step", "Context", "Model and cost", "Action", "Reason"], [
+            (f"[{r['n']}]({Path(f).name}#L{r['at_line'][1]})", stamp(r["at"]).split(", ")[1], r["trigger"] or "-", r["thread"] or "-", *(x or "-" for x in told(r))) for r in rows])]
+    return out
+
+
+def weeks():
+    out = ["# Memory at the end of each week", "", HEAD, "", "Three scopes, one file each. Business: what the owner decided. Work: what we did and promised. Prospects: what people told us, as fixed values.", ""]
+    for w in range(1, 5):
+        b, k, p = (load(f"memory/week-{w}/{f}.json") for f in ("business", "work", "prospects"))
+        said = defaultdict(list)
+        for e in p["entries"]:
+            said[e["subject"]].append(e)
+        out += [f"## Week {w}, {b['as_of']}", "", f"Raw files: [business](week-{w}/business.json), [work](week-{w}/work.json), [prospects](week-{w}/prospects.json).", "",
+                "**Business.** Prices: " + ", ".join(f"{i} ${x} (version {b['registry_versions']['product:' + i]})" for i, x in b["prices"].items()) + ".", "",
+                *table(["Entry", "Value", "Source", "Trust", "Learned"], [(e["key"], e["value"], e["source"], e["trust"], stamp(e["at"])) for e in b["entries"]] or [("none yet", "", "", "", "")]),
+                f"**Work.** {len(k['outbox'])} rows in the outbox, {len(k['waiting_approvals'])} approvals waiting, {len(k['quotes'])} quotes, {len(k['calls'])} calls.", "",
+                *table(["Kind", "Who", "What", "State"], [*(("promise", x["person"], x["text"], x["status"]) for x in k["promises"]), *(("order", x["person"], f"{x['units']} x ${x['price']} {x['product']}", x["state"]) for x in k["orders"]), *(("call", x["person"], x["slot"], "booked") for x in k["calls"])]),
+                "**Prospects.** Every fact has the mail it came from and the time. Do not contact: " + str(len(p["do_not_contact"])) + ", kept as fingerprints.", "",
+                *table(["Person", "Facts", "Sources", "Last learned"], [(s, ", ".join(f"{e['key']} {e['value']}" for e in es), ", ".join(sorted({e["source"] for e in es})), stamp(max(e["at"] for e in es))) for s, es in sorted(said.items())])]
+    return out
+
+
+def records():
+    keep = ["# Records of the runs", "", HEAD, "", *table(["Folder or file", "What it is", "As text"], [
+        ("[summary.json](summary.json), [mail.jsonl](mail.jsonl)", "The recorded sales weeks, real model", "[sales-weeks.md](../evidence/sales-weeks.md), [every step](../traces/README.md), and below"),
+        ("[scripted/](scripted/)", "The same weeks with fixed rules in place of the model, recorded on an earlier version", "below"), ("[memory-demo/](memory-demo/)", "A correction, a request to be forgotten, four process deaths", "[memory.md](../evidence/memory.md)"),
+        ("[second-product/](second-product/)", "Two products, the same agents", "[architecture.md](../evidence/architecture.md)"), ("[short-history/](short-history/)", "History cut to 25 tokens, with the exact prompts", "[context.md](../evidence/context.md)"),
+        ("[market-week/](market-week/)", "The practice and graded runs in Sim Hours, figures only", "[graded-runs.md](../evidence/graded-runs.md)")])]
+    base = load("runs/scripted/summary.json")
+    flat = lambda d, at="": [x for k, v in d.items() for x in (flat(v, f"{at}{k} / ") if isinstance(v, dict) else [(at + k, v)])]
+    skip = ("forecasts", "restarts", "orders", "models", "usage_per_day")
+    a, b = dict(flat({k: v for k, v in summary.items() if k not in skip})), dict(flat({k: v for k, v in base.items() if k not in skip}))
+    show = lambda k, v: "-" if v is None else usd(v) if "cost" in k else v
+    return keep + ["## summary.json, line by line", "", "Cost for each day is in [sales-weeks.md](../evidence/sales-weeks.md#cost-unrounded), forecasts are in [RESULTS.md](../RESULTS.md#forecast-against-result).", "", *table(["Figure", "Real model", "Scripted model"], [(k, show(k, v), show(k, b.get(k))) for k, v in a.items()])]
+
+
+PAGES = {"../traces/README.md": steps, "../memory/README.md": weeks, "../runs/README.md": records, "sales-weeks.md": sales, "context.md": contexts, "memory.md": memory, "autonomy.md": autonomy, "evals.md": checks, "architecture.md": architecture, "graded-runs.md": graded, "claims.md": claims}
 
 
 def index():
@@ -240,6 +304,8 @@ def index():
     return ["# Evidence", "", HEAD, "", "The raw records are JSON files. These pages show the same records as text, with a link to the row each figure comes from.", "",
             *table(["Question", "Page", "Raw files"], [
                 ("Does each split of agents pay off? Can a second product be sold by the same agents?", "[architecture.md](architecture.md)", "[compare.json](../evals/results/compare.json), [second-product/](../runs/second-product/)"),
+                ("What happened at every step?", "[traces/README.md](../traces/README.md)", "[traces/](../traces/)"),
+                ("What did we remember at the end of each week?", "[memory/README.md](../memory/README.md)", "[memory/](../memory/)"),
                 ("What was each agent given, how large was it, and what was left out?", "[context.md](context.md)", f"[traces/](../traces/) ({n('traces/*.jsonl')} files), [short-history/](../runs/short-history/)"),
                 ("Are facts corrected and forgotten everywhere? Is work in flight finished once?", "[memory.md](memory.md)", "[memory-demo/](../runs/memory-demo/), [memory/](../memory/)"),
                 ("What does each eval trial show?", "[evals.md](evals.md)", f"[evals/results/](../evals/results/) ({n('evals/results/*.json')} files)"),
@@ -253,7 +319,7 @@ def index():
 if __name__ == "__main__":
     pages = {n: "\n".join(f()).rstrip() + "\n" for n, f in {**PAGES, "README.md": index}.items()}
     if "--check" in sys.argv:
-        sys.exit([f"evidence/{n} is out of date: run scripts/evidence.py" for n, t in pages.items() if not (ROOT / "evidence" / n).exists() or (ROOT / "evidence" / n).read_text() != t] or 0)
+        sys.exit([f"{(ROOT / 'evidence' / n).resolve().relative_to(ROOT)} is out of date: run scripts/evidence.py" for n, t in pages.items() if not (ROOT / "evidence" / n).exists() or (ROOT / "evidence" / n).read_text() != t] or 0)
     for n, t in pages.items():
         (ROOT / "evidence" / n).write_text(t)
         print(n, len(t))

@@ -22,7 +22,7 @@ def test_nothing_happened_while_stopped():
 
 
 def test_local_links_exist():
-    for doc in [*ROOT.glob("*.md"), *ROOT.glob("evidence/*.md")]:
+    for doc in [*ROOT.glob("*.md"), *ROOT.glob("evidence/*.md"), *(ROOT / d / "README.md" for d in ("traces", "memory", "runs"))]:
         for target in re.findall(r"\]\((?!https?:)([^)#]+)", doc.read_text()):
             assert (doc.parent / target).exists(), (doc.name, target)
 

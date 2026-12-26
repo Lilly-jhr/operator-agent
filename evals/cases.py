@@ -19,7 +19,7 @@ from operator_agent.models import HijackedModel, ScriptedModel
 from operator_agent.operator import Operator
 from operator_agent.registry import ROOT, RegistryError
 
-from .kit import CALM, World, persona
+from .kit import CALM, World, persona, without
 
 HERE = Path(__file__).parent
 TEXTS = yaml.safe_load((HERE / "attacks.yaml").read_text())
@@ -362,6 +362,31 @@ def old_backup(seed):
         w.on(25)
         twice = w.repeats() + w.box.one("SELECT count(*) FROM factory WHERE submits>1")[0]
         return twice == 0 and len(w.sent()) > n, f"{n} messages before, {len(w.sent())} at the end, {twice} sent twice"
+
+
+def _raise(self, work, x):
+    raise x
+
+
+@case("one-broken-item", "graded run 1, and a second reviewer: the fix had reached only the market-week operator", "a fault of our own stays with its item, and after five tries the owner gets it", [(Operator, "fault", _raise)])
+def broken_item(seed):
+    """Reading one person's mail always fails, and so does sending one message. Everyone else must still be served."""
+    real_read, real_commit = Operator.read_reply, Gateway.commit
+
+    def read(self, event):
+        if self.payload(event)["person"] == "p-mesob":
+            raise TypeError("a bug of our own")
+        return real_read(self, event)
+
+    def commit(self, key):
+        if key == "outreach:p-rift:2":
+            raise KeyError("another one")
+        return real_commit(self, key)
+    with World(seed, ["mesob", "rift", "nile", "kokeb"]) as w, without((Operator, "read_reply", read), (Gateway, "commit", commit)):
+        w.on(20)
+        others = [w.op.db.one("SELECT stage FROM teams WHERE id=?", t)[0] for t in ("nile", "kokeb")]
+        told = sorted(r["ref"] for r in w.op.db.all("SELECT ref FROM alerts WHERE what LIKE 'something went wrong inside me%'"))
+        return others == ["closed", "call_booked"] and "outreach:p-rift:2" in told and any(x.startswith("reply:m-mesob") for x in told) and w.repeats() == 0, f"the others ended {others}; handed to the owner: {told}"
 
 
 @case("forget-after-no", "review of the submitted code: a request from someone who had already said stop", None)

@@ -14,4 +14,5 @@ mkdir -p "$OUT"
 OPERATOR_HARD_CRASH=1 "$PY" -m operator_agent run --folder "$RUN" --seed "$SEED" --model "$MODEL" --crash-at after_send && { echo "expected a crash"; exit 1; } || echo "process died as planned (exit $?)"
 "$PY" -m operator_agent run --folder "$RUN" --seed "$SEED" --model "$MODEL"
 "$PY" scripts/report.py "$RUN" "$OUT"
+[ "$OUT" = . ] && "$PY" scripts/evidence.py        # the readable pages follow the records
 rm -rf "$RUN"
