@@ -7,7 +7,8 @@ class Trace:
     def __init__(self, folder):
         self.folder = Path(folder)
         self.folder.mkdir(parents=True, exist_ok=True)
-        self.n = sum(len(f.read_text().splitlines()) for f in self.folder.glob("*.jsonl"))      # numbering goes on after a restart
+        rows = [x for f in sorted(self.folder.glob("*.jsonl")) for x in f.read_text().splitlines()]
+        self.n, self.last = len(rows), max((json.loads(x)["at"] for x in rows), default=0)      # numbering goes on after a restart
         self.trigger = self.thread = None
         self.at = 0
 

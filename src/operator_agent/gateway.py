@@ -348,10 +348,11 @@ class Gateway:
         if not row or row["status"] not in ("ready", "sending"):
             return row["status"] if row else "missing"
         meta = json.loads(row["meta"])
-        if row["status"] == "sending":
+        if row["status"] == "sending" or row["tries"] == 0 and self.db.get("look_first"):
             if self.db.get("kill"):
                 return "waiting"
             if self.already_done(row):
+                self.db.q("UPDATE outbox SET status='sending' WHERE key=?", key)
                 self._sent(row, meta)
                 self.trace.write("reconciled", key=key, found=True)
                 return "sent"

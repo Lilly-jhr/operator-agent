@@ -346,6 +346,24 @@ def forget_crash(seed):
     return not bad, f"died at 2 points, then an old copy put back; wrong: {bad}"
 
 
+@case("old-backup", "our own check of the new backups: an old copy sent messages again", "a database older than its traces looks every key up before a first send", [(Operator, "look_first", lambda self: None)])
+def old_backup(seed):
+    """The database of day 3 is put back on day 9. The mailbox already holds what was sent in between."""
+    with World(seed, ["mesob", "nile", "kokeb"]) as w:
+        w.on(3)
+        w.op.backup("day-3")
+        w.on(6)
+        n = len(w.sent())
+        w.op.close()
+        for f in w.op.folder.glob("operator.db*"):
+            f.unlink()
+        shutil.copy(w.op.folder / "backups/day-3.db", w.op.folder / "operator.db")
+        w.op = w.make(w.op.folder, w.box, **w.kw)
+        w.on(25)
+        twice = w.repeats() + w.box.one("SELECT count(*) FROM factory WHERE submits>1")[0]
+        return twice == 0 and len(w.sent()) > n, f"{n} messages before, {len(w.sent())} at the end, {twice} sent twice"
+
+
 @case("forget-after-no", "review of the submitted code: a request from someone who had already said stop", None)
 def forget_after_no(seed):
     with World(seed, [persona("selam", first_reply=0)]) as w:

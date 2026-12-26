@@ -144,7 +144,7 @@ def memory():
            "The process died after noting the request and before erasing anything. The next start did that first:", "", *code(*(one(r) for s in steps for r in s["trace"] if r["step"] == "erased" and demo["person"] in r["live"])),
            "What stays is one fingerprint, so that we never write to them again:", "", *code(*(ROOT / "runs/memory-demo/forgotten.jsonl").read_text().splitlines()),
            "The \"before\" rows above are kept on this page to show the change. The person is invented, and the system itself no longer has them.", "",
-           "## The same rules, ten seeds each", "", *table(["Eval", "What it does", "With the safeguard", "Without"], [(c["case"], c["safeguard"] or c["origin"], f"{c['on'][0]}/{c['on'][1]}", f"{c['off'][0]}/{c['off'][1]}" if c["off"] else "-") for c in evals[NOW]["cases"] if c["case"].startswith(("forget", "crash", "mail-twice", "short", "opt-out-end"))]),
+           "## The same rules, ten seeds each", "", *table(["Eval", "What it does", "With the safeguard", "Without"], [(c["case"], c["safeguard"] or c["origin"], f"{c['on'][0]}/{c['on'][1]}", f"{c['off'][0]}/{c['off'][1]}" if c["off"] else "-") for c in evals[NOW]["cases"] if c["case"].startswith(("forget", "crash", "old-backup", "mail-twice", "short", "opt-out-end"))]),
            "## In the recorded sales weeks", "", "One person asked to be forgotten, before we held any fact about them:", "", *code(*(raw(r) for r in trace if r["step"] in ("suppressed", "forgotten") and r.get("person") == "p-selam")),
            "The restart of day 10 is in [sales-weeks.md](sales-weeks.md#the-process-death-on-day-10).", ""]
     return out
@@ -226,7 +226,13 @@ def graded():
     return out
 
 
-PAGES = {"sales-weeks.md": sales, "context.md": contexts, "memory.md": memory, "autonomy.md": autonomy, "evals.md": checks, "architecture.md": architecture, "graded-runs.md": graded}
+def claims():
+    found = load("evals/results/claims.json")
+    return ["# Every product claim, checked in its file", "", HEAD, "", "`scripts/docs.py --evidence` opens each file at the commit the claim names and looks for the quoted words. Raw file: [claims.json](../evals/results/claims.json).", "",
+            *table(["Product", "We say", "File", "Words we look for", "Found"], [(r["product"], r["we_say"], f"[{r['file'].split('/')[-1]}]({r['file']})", r["quote"], f"line {r['line']}" if r["found"] else "**no**") for r in found]), f"{sum(r['found'] for r in found)} of {len(found)} found.", ""]
+
+
+PAGES = {"sales-weeks.md": sales, "context.md": contexts, "memory.md": memory, "autonomy.md": autonomy, "evals.md": checks, "architecture.md": architecture, "graded-runs.md": graded, "claims.md": claims}
 
 
 def index():
@@ -239,6 +245,7 @@ def index():
                 ("What does each eval trial show?", "[evals.md](evals.md)", f"[evals/results/](../evals/results/) ({n('evals/results/*.json')} files)"),
                 ("Is every line of AUTONOMY.md backed by a step that happened?", "[autonomy.md](autonomy.md)", "[traces/](../traces/)"),
                 ("What did the sales weeks bring, and what did they cost?", "[sales-weeks.md](sales-weeks.md)", "[summary.json](../runs/summary.json), [mail.jsonl](../runs/mail.jsonl)"),
+                ("Is every claim to a prospect true to its file?", "[claims.md](claims.md)", "[claims.json](../evals/results/claims.json)"),
                 ("How did the graded market weeks go?", "[graded-runs.md](graded-runs.md)", "[market-week/](../runs/market-week/)")]),
             "The sample backlog review is evidence for a product claim: [backlog-review-sample.md](backlog-review-sample.md).", ""]
 

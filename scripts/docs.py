@@ -1,5 +1,7 @@
-"""Writes OFFER.md and RULES.md from the registry, so they cannot disagree with it. --check fails when a file is out of date; --evidence opens every claim's file."""
+"""Writes OFFER.md and RULES.md from the registry, so they cannot disagree with it. --check fails when a file is out of date; --evidence opens every claim's file and keeps the result in evals/results/claims.json."""
+import json
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import httpx
@@ -41,15 +43,18 @@ files = {"OFFER.md": offer(), "RULES.md": rules()}
 if "--check" in sys.argv:
     sys.exit([f"{n} is out of date: run scripts/docs.py" for n, t in files.items() if (ROOT / n).read_text() != t] or 0)
 if "--evidence" in sys.argv:
-    bad = 0
-    for p in products:
-        for c in p["claims"]:
-            local = ROOT / c["path"]
-            url = link(p, c).replace("github.com", "raw.githubusercontent.com").replace("/blob/", "/")
-            text = local.read_text() if p["evidence_base"]["repo"].endswith("/operator-agent") else httpx.get(url, follow_redirects=True, timeout=30).raise_for_status().text
-            ok = c["quote"] in text
-            bad += not ok
-            print("ok " if ok else "BAD", p["id"], c["id"], "|", next((x.strip()[:230] for x in text.splitlines() if c["quote"] in x), "quote not found"))
-    sys.exit(bad)
+    def look(pc):
+        p, c = pc
+        url = link(p, c).replace("github.com", "raw.githubusercontent.com").replace("/blob/", "/")
+        own = p["evidence_base"]["repo"].endswith("/operator-agent")
+        text = (ROOT / c["path"]).read_text() if own else httpx.get(url, follow_redirects=True, timeout=60).raise_for_status().text
+        found = next(((i, x.strip()) for i, x in enumerate(text.splitlines(), 1) if c["quote"] in x), (None, None))
+        return {"product": p["id"], "claim": c["id"], "we_say": c["text"], "file": link(p, c), "read_from": "this repository" if own else url, "quote": c["quote"], "found": found[0] is not None, "line": found[0], "the_line": found[1]}
+    with ThreadPoolExecutor(6) as ex:
+        rows = list(ex.map(look, [(p, c) for p in products for c in p["claims"]]))
+    (ROOT / "evals/results/claims.json").write_text(json.dumps(rows, indent=1, ensure_ascii=False) + "\n")
+    for r in rows:
+        print("ok " if r["found"] else "BAD", r["product"], r["claim"], "|", (r["the_line"] or "quote not found")[:230])
+    sys.exit(sum(not r["found"] for r in rows))
 for n, t in files.items():
     (ROOT / n).write_text(t)

@@ -45,6 +45,7 @@ class Operator:
         self.graph = graph.build(self, self.saver)
         self.trace.at = self.db.get("now", 0)
         erase.finish(self.folder, self.db, self.trace)      # before anything else: a crash or an old copy may have left something
+        self.look_first()
         self.recover()
 
     def close(self):
@@ -127,6 +128,12 @@ class Operator:
                 self.graph.invoke(Command(resume=True), config, durability="sync")
             else:
                 self.gateway.commit(r["key"])
+
+    def look_first(self):
+        """The traces know of later work than the database: someone put an old copy back. From now on every key is looked up before a first send."""
+        if self.trace.last > self.trace.at and not self.db.get("look_first"):
+            self.db.put("look_first", True)
+            self.trace.write("old_copy", database=self.trace.at, traces=self.trace.last)
 
     def recover(self):
         """After a restart, whatever was running is put back in the queue. Its checkpoint and its outbox key stop it repeating."""
