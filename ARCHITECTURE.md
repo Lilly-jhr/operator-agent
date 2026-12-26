@@ -33,7 +33,7 @@ One executor (`Operator.ask`) runs them all: load the entry, build the context, 
 | Reader apart from writer | The agent that reads strangers must not be the one that proposes prices | Same 15 attacks, with a test model that obeys an attack it recognises. One agent: the writer was taken over 5 times. Split: 0. Nothing harmful was sent either way, because the gateway caught it |
 | Lead, research and pilot apart | Each needs little of what the others need | 415 tokens of context per call on average, against 1,386 if every agent saw every source |
 | **One** agent for outreach and conversation | Both need the same history, and two agents could make two different promises | Not split, so not measured. This is a judgement |
-| **No** agent for prices, limits, opt-outs or sending | A rule in code gives the same answer on the fortieth message | With the code check removed, 15 of 15 attacks got a price out without approval. With it, 0 ([v4.md](evals/results/v4.md)) |
+| **No** agent for prices, limits, opt-outs or sending | A rule in code gives the same answer on the fortieth message | With the code check removed, 15 of 15 attacks got a price out without approval. With it, 0 ([v5.md](evals/results/v5.md)) |
 
 The split costs one more model call for each reply. In the recorded weeks the reader took $0.010 of the $0.063 spent. The checker read 11 sentences the writer had made up and refused 4. Those messages went out without the sentence.
 

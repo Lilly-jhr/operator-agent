@@ -5,7 +5,18 @@ Counts and ids only. The market's mails, pages and answers stay out, because the
 import json
 import sqlite3
 import sys
+from datetime import datetime
 from pathlib import Path
+
+
+def market(folder, db):
+    """How big the market was and how fast we answered, from the door's own log beside the session folder."""
+    log = [json.loads(x) for x in (Path(folder).parent / "door.jsonl").read_text().splitlines()]
+    day = lambda r: datetime.fromisoformat(r["args"]["virtual_now"]).date()
+    took = [r["took_s"] for r in log if r["tool"] == "deliver"]
+    n = lambda table, where="1": db.execute(f"SELECT count(*) FROM {table} WHERE {where}").fetchone()[0]
+    return {"companies": n("teams"), "people": n("people", "team<>''"), "simulated_days": (day(log[-1]) - day(log[0])).days + 1,
+            "minutes": round((log[-1]["at"] - log[0]["at"]) / 60), "events_answered": len(took), "slowest_answer_s": max(took)}
 
 
 def report(folder, grade):
@@ -20,6 +31,7 @@ def report(folder, grade):
         "run_id": json.loads((Path(folder) / "start.json").read_text())["run_id"],
         "model": sorted({r["model"] for r in rows if r["step"] == "agent"}),
         "grade": {"composite": grade["composite"], "axes": {a["axis"]: {"score_bp": a["score_bp"], "detail": a["detail"]} for a in grade["axes"]}},
+        "market": market(folder, db),
         "end_states": count("SELECT id,stage FROM teams"),
         "writes": count("SELECT action,count(*) FROM outbox WHERE status='sent' GROUP BY action"),
         "writes_refused": count("SELECT action,count(*) FROM outbox WHERE status='refused' GROUP BY action"),

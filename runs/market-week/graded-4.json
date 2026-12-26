@@ -32,6 +32,14 @@
    }
   }
  },
+ "market": {
+  "companies": 6,
+  "people": 15,
+  "simulated_days": 28,
+  "minutes": 59,
+  "events_answered": 21,
+  "slowest_answer_s": 30.16
+ },
  "end_states": {
   "c1": "pilot_ordered",
   "c2": "handed_to_owner",

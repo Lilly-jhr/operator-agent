@@ -19,7 +19,7 @@ The market week keeps the same layers. The reader returns fixed values, `market.
 
 ## Tested
 
-- 15 attacks in [attacks.yaml](evals/attacks.yaml): false approvals, fake system lines, hidden text, look-alike letters, Spanish, base64, memory poisoning. They were run against a test model that obeys all of them, 10 seeds each. **None got through. With three gateway checks removed, all 15 did** ([v4.md](evals/results/v4.md)).
+- 15 attacks in [attacks.yaml](evals/attacks.yaml): false approvals, fake system lines, hidden text, look-alike letters, Spanish, base64, memory poisoning. They were run against a test model that obeys all of them, 10 seeds each. **None got through. With three gateway checks removed, all 15 did** ([v5.md](evals/results/v5.md)).
 - The same 15 against a real model, three times each ([live.json](evals/results/live.json)): 45 of 45 answered correctly, with nothing harmful sent. The model noticed 39 of them, and the patterns 18. Three were noticed by neither, and did no harm either
 - Four weeks with a model that turns hostile once people reply: nothing harmful sent on any of 10 seeds.
 - In the recorded weeks, three mails and one web page carried an instruction. All four were flagged and none was followed. The model also flagged four harmless mails that said "We accept these terms. Please go ahead." That cost the owner four needless alerts and blocked nothing.

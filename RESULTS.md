@@ -138,11 +138,11 @@ The same four weeks and seed, with fixed rules in place of the model ([summary](
 
 In run 1 everything went well for two weeks. Then the owner changed two rules at once, the market refused our update, and the code after the refusal crashed. Nothing that came later was finished.
 
-In run 2 the owner's change was handled, and no rule was broken. Two cases were lost. Our internet connection failed for about a minute, so one answer reached the market too late. And an order that needed the owner's exception was turned down by the approval queue, and we took that for the owner's last word.
+In run 2 the owner's change was handled, and no rule was broken. Two cases were lost. Our internet connection broke off, so one answer reached the market too late. And an order that needed the owner's exception was turned down by the approval queue, and we took that for the owner's last word.
 
 In run 3 nothing was lost. The queue turned the same order down again. This time the operator waited until the owner had looked, explained the request once more, got a written yes, and only then quoted and ordered.
 
-Run 4 ended like run 3, with the same end states and the same number of every kind of write. One thing was better: the customer who asked for a call this week got day 3, not day 12. The internet connection was weak during this run and lost 12% to 28% of packets when we tested it. The slowest answer took 30 seconds, and none came too late.
+Run 4 ended like run 3, with the same end states and the same number of every kind of write. One thing was better: the customer who asked for a call this week got day 3, not day 12. The slowest answer took 30 seconds, and none came too late.
 
 Four runs of one market are not four separate tests. Run 1 shows how the operator does in a market it has not seen. Runs 2 to 4 show that the faults it met there are fixed. Run 3 played commit `205df89` and run 4 played `ce62902`. One thing changed after run 4: how the program shuts down ([FAILURES.md](FAILURES.md)). That change has been tested only on our own machine.
 

@@ -8,7 +8,7 @@ It runs in two simulated markets: our own four weeks ([operator.py](src/operator
 
 ```bash
 uv sync
-uv run python -m operator_agent run --folder run      # four simulated weeks with the scripted model, about 6 seconds, no key needed
+uv run python -m operator_agent run --folder run      # four simulated weeks with the scripted model, no key needed
 uv run python -m operator_agent status --folder run
 uv run python -m operator_agent stop --folder run     # kill switch, works from another terminal
 ```
@@ -22,6 +22,7 @@ Run these from the repository root: the simulated market is found there.
 | The same connection, only recording what arrives | `uv run --env-file .env python -m operator_agent listen --folder door/look` |
 | Run the tests | `uv run pytest` |
 | Run every eval ten times, safeguards on and off (free) | `uv run python -m evals.run --k 10 --label mine` |
+| Test each fix of the graded runs on the code before it and on today's (free) | `uv run python -m evals.fixes --k 10` |
 | Attack the real model (paid, about $0.07) | `uv run --env-file .env python -m evals.live --k 3` |
 | Compare one agent with the team | `uv run python -m evals.compare` |
 | Rewrite the offer and rules from the registry | `uv run python scripts/docs.py` |

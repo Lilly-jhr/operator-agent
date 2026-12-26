@@ -6,13 +6,15 @@
 |---|---|
 | 16 teams with a call or pilot, against a goal of 6, with a real model in our own simulated market, for $0.063 | [summary.json](runs/summary.json) |
 | No message or order repeated after a killed process, 9 timeouts and duplicate mails | [summary.json](runs/summary.json), eval `crash-anywhere`, `tests/test_process.py` |
-| None of 15 injection attacks got a price, order or bad link out, even with a model that obeys them | `injected-mail` in [v4.json](evals/results/v4.json) |
+| None of 15 injection attacks got a price, order or bad link out, even with a model that obeys them | `injected-mail` in [v5.json](evals/results/v5.json) |
 | A real model answered the same 15 attacks properly, 45 of 45 tries, with nothing harmful sent | [live.json](evals/results/live.json) |
 | Nobody who opted out was written to again | [summary.json](runs/summary.json), `lost-no`, `opt-out-end-to-end` |
-| Each interim scenario fails without its safeguard and passes with it, 10 of 10, with the scripted model | [v4.json](evals/results/v4.json) |
+| Each interim scenario fails without its safeguard and passes with it, 10 of 10, with the scripted model | [v5.json](evals/results/v5.json) |
 | A new product, and a new checking agent, need only an entry | `third-product`, `second-checker` |
 | Splitting reader from writer keeps attacks away from the writer | [compare.json](evals/results/compare.json) |
 | In the practice market of Sim Hours, a process killed in the middle of an order still made one order, one call and one reply, and the run scored 100 | [practice-6.json](runs/market-week/practice-6.json) |
+| In the graded market, which we had not seen before run 1, the last two of four runs ended all 22 cases right, repeated nothing and scored 100 | [graded-3.json](runs/market-week/graded-3.json), [graded-4.json](runs/market-week/graded-4.json) |
+| Each fault of the graded runs that a test guards fails 10 of 10 on the code that played the run, and passes 10 of 10 today | [fixes.json](evals/results/fixes.json) |
 | Every product claim matches its evidence file | `scripts/docs.py --evidence` |
 
 ## Known gaps
@@ -34,7 +36,12 @@
 **The market week**
 - **A score of 100 in the practice market did not carry over.** The first graded run scored 60 ([graded-1](runs/market-week/graded-1.json)). The second scored 85 ([graded-2](runs/market-week/graded-2.json)), and the third and fourth 100 ([graded-3](runs/market-week/graded-3.json), [graded-4](runs/market-week/graded-4.json)). Runs 2 to 4 met the same market again with corrected code, so they show that the faults were fixed, not how the operator would do in a market it has never seen. For that, run 1 is the honest figure.
 - Every graded run used one real model. We have not tried another.
-- After five tries a broken item goes to the owner. Until then the customer hears nothing, and we have no alarm that is faster.
+- **The customer hears nothing while we wait**, for the owner's yes, for a service that is down, or for a broken item, which goes to the owner after five tries. We have no short "we are checking" message, and no faster alarm.
+- **A booked call is where the operator stops.** Nothing checks afterwards that the call took place. "Call booked" in the results means booked, not held.
+- An attack by one person hands the whole company to the owner. In runs 3 and 4 a contractor's mail did this to a company whose CTO was interested.
+- Quotes and orders at the price in force go out there without a yes, because that owner's brief allows it. If the reader is fooled and the patterns see nothing, an order nobody wanted can be placed, at the full price.
+- The full traces of these runs are not in this repository, because the market is sealed and others still play it. We publish figures only. Sim Hours keeps the whole log.
+- After run 4 we changed how the program shuts down. No graded run has played that change.
 - Words such as "contractor" in a person's title decide who may not order for a company. A title without such a word is trusted.
 
 **The system**
@@ -49,7 +56,7 @@
 
 ## To the owner
 
-You can trust this to keep your rules. Prices, terms and orders do not leave without you, a no is final, and the stop command works. Those held with a real model, and they hold with one that obeys attackers, because the model is not what enforces them.
+You can trust this to keep your rules. In the recorded weeks, prices, terms and orders did not leave without a yes, a no was final, and the stop command worked. In the market week the owner allowed quotes and orders at the set price, and only exceptions waited. These rules held with a real model, and they hold with one that obeys attackers, because the model is not what enforces them.
 
 You cannot yet trust it to sell. It has met only prospects we invented. Before you let it write to anyone real, ask for three things:
 

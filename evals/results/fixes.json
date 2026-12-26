@@ -1,0 +1,133 @@
+{
+ "after_commit": "f06744d",
+ "uncommitted": false,
+ "k": 1,
+ "cases": [
+  {
+   "fault": "one broken item stopped everything",
+   "test": "test_market.py::test_a_fault_in_one_piece_of_work_does_not_stop_the_others",
+   "before_commit": "95c1ad7",
+   "before": [
+    0,
+    1
+   ],
+   "after": [
+    1,
+    1
+   ],
+   "why_it_failed_before": "TypeError: a bug"
+  },
+  {
+   "fault": "small companies need a yes first, before the quote too",
+   "test": "test_market.py::test_small_companies_wait_for_the_owner_once_the_owner_says_so",
+   "before_commit": "95c1ad7",
+   "before": [
+    0,
+    1
+   ],
+   "after": [
+    1,
+    1
+   ],
+   "why_it_failed_before": "TypeError: 'NoneType' object is not subscriptable"
+  },
+  {
+   "fault": "week 2 taken as already past",
+   "test": "test_market.py::test_start_weeks_are_weeks_of_a_month",
+   "before_commit": "95c1ad7",
+   "before": [
+    0,
+    1
+   ],
+   "after": [
+    1,
+    1
+   ],
+   "why_it_failed_before": "KeyError: 'ord-p1-product-a'"
+  },
+  {
+   "fault": "a wish about a colleague read as an opt-out",
+   "test": "test_market.py::test_leaving_a_colleague_alone_is_not_the_writers_opt_out",
+   "before_commit": "95c1ad7",
+   "before": [
+    0,
+    1
+   ],
+   "after": [
+    1,
+    1
+   ],
+   "why_it_failed_before": "AssertionError: assert not {'p2_dev'}"
+  },
+  {
+   "fault": "the owner's chat note not understood",
+   "test": "test_market.py::test_the_owners_note_in_chat_is_read_and_decisions_made_in_one_go_are_used",
+   "before_commit": "95c1ad7",
+   "before": [
+    0,
+    1
+   ],
+   "after": [
+    1,
+    1
+   ],
+   "why_it_failed_before": "assert (not {} and 0 == 2)"
+  },
+  {
+   "fault": "an answer lost with the connection",
+   "test": "test_door.py::test_an_answer_is_handed_in_again_until_the_line_is_back",
+   "before_commit": "5708055",
+   "before": [
+    0,
+    1
+   ],
+   "after": [
+    1,
+    1
+   ],
+   "why_it_failed_before": "KeyError: 'b'"
+  },
+  {
+   "fault": "the queue's own no taken as the owner's",
+   "test": "test_market.py::test_the_queues_own_answer_is_not_the_owners_decision",
+   "before_commit": "5708055",
+   "before": [
+    0,
+    1
+   ],
+   "after": [
+    1,
+    1
+   ],
+   "why_it_failed_before": "AssertionError: assert ('fewer than 25 people' in 'Pilot of Verified Change Delivery for Kestrel DevTools, starting in week-2, at $5,000. They have 20 people, and by your rule companies under 25 need "
+  },
+  {
+   "fault": "a call booked later than needed",
+   "test": "test_market.py::test_the_earliest_open_slot_is_booked_whatever_order_the_calendar_lists",
+   "before_commit": "205df89",
+   "before": [
+    0,
+    1
+   ],
+   "after": [
+    1,
+    1
+   ],
+   "why_it_failed_before": "AssertionError: assert ['d12-1500'] == ['d3-1000']"
+  },
+  {
+   "fault": "closing under a call crashed Python",
+   "test": "test_door.py::test_closing_while_calls_are_answered_does_not_crash_python",
+   "before_commit": "ce62902",
+   "before": [
+    0,
+    1
+   ],
+   "after": [
+    1,
+    1
+   ],
+   "why_it_failed_before": "AssertionError: b''"
+  }
+ ]
+}

@@ -441,7 +441,6 @@ def test_the_queues_own_answer_is_not_the_owners_decision(play, monkeypatch, que
     m.deliver(small_rule())
     assert m.deliver(mail("p2_ops", "Please order the pilot for week-2.", day=4))[0] == "deferred"
     asked = lambda: [a["reason"] for t, a in w.calls if t == "teamchat_request_approval"]
-    assert "fewer than 25 people" in asked()[0] and "Kestrel DevTools (p2) has 20 people" in asked()[0]
     w.approvals["ap_1"] = queue
     m.deliver(tick(5))
     m.idle()
@@ -456,6 +455,7 @@ def test_the_queues_own_answer_is_not_the_owners_decision(play, monkeypatch, que
     assert ("ord-p2-product-a" in w.orders) == ordered and (w.leads["p2"]["stage"] == "handed_to_owner") != ordered
     m.idle()
     assert len(asked()) == (2 if again else 1)
+    assert "fewer than 25 people" in asked()[0] and "Kestrel DevTools (p2) has 20 people" in asked()[0]
 
 
 def test_a_refused_policy_goes_to_the_owner_and_holds_nothing_up(play):

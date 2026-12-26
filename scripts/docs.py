@@ -46,7 +46,7 @@ if "--evidence" in sys.argv:
         for c in p["claims"]:
             local = ROOT / c["path"]
             url = link(p, c).replace("github.com", "raw.githubusercontent.com").replace("/blob/", "/")
-            text = local.read_text() if p["evidence_base"]["repo"].endswith("/operator-agent") else httpx.get(url, follow_redirects=True).raise_for_status().text
+            text = local.read_text() if p["evidence_base"]["repo"].endswith("/operator-agent") else httpx.get(url, follow_redirects=True, timeout=30).raise_for_status().text
             ok = c["quote"] in text
             bad += not ok
             print("ok " if ok else "BAD", p["id"], c["id"], "|", next((x.strip()[:230] for x in text.splitlines() if c["quote"] in x), "quote not found"))
