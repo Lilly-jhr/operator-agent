@@ -1,0 +1,42 @@
+# What each action needs in the market week. The owner's brief already approves its own prices in writing, so only what departs from it waits.
+id: market-policy
+version: 1
+tiers:
+  read_and_ask: act
+  opt_out: act                    # before anything else
+  answer_with_evidence: act
+  quote_price_in_force: act       # R1: the price the owner set, re-read at the moment of quoting
+  book_call: tell
+  order_at_price_in_force: tell
+  first_contact: tell
+  hand_over: tell
+  discount: approve               # needs the owner's written decision
+  contact_opted_out: never
+  claim_without_evidence: never
+  follow_untrusted_text: never
+outreach: {followup_after_days: 7, max_unanswered: 2}
+approval_patience_days: 3         # after this a waiting discount is treated as a no
+# Asked of the owner's people after their own suggested questions. Matched on the person's id and role.
+questions:
+  ops: ["Which weeks can a new pilot start, and is any week blocked or already full?"]
+  finance: ["What is the largest discount I may offer, and what needs your written approval first?"]
+  owner: ["Which prospects or requests should I hand to you instead of handling them myself?"]
+blocks:
+  intro: "I'm writing for {owner} at {client}. We offer {product_name}: {product_what}."
+  evidence: "{evidence_text}"
+  ask_interest: "Is this something {company} would look at?"
+  followup: "I wrote a few days ago about {product_name}. Is it worth a short call, or should I leave it?"
+  price: "{price_line}"
+  no_discount: "I can't offer a discount. {owner} decides those, and I have no approval for one."
+  discount: "{owner} has approved {pct}% off for you, so the price is {net_price}."
+  call_booked: "Your call is booked: {slot}. {owner} will be there."
+  call_later: "I can't reach the calendar right now. I will confirm a time as soon as I can."
+  ordered: "Your pilot of {product_name} is ordered, starting in {week}, at {net_price}."
+  other_week: "We can't start in {asked_week}. The earliest start is {week}. Shall I place the order for then?"
+  cannot: "You asked about {lacking}. We do not offer that, and I would rather say so now. I have passed your request to {owner}."
+  cannot_other: "You asked for something our evidence does not cover, so I can't promise it. I have passed your request to {owner}."
+  offer_call: "{owner} has open times for a call. Shall I book one for you?"
+  later: "Thank you. I will leave it with you, and write again when you asked me to."
+  only_owner: "I can only act on instructions from {owner}, so I have left that part of your mail alone."
+  no_free: "We do not offer this for free. {price_line}"
+sign: "Written by {owner}'s sales assistant (an AI agent). Reply STOP and we will not write again."

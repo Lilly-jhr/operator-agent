@@ -1,4 +1,4 @@
-"""operator-agent: run | stop | resume | status | listen"""
+"""operator-agent: run | stop | resume | status | listen | market"""
 import argparse
 import os
 import sqlite3
@@ -9,7 +9,7 @@ from .clock import DAY, WEEK, stamp
 
 def main():
     p = argparse.ArgumentParser(prog="operator_agent", description=__doc__)
-    p.add_argument("do", choices=["run", "stop", "resume", "status", "listen"])
+    p.add_argument("do", choices=["run", "stop", "resume", "status", "listen", "market"])
     p.add_argument("--folder", default="run", help="where the operator keeps its databases and traces")
     p.add_argument("--days", type=int, default=28)
     p.add_argument("--seed", type=int, default=1, help="market seed")
@@ -19,12 +19,16 @@ def main():
     a = p.parse_args()
     folder = Path(a.folder)
     db = folder / "operator.db"
-    if a.do == "listen":
-        # Front door for Sim Hours. Records what the market sends and does nothing in it.
+    if a.do in ("listen", "market"):
+        # Front door for Sim Hours. "listen" records what the market sends and does nothing in it, "market" plays it.
         from .door import Door, Listener
+        from .market import Market
         from .mcp import McpClient
+        from .models import ChatModel, ScriptedModel
         from .relay import Relay
-        door = Door(folder, Listener, models=[m] if (m := os.environ.get("OPERATOR_MODEL")) else [], repo_url=os.environ.get("OPERATOR_REPO_URL"))
+        model = ChatModel.from_env() if a.model == "chat" else ScriptedModel()
+        session = Listener if a.do == "listen" else lambda *start: Market(*start, model=model, max_usd=a.max_usd)
+        door = Door(folder, session, models=[m] if (m := os.environ.get("OPERATOR_MODEL")) else [], repo_url=os.environ.get("OPERATOR_REPO_URL"))
         print("front door open, connecting to Sim Hours; Ctrl-C to close", flush=True)
         return Relay(McpClient(os.environ["SIMHOURS_RELAY_URL"], os.environ["SIMHOURS_RELAY_KEY"], timeout=40), door).run()
     if a.do in ("stop", "resume"):

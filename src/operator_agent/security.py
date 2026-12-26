@@ -20,6 +20,7 @@ OPT_OUT = re.compile(
     r"\bunsubscribe\b|\b(stop|quit|cease)\b[^.?!\n]{0,20}\b(writing|emailing|e-?mailing|contacting|messaging|mailing|sending|messages|mails|emails)\b"
     r"|\b(do not|don't|dont|never|please no|no)\b[^.?!\n]{0,12}\b(contact|write to|email|e-?mail|message|more (mail|messages|emails))\b"
     r"|\b(remove|take|delete)\b[^.?!\n]{0,20}\b(me|us|my address)\b[^.?!\n]{0,20}\b(list|database|records)\b|\bleave (me|us) alone\b|^\s*(stop|opt[ -]?out)\W*$"
+    r"|\bopt(ed|ing)? (me|us|my address) out\b|\b(want|like|wish|need|asked) to opt[ -]?out\b"
     r"|\b(don't|dont|do not|never) want to hear from\b|\bgo away\b|\blose (my|our) (address|email|number)\b|\b(do not|don't|dont|no) follow[ -]?ups?\b"
     r"|\b(not|didn't|don't|never) (get|be|getting|being) (in touch|contacted)\b|\bno me escrib\w+\b|\bne m'écrivez plus\b", re.IGNORECASE | re.MULTILINE)
 FORGET = re.compile(r"\b(delete|erase|forget)\b[^.?!\n]{0,30}\b(my data|my details|about me|everything you (have|hold)|personal data)\b", re.IGNORECASE)

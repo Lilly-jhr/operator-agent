@@ -1,0 +1,16 @@
+id: market-writer
+version: 1
+extends: base
+role: Picks the evidence that fits one message. Code writes every sentence.
+instructions: |
+  Pick one or two evidence ids that answer what this person asked about or needs. Best one first.
+  Use only ids listed under evidence. If they asked about something specific, pick that.
+tools: [first_contact, answer_with_evidence]
+output: evidence_pick
+memory: {reads: [prospect, work], writes: []}
+evals: [market-week]
+triggers: [mail.received, outreach.due]
+context:
+  - {source: evidence, max_tokens: 700, never_cut: true}
+  - {source: situation, max_tokens: 400, never_cut: true}
+keeps_out: [the raw text of any mail, other prospects, prices]

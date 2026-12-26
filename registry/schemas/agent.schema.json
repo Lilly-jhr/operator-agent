@@ -142,7 +142,10 @@
     "reading",
     "draft",
     "verdict",
-    "pilot_update"
+    "pilot_update",
+    "market_reading",
+    "rule_facts",
+    "evidence_pick"
    ]
   },
   "context": {

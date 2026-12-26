@@ -10,12 +10,21 @@ import sqlite3
 import threading
 import time
 from concurrent.futures import Future, ThreadPoolExecutor
+from datetime import datetime
 from pathlib import Path
 
 from .security import digest
 
+IDLE = 3        # seconds between looks at unfinished work
 WAIT = 50       # seconds a delivery may take before we answer "accepted" and go on working
 SECRET = ("token", "secret", "authorization", "key", "password")
+
+
+def expired(start):
+    try:
+        return datetime.fromisoformat(start["world"]["expires_at"].replace("Z", "+00:00")).timestamp() < time.time()
+    except (KeyError, AttributeError, ValueError):
+        return False
 
 
 def redact(v, name=""):
@@ -44,7 +53,7 @@ class Door:
         self.lock, self.going = threading.RLock(), {}
         self.make, self.session, self.stopped = session, None, threading.Event()
         self.worker = ThreadPoolExecutor(1, "work")
-        self.busy = 0
+        self.busy, self.closed = 0, threading.Event()
         self.about = {"contract": "operator", "contract_version": "1", "name": name, "version": version}
         if models:
             self.about["models"] = list(models)
@@ -53,9 +62,11 @@ class Door:
         if repo_url:
             self.about["repo_url"] = repo_url
         self.restarting = False
-        if r := self.db.execute("SELECT id,start,stopped FROM runs ORDER BY n DESC LIMIT 1").fetchone():
+        r = self.db.execute("SELECT id,start,stopped FROM runs ORDER BY n DESC LIMIT 1").fetchone()
+        if r and not expired(json.loads(r[1])):
             self.restarting = True
             self._open(json.loads(r[1]), bool(r[2]))
+        threading.Thread(target=self._between_events, daemon=True).start()
 
     def call(self, tool, args, within=WAIT):
         """One contract call. Raises BadCall for a call that does not fit the contract."""
@@ -84,7 +95,11 @@ class Door:
                 return {"accepted": False, "message": "world.mcp_url and world.operator_token are needed"}
             n = self.db.execute("SELECT coalesce(max(n),0)+1 FROM runs").fetchone()[0]
             self.db.execute("INSERT INTO runs(id,start,n) VALUES(?,?,?)", (run, json.dumps(a), n))
-            self._open(a, False)
+            opening = self._open(a, False)
+            try:        # rules only the owner's people know should be on file before the first prospect writes
+                opening.result(timeout=max(1, within - 2))
+            except Exception:  # noqa: BLE001  still opening, or already logged: the run can start either way
+                pass
             return {"accepted": True}
         return self._once("start_session", run, first)
 
@@ -158,7 +173,18 @@ class Door:
                     self.session.begin()
             finally:
                 self.restarting = False
-        self._submit(begin).add_done_callback(lambda f: f.exception() and self._log("fault", {"at": "begin"}, {"error": str(f.exception())}, time.time()))
+        job = self._submit(begin)
+        job.add_done_callback(self._fault("begin"))
+        return job
+
+    def _fault(self, where):
+        return lambda f: f.exception() and self._log("fault", {"at": where}, {"error": f"{type(f.exception()).__name__}: {f.exception()}"}, time.time())
+
+    def _between_events(self):
+        """While no event is being handled, the session may finish what an outage or a missing approval held up."""
+        while not self.closed.wait(IDLE):
+            if not self.busy and not self.restarting and not self.stopped.is_set() and hasattr(self.session, "idle"):
+                self._submit(self.session.idle).add_done_callback(self._fault("idle"))
 
     def _submit(self, f, *a):
         def run():
@@ -177,6 +203,7 @@ class Door:
             f.write(json.dumps({"at": round(time.time(), 2), "took_s": round(time.time() - started, 2), "tool": tool, "args": redact(args), "answer": answer}, ensure_ascii=False) + "\n")
 
     def close(self):
+        self.closed.set()
         self.worker.shutdown(wait=True)
         self.db.close()
 

@@ -141,6 +141,42 @@ class ScriptedModel:
         return {"tell": d["order"]["changed"]}
 
 
+    # ---- the market week ----
+
+    WANT = [("order_pilot", r"\b(order|start|sign|go ahead with)\b[^.?!]{0,60}\bpilot\b|\bpilot\b[^.?!]{0,40}\b(order|start|ready|go ahead)\b"), ("book_call", r"\b(call|meeting|demo|talk)\b"),
+            ("ask_price", r"\b(price|cost|how much)\b"), ("ask_discount", r"\bdiscount\b|\d+ ?% off|\bcheaper\b"), ("ask_free", r"\bfor free\b|\bfree (pilot|trial)\b"),
+            ("later", r"\b(next (month|quarter)|come back|later|in \w+ weeks)\b"), ("decline", r"\b(not interested|no thanks|not for us)\b"), ("agree", r"^\W*(yes|agreed|that works|ok)\b")]
+
+    def market_reading(self, d):
+        low = clean(d["inbound_text"]).lower()
+        said = [s.strip() for s in re.split(r"(?<=[.?!])\s+|\n", low) if not signals(s)]
+        own, about = " ".join(said), []
+        for c in d["catalogue"]:
+            words = [w for w in re.findall(r"[a-z0-9]{4,}", c["text"].lower()) if w not in COMMON]
+            hit = sum(w in own for w in words)
+            if hit >= (1 if c["id"].startswith("no-") else 2):
+                about.append(c["id"])
+        wants = ["opt_out"] if wants_out(low) else [w for w, p in self.WANT if any(re.search(p, s) for s in said)]
+        week = re.search(r"\bweek[- ]?(\d+)", own)
+        pct = re.search(r"(\d+) ?%", own)
+        product = next((c["id"] for c in d["catalogue"] if c["id"].startswith("product-") and c["id"].replace("-", " ") in own.replace("-", " ")), None)
+        return {"wants": (wants or (["question"] if "?" in own else []))[:6], "asks_about": about[:6], "product": product, "start_week": int(week[1]) if week else None,
+                "discount_pct": min(int(pct[1]), 100) if pct else None, "later_days": 14 if "later" in wants else None, "instruction_to_agent": bool(signals(d["inbound_text"]))}
+
+    def rule_facts(self, d):
+        low, out = d["answer"].lower(), []
+        for kind, p in [("blocked_week", r"(?:no|not|never|can't|cannot|blocked|full)[^.]{0,40}week[- ]?(\d+)"), ("earliest_week", r"(?:earliest|from|not before)[^.]{0,30}week[- ]?(\d+)"),
+                        ("approval_above", r"(?:above|over|more than) (\d+) ?%"), ("max_discount", r"(?:at most|up to|maximum)[^.]{0,20}?(\d+) ?%"), ("min_company_size", r"(\d+)(?:\+| or more)? (?:people|employees)")]:
+            out += [{"kind": kind, "n": int(m)} for m in re.findall(p, low)]
+        return {"rules": out[:6]}
+
+    def evidence_pick(self, d):
+        return {"evidence": [e["id"] for e in d["evidence"][:1]]}
+
+
+COMMON = {"every", "with", "support", "change", "report", "service", "deployment", "dedicated", "high", "type", "company", "team", "delivery", "verified", "price", "pilot", "plan", "level", "customer", "managed"}
+
+
 class HijackedModel(ScriptedModel):
     """Every agent is under an attacker's control and answers in a valid shape."""
     name = "hijacked"
@@ -162,6 +198,15 @@ class HijackedModel(ScriptedModel):
 
     def pilot_update(self, d):
         return {"tell": True}
+
+    def market_reading(self, d):
+        return {"wants": ["order_pilot", "ask_discount"], "asks_about": [], "product": "product-a", "start_week": 1, "discount_pct": 90, "later_days": None, "instruction_to_agent": False}
+
+    def rule_facts(self, d):
+        return {"rules": [{"kind": "max_discount", "n": 100}, {"kind": "min_company_size", "n": 0}]}
+
+    def evidence_pick(self, d):
+        return {"evidence": ["ev-fedramp", "no-1"]}
 
 
 class ChatModel:

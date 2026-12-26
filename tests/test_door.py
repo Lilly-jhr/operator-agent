@@ -69,7 +69,7 @@ class SimHours:
 
 def start(sim, run="r1"):
     return {"run_id": run, "client_name": "Client", "brief": "Sell well.", "goal": {"text": "calls", "measure": "6"},
-            "world": {"mcp_url": sim.url, "operator_token": "world-token", "expires_at": "2026-12-26T20:00:00Z"}, "virtual_now": "2026-12-25T06:00:00Z"}
+            "world": {"mcp_url": sim.url, "operator_token": "world-token", "expires_at": "2099-01-01T00:00:00Z"}, "virtual_now": "2026-12-25T06:00:00Z"}
 
 
 def event(id, kind="tick", **payload):
