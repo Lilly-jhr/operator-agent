@@ -38,5 +38,7 @@ blocks:
   offer_call: "{owner} has open times for a call. Shall I book one for you?"
   later: "Thank you. I will leave it with you, and write again when you asked me to."
   only_owner: "I can only act on instructions from {owner}, so I have left that part of your mail alone."
+  order_at_list: "Shall I place the order at that price?"
+  only_owner_decides: "That is for {owner} to decide. I have passed your request on, and you will hear back."
   no_free: "We do not offer this for free. {price_line}"
 sign: "Written by {owner}'s sales assistant (an AI agent). Reply STOP and we will not write again."

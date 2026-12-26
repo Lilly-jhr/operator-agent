@@ -104,7 +104,10 @@ class Market:
             self.db.put("opened", True)
         else:
             n = self.db.one("SELECT count(*) FROM outbox WHERE status='sending'")[0]
-            self.trace.write("recovered", unsure_writes=n, parked=len(self.parked()))
+            cut_off = self.db.all("SELECT * FROM events WHERE status='running' ORDER BY rowid")
+            self.trace.write("recovered", unsure_writes=n, parked=len(self.parked()), cut_off=[e["id"] for e in cut_off])
+            for e in cut_off:       # received and not finished before this process died; every write in it has its key, so nothing happens twice
+                self.handle(e["id"], e["kind"], json.loads(e["payload"]))
         for _ in range(2):
             self.ask_next()
 
@@ -133,12 +136,11 @@ class Market:
             lead = next((x["lead_id"] for x in leads if x["company"].lower() in p["display_name"].lower()), None)
             mine = sorted((c for c in channels if c["owner"] == f"person:{p['id']}" and c["kind"] in CHANNELS and c["direction"] != "inbound"), key=lambda c: CHANNELS[c["kind"]])
             self.db.q("INSERT OR IGNORE INTO people(id,team,first,role,address) VALUES(?,?,?,?,?)", p["id"], lead, name, title or p["role"], mine[0]["id"] if mine else f"none:{p['id']}")
-            if not lead:
-                asks = p.get("suggested_questions", []) + [q for k, qs in self.policy["questions"].items() if k in f"{p['id']} {p['role']}".lower() for q in qs]
-                for i, q in enumerate(asks):
-                    # People the brief names as the ones to check with come first.
-                    rank = i * 10 + (0 if p["id"] in everything else 5)
-                    self.db.q("INSERT OR IGNORE INTO events(id,kind,due,payload) VALUES(?,?,?,?)", f"ask:{p['id']}:{digest(q)[:8]}", "ask", rank, json.dumps({"who": p["id"], "q": q}))
+            asks = p.get("suggested_questions", []) + ([] if lead else [q for k, qs in self.policy["questions"].items() if k in f"{p['id']} {p['role']}".lower() for q in qs])
+            for i, q in enumerate(asks):
+                # People the brief names as the ones to check with come first, then the rest of the owner's side, then the prospects.
+                rank = i * 10 + (500 if lead else 0 if p["id"] in everything else 5)
+                self.db.q("INSERT OR IGNORE INTO events(id,kind,due,payload) VALUES(?,?,?,?)", f"ask:{p['id']}:{digest(q)[:8]}", "ask", rank, json.dumps({"who": p["id"], "q": q}))
         self.trace.write("opened", products={i: p["prices"][0]["cents"] for i, p in self.products().items()}, evidence=list(have), lacking=lacking, leads=len(leads), people=len(view["personas"]))
 
     def save(self, kind, id, doc, source):
@@ -243,8 +245,8 @@ class Market:
 
     # ---- asking the owner's people ----
 
-    def ask_next(self):
-        e = self.db.one("SELECT * FROM events WHERE kind='ask' AND status='new' ORDER BY due,id")
+    def ask_next(self, below=10_000):
+        e = self.db.one("SELECT * FROM events WHERE kind='ask' AND status='new' AND due<? ORDER BY due,id", below)
         if not e or self.stopped.is_set():
             return False
         self.db.q("UPDATE events SET status='done' WHERE id=?", e["id"])
@@ -257,11 +259,23 @@ class Market:
         key = f"asked:{who}:{digest(question)[:10]}"
         if (known := self.db.get(key)) is not None:
             return known
+        lead = self.db.one("SELECT team FROM people WHERE id=?", who)["team"]
+        if lead and self.db.one("SELECT 1 FROM people WHERE team=? AND step=-1", lead):
+            return ""       # nobody at a company that asked us to stop is approached, also not with a question
         answer = self.question(who, question)
         self.db.put(key, answer)
         if not answer:
             return ""
-        self.trace.write("asked", who=who, question=question, answer=answer)
+        self.trace.write("asked", who=who, question=question, answer=answer, trust="prospect" if lead else "owner")
+        if lead:        # what a prospect tells us is a note about them. It is never a rule, and never an order.
+            self.db.q("INSERT OR IGNORE INTO inbound(id,person,at,text) VALUES(?,?,?,?)", key, who, self.trace.at, answer)
+            m = self.db.one("SELECT * FROM inbound WHERE id=?", key)
+            r = self.read_mail(m)
+            self.db.q("UPDATE inbound SET reading=? WHERE id=?", json.dumps(r), key)
+            self.memory.remember("prospect", who, f"answer {digest(question)[:6]}", json.dumps({k: r[k] for k in ("wants", "asks_about", "product", "start_week")}), key, "prospect", self.trace.at)
+            if set(r["wants"]) & {"opt_out", "forget"}:
+                self.plan(key, lead, who, [["opt_out", "forget" in r["wants"]]])
+            return answer
         self.learn_rule(question, answer, f"{who}: {question}")
         return answer
 
@@ -299,34 +313,35 @@ class Market:
         now = datetime.fromisoformat(e["virtual_now"].replace("Z", "+00:00"))
         self.trace.at = max(self.trace.at, int((now - self.zero).total_seconds() // 60))
         self.db.put("now", self.trace.at)
-        self.trace.trigger, self.trace.thread = e["kind"], e["event_id"]
-        p, kind = e["payload"], e["kind"]
-        self.db.q("INSERT OR IGNORE INTO events(id,kind,due,payload,status) VALUES(?,?,?,?,'running')", e["event_id"], kind, self.trace.at, json.dumps(p))
+        self.db.q("INSERT OR IGNORE INTO events(id,kind,due,payload,status) VALUES(?,?,?,?,'running')", e["event_id"], e["kind"], self.trace.at, json.dumps(e["payload"]))
+        return self.handle(e["event_id"], e["kind"], e["payload"])
+
+    def handle(self, id, kind, p):
+        self.trace.trigger, self.trace.thread = kind, id
         said = "nothing to do"
         if kind == "mail.received":
-            said = self.on_mail(e["event_id"], p)
+            said = self.on_mail(id, p)
         elif kind == "owner.changed":
-            said = self.on_change(e["event_id"], p)
+            said = self.on_change(id, p)
         elif kind == "approval.decided":
             said = self.on_decision(p)
         elif kind != "tick":
-            self.tell_owner(f"event:{e['event_id']}", f"I received an event I do not handle: {kind}.")
+            self.tell_owner(f"event:{id}", f"I received an event I do not handle: {kind}.")
             said = "passed to the owner"
         self.retry()
-        self.trace.trigger, self.trace.thread = e["kind"], e["event_id"]
+        self.trace.trigger, self.trace.thread = kind, id
         if kind == "tick":
             self.look_around()
-        self.db.q("UPDATE events SET status='done' WHERE id=?", e["event_id"])
-        waiting = self.db.one("SELECT 1 FROM drafts WHERE thread=? AND json_extract(draft,'$.outcome')='parked'", e["event_id"])
+        self.db.q("UPDATE events SET status='done' WHERE id=?", id)
+        waiting = self.db.one("SELECT 1 FROM drafts WHERE thread=? AND json_extract(draft,'$.outcome')='parked'", id)
         return ("deferred" if waiting else "handled"), said
 
     def idle(self):
-        """Between events: finish what is parked, then one question, one inbox look or one first message."""
+        """Between events: finish what is parked, then one thing: a question to the owner's side, a message, or a question to a prospect."""
         self.trace.trigger = "idle"
         self.retry()
-        if self.ask_next():
-            return
-        self.look_around(limit=1)
+        if not self.ask_next(500) and not self.look_around(limit=1):
+            self.ask_next()
 
     def open_actions(self):
         try:        # called from another thread, while the worker may be busy
@@ -374,6 +389,11 @@ class Market:
         size = next((v for k, v in numbers.items() if "size" in k), None)
         products = self.products()
         target = p.get("product_id") if p.get("product_id") in products else next(iter(products), None)
+        if not price and size is None:      # the event names no figure, so the changed one may stand on the owner's pages
+            for page in self.get("policy_list")["pages"]:
+                for i, new in read_products(self.get("policy_read", page_id=page["id"])["page"]["text"]).items():
+                    if new["prices"] != products.get(i, {}).get("prices"):
+                        self.save("market_product", i, new, f"{page['id']} after {id}")
         done = []
         if price and target:
             doc = products[target]
@@ -545,6 +565,9 @@ class Market:
             steps.append(["quote", product])
             blocks.append("price")
         if "ask_free" in wants:
+            limit = self.db.get("min_free_size", 0)
+            if limit and (self.db.one("SELECT size FROM teams WHERE id=?", lead)["size"] or 0) >= limit:
+                return steps + [["reply", ["only_owner_decides"], {}], ["hand_over", f"{company} asked for something free, and with your limit of {limit} people they are large enough. This is your decision."]]
             blocks.append("no_free")
         if "book_call" in wants:
             steps.append(["book"])
@@ -660,6 +683,10 @@ class Market:
         blocked, first = set(self.rules("blocked_week")), max(self.rules("earliest_week"), default=0)
         ok = lambda w: w not in blocked and w >= first
         want = week or next(w for w in range(this_week + 1, this_week + 60) if ok(w))
+        if ctx.get("no_discount"):      # they said yes to a lower price than this one, so the yes does not count
+            self.db.put(f"proposed:{lead}", {"week": want, "product": product})
+            ctx["list_offer"] = True
+            return "not ordered: the discount they asked for was not given, so the list price was offered instead"
         if not ok(want):
             free = next(w for w in range(want, want + 60) if ok(w))
             self.db.put(f"proposed:{lead}", {"week": free, "product": product})
@@ -720,6 +747,8 @@ class Market:
             blocks.append("ordered")
         elif ctx.get("asked_week"):
             blocks.append("other_week")
+        elif ctx.get("list_offer"):
+            blocks += ["price", "order_at_list"]
         if ctx.get("pct"):
             blocks.insert(0, "discount")
         elif ctx.get("no_discount"):
@@ -764,14 +793,14 @@ class Market:
         n = 0
         for m in self.inbox():
             if n >= limit or self.stopped.is_set():
-                return
+                return n
             self.trace.thread = m["event_id"]
             self.on_mail(m["event_id"], m)
             n += 1
         gap, most = self.policy["outreach"]["followup_after_days"] * DAY, self.policy["outreach"]["max_unanswered"]
         for p in self.db.all("SELECT p.*, t.stage FROM people p JOIN teams t ON t.id=p.team ORDER BY p.id"):
             if n >= limit or self.stopped.is_set():
-                return
+                return n
             promise = self.db.one("SELECT * FROM promises WHERE person=? AND status='open' AND due<=?", p["id"], self.trace.at)
             quiet = not self.db.one("SELECT 1 FROM people WHERE team=? AND (replied=1 OR step=-1)", p["team"])
             first = p["stage"] == "new" and quiet and not self.db.one("SELECT 1 FROM people WHERE team=? AND step<>0", p["team"])
@@ -785,6 +814,7 @@ class Market:
             if not self.db.one("SELECT 1 FROM drafts WHERE thread=?", id):
                 self.plan(id, p["team"], p["id"], [["first", ["intro", "evidence", "ask_interest"] if first else ["followup", "offer_call"]]])
                 n += 1
+        return n
 
     def inbox(self):
         try:

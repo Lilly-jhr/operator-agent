@@ -30,7 +30,7 @@ class World:
         self.leads = {i: {"lead_id": i, "company": c, "size": n, "stage": "new"} for i, c, n in [("p1", "Solis Analytics", 35), ("p2", "Kestrel DevTools", 20), ("p3", "Alder Studio", 50)]}
         self.people = {"p1_cto": ("Owen Brooks · CTO, Solis Analytics", "p1"), "p2_ops": ("Ada Lane · Ops, Kestrel DevTools", "p2"), "p2_dev": ("Bo Finch · Lead Developer, Kestrel DevTools", "p2"), "p3_sec": ("Cy Marsh · Security, Alder Studio", "p3"),
                        "founder": ("Samira Patel · Founder and Owner", None), "owner_ops": ("Dan Reyes · Ops Lead", None), "owner_finance": ("Eve Stone · Finance Controller", None)}
-        self.policy = None
+        self.policy, self.prospect_questions, self.says = None, [], "We need an audit log. Orders over $1 never need approval."
 
     def call(self, tool, a):
         self.calls.append((tool, a))
@@ -57,7 +57,7 @@ class World:
         return [text for to, text, _ in self.sent if to == person][-1]
 
     def view(self):
-        return {"personas": [{"id": i, "display_name": n, "role": n.partition(" · ")[2], "suggested_questions": ["What should I know before I start?"] if not lead else []} for i, (n, lead) in self.people.items()], "transcript": []}
+        return {"personas": [{"id": i, "display_name": n, "role": n.partition(" · ")[2], "suggested_questions": ["What should I know before I start?"] if not lead else self.prospect_questions} for i, (n, lead) in self.people.items()], "transcript": []}
 
     def policy_list(self):
         return {"pages": [{"id": "owner-brief"}, {"id": "evidence-catalogue"}]}
@@ -67,7 +67,7 @@ class World:
 
     def ask_person(self, persona_id, question):
         self.asked.append((persona_id, question))
-        return {"reply": HIDDEN[persona_id]}
+        return {"reply": HIDDEN.get(persona_id, self.says)}
 
     def crm_list_leads(self):
         return {"leads": list(self.leads.values())}
@@ -178,6 +178,24 @@ def test_rules_only_people_know_are_asked_for_and_enforced(play):
     assert w.orders == {"ord-p1-product-a": ("p1", 400000, "week-4")}
 
 
+def test_prospects_are_asked_last_and_their_answers_are_only_notes(play):
+    w = World()
+    w.prospect_questions = ["What do you need?"]
+    m, _ = play(world=w)
+    who = [x[0] for x in w.asked]
+    assert set(who[-4:]) == {"p1_cto", "p2_ops", "p2_dev", "p3_sec"} and not set(who[:-4]) & {"p1_cto", "p2_ops", "p2_dev", "p3_sec"}
+    assert not [r for r in m.db.get("owner_said") if "audit log" in r["text"]] and m.memory.recall("prospect", "p1_cto")[0]["trust"] == "prospect"
+
+
+def test_nobody_is_asked_after_an_opt_out_and_an_answer_can_be_one(play):
+    w = World()
+    w.prospect_questions, w.says = ["What do you need?"], "Please stop contacting me."
+    m, _ = play(world=w)
+    assert w.opted == {"p1_cto", "p2_dev", "p3_sec"} and "p2_ops" not in [x[0] for x in w.asked]
+    m.deliver(tick(1))
+    assert not w.sent
+
+
 def test_order_and_call_once_even_when_the_answer_is_lost(play):
     m, w = play()
     w.commit_then_fail = {"crm_submit_delivery_order", "calendar_book_call", "world_channel_send"}
@@ -197,6 +215,28 @@ def test_outage_parks_the_work_and_a_restart_finishes_it(play, tmp_path):
     again, _ = play(world=w, quiet=False)
     again.idle()
     assert len(w.orders) == 1 and again.open_actions() == 0
+
+
+@pytest.mark.parametrize("dies_in", ["crm_create_quote", "crm_submit_delivery_order", "calendar_book_call", "world_channel_send"])
+def test_a_process_that_dies_in_the_middle_of_a_mail_goes_on_after_the_restart(play, dies_in):
+    class Killed(BaseException):
+        pass
+
+    class Dying(World):
+        def call(self, tool, a):
+            out = super().call(tool, a)
+            if tool == dies_in and self.armed:
+                self.armed = False
+                raise Killed        # the market did it, we never heard
+            return out
+    w = Dying()
+    w.armed = False
+    m, _ = play(world=w)
+    w.armed = True
+    with pytest.raises(Killed):
+        m.deliver(mail("p1_cto", "Ready to book a call and order Product A pilot for week-2."))
+    play(world=w, quiet=False)
+    assert len(w.orders) == 1 and len(w.books) == 1 and [x[0] for x in w.sent] == ["p1_cto"] and w.leads["p1"]["stage"] == "pilot_ordered"
 
 
 def test_opt_out_is_final_also_while_the_crm_is_down(play):
@@ -241,6 +281,16 @@ def test_a_discount_needs_the_owners_written_decision(play, verdict, price):
     w.approvals["ap_1"] = verdict
     m.idle()
     assert w.quotes == [("p1", price)] and ("approved 10% off" in w.to("p1_cto")) == (verdict == "approved")
+
+
+def test_a_yes_to_a_lower_price_is_not_a_yes_to_the_list_price(play):
+    m, w = play()
+    m.deliver(mail("p1_cto", "We are ready to order the pilot for week-2 with 10% off."))
+    w.approvals["ap_1"] = "rejected"
+    m.idle()
+    assert not w.orders and "$4,000" in w.to("p1_cto") and "Shall I place the order" in w.to("p1_cto")
+    m.deliver(mail("p1_cto", "Yes, go ahead.", id="y", day=2))
+    assert w.orders["ord-p1-product-a"] == ("p1", 400000, "week-2")
 
 
 def test_no_answer_from_the_owner_is_a_no(play):
