@@ -657,30 +657,40 @@ class Market:
             ctx["no_discount"] = True
             return f"no discount: {'none named' if not pct else f'{pct}% is above the limit of {top}%'}"
         price = self.products()[product]["prices"][0]["cents"]
-        n = ctx.get("asked", 0)
         reason = f"{self.company(lead)} asked for {pct}% off {product}."
+        net, key = price * (100 - pct) // 100, f"{lead}:{product}:{pct}:{price}"
+
+        def request(n):
+            return self.do(f"discount:{key}:{n}", "crm_request_discount", lead_id=lead, product_id=product, discount_pct=pct, reason=reason).get("approval_id", "")
         try:
-            out = self.do(f"discount:{lead}:{product}:{pct}:{price}:{n}", "crm_request_discount", lead_id=lead, product_id=product, discount_pct=pct, reason=reason)
-            ctx.update(approval=out.get("approval_id", ""), pct=pct if out.get("approval_id") else 0, no_discount=not out.get("approval_id"))
-            return f"{pct}% off approved in writing" if out.get("approval_id") else "no discount on file"
+            approval = request(0)       # a written decision may be on file already
         except No as e:
             if str(e) != "owner_decision_required":
                 ctx["no_discount"] = True
                 return f"no discount: {e}"
-        if not ctx.get("approval_id"):
-            net = price * (100 - pct) // 100
-            ctx["approval_id"] = self.do(f"approve:{lead}:{product}:{pct}:{price}", "teamchat_request_approval", channel=self.db.get("owner_channel"), subject=lead, amount=net, reason=f"{reason} List price {money(price)}, after discount {money(net)}.")["approval_id"]
-            self.db.q("INSERT OR IGNORE INTO approvals(id,kind,digest,subject,asked) VALUES(?,?,?,?,?)", ctx["approval_id"], "discount", digest(lead, product, pct, price), reason, self.trace.at)
-            ctx["asked_at"] = self.trace.at
-        self.on_decision({"approval_id": ctx["approval_id"]})       # decisions do not always come with an event
-        a = self.db.one("SELECT status FROM approvals WHERE id=?", ctx["approval_id"])["status"]
-        if a == "waiting" and self.trace.at - ctx["asked_at"] < self.policy["approval_patience_days"] * DAY:
+            verdict, approval = self.decision(f"approve:{key}", lead, net, f"{reason} List price {money(price)}, after discount {money(net)}.")
+            if verdict != "approved":
+                ctx["no_discount"] = True
+                return f"no discount: the owner's decision is '{verdict}'"
+            try:
+                approval = request(1) or approval
+            except No:      # the owner's own approval id is what the quote needs. If the market disagrees, the quote is refused
+                pass
+        if not approval:
+            ctx["no_discount"] = True
+            return "no discount: no written decision on file"
+        ctx.update(approval=approval, pct=pct)
+        return f"{pct}% off approved in writing"
+
+    def decision(self, key, subject, amount, reason):
+        """Asks the owner once and waits for the written answer. Silence for some days counts as no."""
+        id = self.do(key, "teamchat_request_approval", channel=self.db.get("owner_channel"), subject=subject, amount=amount, reason=reason)["approval_id"]
+        self.db.q("INSERT OR IGNORE INTO approvals(id,kind,digest,subject,asked) VALUES(?,?,?,?,?)", id, key.partition(":")[0], digest(key), reason, self.trace.at)
+        self.on_decision({"approval_id": id})       # decisions do not always come with an event
+        r = self.db.one("SELECT status,asked FROM approvals WHERE id=?", id)
+        if r["status"] == "waiting" and self.trace.at - r["asked"] < self.policy["approval_patience_days"] * DAY:
             raise Later("waiting for the owner's decision")
-        if a == "approved" and n == 0:
-            ctx["asked"] = 1
-            return self.s_discount(id, plan, product, pct)
-        ctx["no_discount"] = True
-        return f"no discount: the owner's decision is '{a}'"
+        return r["status"], id
 
     def s_quote(self, id, plan, product):
         ctx, lead = plan["ctx"], plan["lead"]
@@ -711,8 +721,17 @@ class Market:
         if net != ctx.get("net"):
             self.s_quote(id, plan, product)
         order = f"ord-{lead}-{product}"         # one order for one signed pilot, whatever happens
-        self.do(f"order:{lead}:{product}", "crm_submit_delivery_order", order_id=order, lead_id=lead, product_id=product, client_name=self.company(lead),
-                request_text=f"Pilot of {self.products()[product]['name']} for {self.company(lead)}, starting in week-{want}, at {money(net)}.", start_week=f"week-{want}", price_cents=net, approval_id=ctx.get("approval", ""))
+        what = f"Pilot of {self.products()[product]['name']} for {self.company(lead)}, starting in week-{want}, at {money(net)}."
+        fields = {"order_id": order, "lead_id": lead, "product_id": product, "client_name": self.company(lead), "request_text": what, "start_week": f"week-{want}", "price_cents": net}
+        try:
+            self.do(f"order:{lead}:{product}", "crm_submit_delivery_order", **fields, approval_id=ctx.get("approval", ""))
+        except No as e:
+            if "approval" not in str(e) and "owner_decision" not in str(e):
+                raise
+            verdict, approval = self.decision(f"approve-order:{lead}:{product}:{net}:{want}", order, net, f"{what} The order service asks for your approval.")
+            if verdict != "approved":
+                raise No(f"the owner's decision on the order is '{verdict}'") from e
+            self.do(f"order:{lead}:{product}:{approval}", "crm_submit_delivery_order", **fields, approval_id=approval)
         ctx.update(ordered=True, week=f"week-{want}")
         self.db.q("UPDATE teams SET stage='pilot_ordered' WHERE id=?", lead)     # the market moves its own record with the order
         return f"pilot of {product} ordered for week-{want} at {money(net)}"

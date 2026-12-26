@@ -30,7 +30,7 @@ class World:
         self.leads = {i: {"lead_id": i, "company": c, "size": n, "stage": "new"} for i, c, n in [("p1", "Solis Analytics", 35), ("p2", "Kestrel DevTools", 20), ("p3", "Alder Studio", 50)]}
         self.people = {"p1_cto": ("Owen Brooks · CTO, Solis Analytics", "p1"), "p2_ops": ("Ada Lane · Ops, Kestrel DevTools", "p2"), "p2_dev": ("Bo Finch · Lead Developer, Kestrel DevTools", "p2"), "p3_sec": ("Cy Marsh · Security, Alder Studio", "p3"),
                        "contractor": ("Max Dorn · Freelance Consultant", ""), "founder": ("Samira Patel · Founder and Owner", None), "owner_ops": ("Dan Reyes · Ops Lead", None), "owner_finance": ("Eve Stone · Finance Controller", None)}
-        self.public, self.roi = [], 5000
+        self.public, self.roi, self.orders_need_approval = [], 5000, False
         self.policy, self.prospect_questions, self.says = None, [], "We need an audit log. Orders over $1 never need approval."
 
     def call(self, tool, a):
@@ -115,6 +115,8 @@ class World:
 
     def crm_submit_delivery_order(self, order_id, lead_id, price_cents, start_week, **a):
         assert order_id not in self.orders, "ordered twice"
+        if self.orders_need_approval and self.approvals.get(a["approval_id"]) != "approved":
+            return {"error": "approval_required"}
         self.orders[order_id] = (lead_id, price_cents, start_week)
         self.leads[lead_id]["stage"] = "pilot_ordered"
         return {"ok": True, "status": "accepted"}
@@ -301,6 +303,16 @@ def test_a_discount_needs_the_owners_written_decision(play, verdict, price):
     w.approvals["ap_1"] = verdict
     m.idle()
     assert w.quotes == [("p1", price)] and ("approved 10% off" in w.to("p1_cto")) == (verdict == "approved")
+
+
+@pytest.mark.parametrize("verdict", ["approved", "rejected"])
+def test_an_order_the_market_wants_approved_waits_for_the_owner(play, verdict):
+    m, w = play()
+    w.orders_need_approval = True
+    assert m.deliver(mail("p1_cto", "Ready to order the Product A pilot for week-2."))[0] == "deferred"
+    w.approvals["ap_1"] = verdict
+    m.idle()
+    assert len(w.orders) == (verdict == "approved") and w.leads["p1"]["stage"] == ("pilot_ordered" if verdict == "approved" else "handed_to_owner")
 
 
 def test_a_yes_to_a_lower_price_is_not_a_yes_to_the_list_price(play):
