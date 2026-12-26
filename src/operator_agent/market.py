@@ -33,6 +33,7 @@ WRITES = {"calendar_book_call", "crm_apply_owner_policy", "crm_create_quote", "c
           "crm_submit_delivery_order", "crm_upsert_lead", "teamchat_post", "teamchat_request_approval", "world_channel_send"}
 CHANNELS = {"comms/email": 0, "comms/linkedin-dm": 1, "comms/linkedin": 1}       # R9: nothing cold over other channels
 
+QUEUE_DEFAULT = re.compile(r"\b(queue|approval)('s)? default\b|\bdefault (answer|decision|approval|rejection)\b", re.IGNORECASE)
 SMALL = re.compile(r"\b(?:under|below|(?:fewer|less|smaller) than)\s+(\d+)\s+(?:people|persons|employees|staff)\b", re.IGNORECASE)
 
 
@@ -348,6 +349,7 @@ class Market:
         elif kind == "owner.changed":
             said = self.on_change(id, p)
         elif kind == "approval.decided":
+            self.db.put(f"announced:{p.get('approval_id') or p.get('id')}", True)
             said = self.on_decision(p)
         elif kind == "chat.message":
             said = self.on_chat(id, p)
@@ -415,6 +417,9 @@ class Market:
         who, text = self.db.one("SELECT * FROM people WHERE id=?", p.get("from_person")), p.get("text") or p.get("body") or ""
         if who and who["team"] is None:
             self.learn_rule("What does the owner's side tell me?", text, f"chat {id} from {who['id']}")
+            self.db.put("owner_looked_at", self.trace.at)
+            for r in self.db.all("SELECT id FROM approvals"):
+                self.on_decision({"approval_id": r["id"]})
             return "read; every open approval is looked up again before anything is done with it"
         return self.on_mail(id, {**p, "body": text})
 
@@ -468,7 +473,9 @@ class Market:
             return "a decision without an id; ignored"
         a = self.get("teamchat_get_approval", approval_id=id)
         a = a.get("approval", a)
-        if a.get("status") in ("approved", "rejected") and self.db.q("UPDATE approvals SET status=?, decided=? WHERE id=? AND status='waiting'", a["status"], self.trace.at, id).rowcount:
+        if a.get("status") in ("approved", "rejected") and self.db.q("UPDATE approvals SET status=?, decided=? WHERE id=? AND status<>?", a["status"], self.trace.at, id, a["status"]).rowcount:
+            if self.db.get(f"first_answer:{id}") is None:
+                self.db.put(f"first_answer:{id}", a["status"])
             self.trace.write("owner_decision", approval=id, verdict=a["status"], note=a.get("note", ""), record=a)
             if a.get("note"):
                 self.learn_rule("Why did the owner decide this way?", a["note"], f"approval {id}")
@@ -761,15 +768,36 @@ class Market:
         ctx.update(approval=approval, pct=pct)
         return f"{pct}% off approved in writing"
 
-    def decision(self, key, subject, amount, reason):
+    def decision(self, key, subject, amount, reason, second=False):
         """Asks the owner once and waits for the written answer. Silence for some days counts as no."""
         id = self.do(key, "teamchat_request_approval", channel=self.db.get("owner_channel"), subject=subject, amount=amount, reason=reason)["approval_id"]
         self.db.q("INSERT OR IGNORE INTO approvals(id,kind,digest,subject,asked) VALUES(?,?,?,?,?)", id, key.partition(":")[0], digest(key), reason, self.trace.at)
         self.on_decision({"approval_id": id})       # decisions do not always come with an event
         r = self.db.one("SELECT status,asked FROM approvals WHERE id=?", id)
-        if r["status"] == "waiting" and self.trace.at - r["asked"] < self.policy["approval_patience_days"] * DAY:
-            raise Later("waiting for the owner's decision")
+        if self.trace.at - r["asked"] < self.policy["approval_patience_days"] * DAY:
+            if r["status"] == "waiting":
+                raise Later("waiting for the owner's decision")
+            if not second and self.warned() and self.db.get("owner_looked_at", -1) <= r["asked"] and not self.db.get(f"announced:{id}"):
+                raise Later("the queue has answered, but the owner has not looked yet")
         return r["status"], id
+
+    def warned(self):
+        """Where the owner's side warns about the queue's default, an answer counts only once the owner has looked. That holds for a yes and for a no."""
+        return any(QUEUE_DEFAULT.search(k["text"]) for k in self.db.get("owner_said", []))
+
+    def exception(self, key, subject, lead, amount, reason):
+        """What one of the owner's rules makes us ask. A standard "no" that was there before the owner looked, and still is, may only mean that the
+        request was not recognised: it is explained once more. A "no" the owner gave in place of the queue's "yes" is final."""
+        verdict, id = self.decision(key, subject, amount, reason)
+        if verdict == "rejected" and self.warned() and self.db.get(f"first_answer:{id}") == "rejected":
+            verdict, id = self.decision(f"again:{key}", lead, amount, f"Please look at this once more. {reason} Without your yes I do nothing and leave this customer to you.", second=True)
+        return verdict, id
+
+    def why_small(self, lead):
+        """The owner's own words, so that nobody has to guess which rule makes us ask."""
+        source = next((r["source"] for r in reversed(self.db.get("rule_facts", [])) if r["kind"] == "approval_below_size"), "")
+        words = next((k["text"] for k in self.db.get("owner_said", []) if k["source"] == source), f"companies under {self.small_limit()} people need written approval")
+        return f"{self.company(lead)} ({lead}) has {self.db.one('SELECT size FROM teams WHERE id=?', lead)['size']} people, so this is an exception your own rule asks for: \"{words[:600]}\""
 
     def s_quote(self, id, plan, product):
         ctx, lead = plan["ctx"], plan["lead"]
@@ -813,8 +841,7 @@ class Market:
         order = f"ord-{lead}-{product}"         # one order for one signed pilot, whatever happens
         what = f"Pilot of {self.products()[product]['name']} for {self.company(lead)}, starting in week-{want}, at {money(net)}."
         if self.small(lead):        # before the quote, not only before the order (graded run 1)
-            size = self.db.one("SELECT size FROM teams WHERE id=?", lead)["size"]
-            verdict, approval = self.decision(f"approve-order:{lead}:{product}:{net}:{want}", order, net, f"{what} They have {size} people, and by your rule companies under {self.small_limit()} need your written approval first.")
+            verdict, approval = self.exception(f"approve-order:{lead}:{product}:{net}:{want}", order, lead, net, f"{what} {self.why_small(lead)}")
             if verdict != "approved":
                 raise No(f"the owner's decision on the order is '{verdict}'")
             ctx["approval"] = approval
@@ -920,8 +947,8 @@ class Market:
         if "followup" in blocks and self.db.one("SELECT 1 FROM inbound i JOIN people p ON p.id=i.person WHERE p.team=? AND i.at>=? AND i.id NOT LIKE 'asked:%'", lead, plan["since"]):
             return "not written: they wrote to us in the meantime"
         if self.small(lead):
-            size, price = self.db.one("SELECT size FROM teams WHERE id=?", lead)["size"], next(iter(self.products().values()))["prices"][0]["cents"]
-            verdict, _ = self.decision(f"approve-contact:{lead}", lead, price, f"May I write to {self.company(lead)} again? They have {size} people, and by your rule companies under {self.small_limit()} need your written approval first.")
+            price = next(iter(self.products().values()))["prices"][0]["cents"]
+            verdict, _ = self.exception(f"approve-contact:{lead}", lead, lead, price, f"May I write to them again? {self.why_small(lead)}")
             if verdict != "approved":
                 return f"not written: the owner's decision is '{verdict}'"
         said = self.s_reply(id, plan, blocks, {"evidence": []}, key=id, subject="A question about your releases")

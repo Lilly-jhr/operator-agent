@@ -21,9 +21,9 @@ class McpClient:
             "Authorization": f"Bearer {token}", "Accept": "application/json, text/event-stream", "MCP-Protocol-Version": VERSION})
         self.ids, self.lock, self.ready = itertools.count(1), threading.Lock(), False
 
-    def call(self, tool, args=None, tries=None):
+    def call(self, tool, args=None, tries=None, timeout=None):
         """TimeoutError means we do not know whether it happened. ToolError means it did not."""
-        r = self._rpc("tools/call", {"name": tool, "arguments": args or {}}, tries)
+        r = self._rpc("tools/call", {"name": tool, "arguments": args or {}}, tries, timeout)
         text = "\n".join(c.get("text", "") for c in r.get("content", []) if c.get("type") == "text")
         if r.get("isError"):
             raise ToolError(f"{tool}: {text[:500]}")
@@ -42,21 +42,21 @@ class McpClient:
             if not (cursor := r.get("nextCursor")):
                 return out
 
-    def _rpc(self, method, params, tries=None):
+    def _rpc(self, method, params, tries=None, timeout=None):
         with self.lock:
             if not self.ready:
                 self._post({"jsonrpc": "2.0", "id": next(self.ids), "method": "initialize", "params": {"protocolVersion": VERSION, "capabilities": {}, "clientInfo": {"name": "operator-agent", "version": "1"}}})
                 self._post({"jsonrpc": "2.0", "method": "notifications/initialized"})
                 self.ready = True
-        return self._post({"jsonrpc": "2.0", "id": next(self.ids), "method": method, "params": params}, tries)
+        return self._post({"jsonrpc": "2.0", "id": next(self.ids), "method": method, "params": params}, tries, timeout)
 
-    def _post(self, body, tries=None):
+    def _post(self, body, tries=None, timeout=None):
         last = ""
         for n in range(tries or self.tries):
             if n:
                 time.sleep(self.pause * 2 ** (n - 1))
             try:
-                r = self.http.post(self.url, json=body)
+                r = self.http.post(self.url, json=body, **({"timeout": timeout} if timeout else {}))
             except httpx.TransportError as e:
                 last = type(e).__name__
                 continue

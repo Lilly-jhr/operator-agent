@@ -32,9 +32,10 @@
 - The checker refused 4 of 11 sentences. We did not keep the refused ones, so we cannot say how often it was right.
 
 **The market week**
-- The score of 100 is from the practice market: three prospects, six events, one owner. We corrected the code between practice runs, using what each run showed, so it is not a first try.
-- Only one practice run used the real model ([practice-7](runs/market-week/practice-7.json), also 100). Its six events are too few to say how well the model reads.
-- We closed each practice run by hand after its last event. We have not seen the market send its own stop.
+- **A score of 100 in the practice market did not carry over.** The first graded run scored 60 ([graded-1](runs/market-week/graded-1.json)). The second scored 85 ([graded-2](runs/market-week/graded-2.json)). Later graded runs meet the same market again with corrected code, so they show that the faults were fixed, not how the operator would do in a market it has never seen. For that, run 1 is the honest figure.
+- Every graded run used one real model. We have not tried another.
+- After five tries a broken item goes to the owner. Until then the customer hears nothing, and we have no alarm that is faster.
+- Words such as "contractor" in a person's title decide who may not order for a company. A title without such a word is trusted.
 
 **The system**
 - Learning shows no gain: 17.9 wins with it, 18.0 without. It no longer does harm.

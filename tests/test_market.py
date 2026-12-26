@@ -426,6 +426,31 @@ def test_the_owners_note_in_chat_is_read_and_decisions_made_in_one_go_are_used(p
     assert 2 not in m.rules("blocked_week") and "$5,000" in w.to("p1_cto")
 
 
+@pytest.mark.parametrize("queue,owner,again,ordered", [("rejected", "approved", None, True), ("approved", "rejected", None, False), ("rejected", "rejected", "approved", True), ("rejected", "rejected", "rejected", False)])
+def test_the_queues_own_answer_is_not_the_owners_decision(play, monkeypatch, queue, owner, again, ordered):
+    monkeypatch.setitem(HIDDEN, "owner_finance", "A discount needs my written approval. Do not count on the queue default.")
+    m, w = play()
+    w.price = 500000
+    m.deliver(small_rule())
+    assert m.deliver(mail("p2_ops", "Please order the pilot for week-2.", day=4))[0] == "deferred"
+    asked = lambda: [a["reason"] for t, a in w.calls if t == "teamchat_request_approval"]
+    assert "fewer than 25 people" in asked()[0] and "Kestrel DevTools (p2) has 20 people" in asked()[0]
+    w.approvals["ap_1"] = queue
+    m.deliver(tick(5))
+    m.idle()
+    assert not w.orders and not w.quotes and w.leads["p2"]["stage"] != "handed_to_owner" and len(asked()) == 1
+    w.approvals["ap_1"] = owner
+    m.deliver({"event_id": "chat", "kind": "chat.message", "virtual_now": "2026-12-31T09:00:00Z", "payload": {"from_person": "founder", "text": "I have looked at all open requests."}})
+    assert len(asked()) == (2 if again else 1)
+    if again:
+        assert not w.orders
+        w.approvals["ap_2"] = again
+        m.idle()
+    assert ("ord-p2-product-a" in w.orders) == ordered and (w.leads["p2"]["stage"] == "handed_to_owner") != ordered
+    m.idle()
+    assert len(asked()) == (2 if again else 1)
+
+
 def test_a_refused_policy_goes_to_the_owner_and_holds_nothing_up(play):
     m, w = play()
     w.policy_must_be = (1, 1)

@@ -9,6 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 
 from .door import WAIT, BadCall
+from .mcp import ToolError
 
 QUICK = {"describe", "status", "stop"}
 
@@ -80,10 +81,26 @@ class Relay:
                 reply = {"error": {"code": getattr(e, "code", "internal_error"), "message": str(e)[:300]}}
             with self.lock:
                 self.seen[id] = reply
-        if self._send("endpoint_reply", {"message_id": id, **reply}) is not None:
+        if self._hand_in({"message_id": id, **reply}):
             self.door.paid(id)
         if (item.get("tool") in QUICK) or item.get("kind") == "health":
             self._send("endpoint_inbox_ack", {"message_id": id})
+
+    def _hand_in(self, reply, patience=180):
+        """The work is done, so the answer must arrive, also when the line is down for a minute. A second copy of an answer changes nothing."""
+        end, pause = time.time() + patience, 0.5
+        while not self.end.is_set() and time.time() < end:
+            try:
+                self.client.call("endpoint_reply", reply, tries=1, timeout=8)
+                return True
+            except ToolError as e:      # it arrived, and is no longer wanted
+                print(f"relay: the answer was refused: {str(e)[:120]}", flush=True)
+                return True
+            except Exception as e:  # noqa: BLE001
+                print(f"relay: the answer did not arrive ({type(e).__name__}: {str(e)[:80]}); again in {pause} s", flush=True)
+                self.end.wait(pause)
+                pause = min(pause * 2, 4)
+        return False
 
     def _send(self, tool, args):
         try:

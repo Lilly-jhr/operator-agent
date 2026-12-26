@@ -17,7 +17,7 @@ class SimHours:
     """Relay inbox and world in one small MCP server."""
 
     def __init__(self):
-        self.inbox, self.replies, self.acks, self.offered = [], {}, set(), []
+        self.inbox, self.replies, self.acks, self.offered, self.line_down = [], {}, set(), [], 0
         me = self
 
         class H(BaseHTTPRequestHandler):
@@ -29,6 +29,10 @@ class SimHours:
                 if self.headers["Authorization"] not in (f"Bearer {KEY}", "Bearer world-token"):
                     self.send_response(401)
                     self.end_headers()
+                    return
+                if me.line_down and (body.get("params") or {}).get("name") == "endpoint_reply":
+                    me.line_down -= 1
+                    self.close_connection = True
                     return
                 out = {"jsonrpc": "2.0", "id": body.get("id"), "result": me.rpc(body)}
                 data = json.dumps(out).encode()
@@ -130,6 +134,20 @@ def test_a_call_cut_off_by_a_crash_is_answered_after_the_restart(sim, tmp_path):
     assert door.owed() == []
     second.end.set()
     never.set()
+
+
+def test_an_answer_is_handed_in_again_until_the_line_is_back(sim, tmp_path):
+    door = Door(tmp_path, Listener)
+    relay = Relay(McpClient(sim.url, KEY, pause=0.01), door, wait_s=1)
+    threading.Thread(target=relay.run, daemon=True).start()
+    assert sim.ask("a", "start_session", start(sim)) == {"accepted": True}
+    sim.line_down = 4
+    assert sim.ask("b", "deliver", event("e1"), wait=15)["status"] == "handled" and sim.line_down == 0
+    end = time.time() + 3
+    while door.owed() and time.time() < end:
+        time.sleep(0.01)
+    assert door.owed() == []
+    relay.end.set()
 
 
 class Slow:

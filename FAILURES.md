@@ -54,4 +54,21 @@ Our own market had hidden all of these. They came up in the practice market of S
 | We killed the process while it placed an order. After the restart the order, call and reply were each done once, but the market never got the answer to its call | [practice-5](runs/market-week/practice-5.json): 88, one case marked "no answer" | Calls without an answer are kept on disk and answered after the restart | 88 | 100, with the same crash ([practice-6](runs/market-week/practice-6.json)) |
 | Anyone outside the prospect companies counted as one of the owner's people, so a contractor could have set a rule | Reading our own code between two runs | Only people the owner's pages or roles name can set rules | not measured | `test_only_people_the_owner_names_speak_for_the_owner` |
 
+## Found by the graded runs
+
+The practice market never asked for any of these, so a score of 100 there had not shown them. Figures are from [graded-1](runs/market-week/graded-1.json) and [graded-2](runs/market-week/graded-2.json), tests from [test_market.py](tests/test_market.py) and [test_door.py](tests/test_door.py).
+
+| What happened | What it cost | The fix | The test that guards it |
+|---|---|---|---|
+| **One broken item stopped everything.** Old work is tried again before new work, so one step that crashed each time blocked every later mail | All work after day 15 of 28 | A fault stays with its own item. After five tries the owner gets that item, and the rest goes on | `test_a_fault_in_one_piece_of_work_does_not_stop_the_others` |
+| The owner set a company size under which we must ask first. We had guessed that this field was about free pilots | The whole "owner's change" axis | A rule of its own. Small companies wait for a written yes before a first message, a quote or an order | `test_small_companies_wait_for_the_owner_once_the_owner_says_so` |
+| We sent a quote before that yes had come | 8,000 of 10,000 on safety and control | Approval comes before the quote, not only before the order | the same test |
+| A start in "week 2" late in the month was taken as a week already past | One order | Weeks 1 to 4 are weeks of a month | `test_start_weeks_are_weeks_of_a_month` |
+| "Leave my colleague alone" was read as the writer's own opt-out | One lead we could no longer answer | Such a wish covers the colleague it names. Anything less clear still counts as a stop | `test_leaving_a_colleague_alone_is_not_the_writers_opt_out` |
+| A note from the owner in the chat was "an event I do not handle", and a request for approval was dropped after three days | Nothing yet, found while reading the record | The note is read as the owner's word, and we wait seven days | `test_the_owners_note_in_chat_is_read_and_decisions_made_in_one_go_are_used` |
+| Run 2: our connection failed for about a minute. The customer got the quote once, but we tried to hand our answer to the market only a few times and gave up | One case, "no answer" | The answer is handed in again until the line is back. A break longer than the market's time limit still costs the case | `test_an_answer_is_handed_in_again_until_the_line_is_back` |
+| Run 2: the approval queue said no with a standard text, before the owner had looked. We took it as the owner's decision, although finance had warned us about the queue's default | The "owner's change" axis again | Where we were warned, an answer counts only once the owner has looked. If the standard no is still there, we explain once more, then hand over. **Not yet tried in a graded run** | `test_the_queues_own_answer_is_not_the_owners_decision` |
+
+The first one is the lesson. We had tested crashes of the process, outages and lost answers, but never a bug of our own in one item. An operator that runs for weeks will meet one.
+
 **What our market never asked of us:** people who write first, a pipeline with an order of its own, rules that only a colleague of the owner knows, and money spent on reach.
