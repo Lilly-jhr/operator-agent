@@ -1,6 +1,6 @@
 # What the system does alone, and what it does not
 
-Each link opens a step in the recorded weeks, run with a real model. `tests/test_docs.py` checks every one.
+Each link opens a step in the recorded weeks, run with a real model. `tests/test_docs.py` checks every one, and [evidence/autonomy.md](evidence/autonomy.md) quotes the rows.
 
 ## Alone
 

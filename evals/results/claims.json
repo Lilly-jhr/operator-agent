@@ -1,0 +1,68 @@
+[
+ {
+  "product": "delivery-harness",
+  "claim": "separate-checks",
+  "we_say": "The checks that test each build are kept where the coding agent cannot read them.",
+  "file": "https://github.com/Lilly-jhr/vdh-harness/blob/989f925dfc46a288657c41a1b5bd1cc1131abbc5/DESIGN.md",
+  "read_from": "https://raw.githubusercontent.com/Lilly-jhr/vdh-harness/989f925dfc46a288657c41a1b5bd1cc1131abbc5/DESIGN.md",
+  "quote": "Checks and how the builder is kept from them",
+  "found": true,
+  "line": 72,
+  "the_line": "## Checks and how the builder is kept from them"
+ },
+ {
+  "product": "delivery-harness",
+  "claim": "no-repeats",
+  "we_say": "In its third simulated client run, it handled all 312 requests exactly once.",
+  "file": "https://github.com/Lilly-jhr/vdh-harness/blob/989f925dfc46a288657c41a1b5bd1cc1131abbc5/CLAIMS.md",
+  "read_from": "https://raw.githubusercontent.com/Lilly-jhr/vdh-harness/989f925dfc46a288657c41a1b5bd1cc1131abbc5/CLAIMS.md",
+  "quote": "exactly-once 312/312, availability 312/312",
+  "found": true,
+  "line": 139,
+  "the_line": "- Safety, exactly-once 312/312, availability 312/312 and consistency 12/12."
+ },
+ {
+  "product": "delivery-harness",
+  "claim": "outcome-rate",
+  "we_say": "In its latest simulated client run, 38 of 42 graded cases came out right. The first run got 7 of 42.",
+  "file": "https://github.com/Lilly-jhr/vdh-harness/blob/989f925dfc46a288657c41a1b5bd1cc1131abbc5/CLAIMS.md",
+  "read_from": "https://raw.githubusercontent.com/Lilly-jhr/vdh-harness/989f925dfc46a288657c41a1b5bd1cc1131abbc5/CLAIMS.md",
+  "quote": "Outcomes 38 of 42",
+  "found": true,
+  "line": 161,
+  "the_line": "- Outcomes 38 of 42, discovery 6/7, change 97."
+ },
+ {
+  "product": "delivery-harness",
+  "claim": "change-time",
+  "we_say": "In that same simulated run, a change order took about 30 minutes from order to finish.",
+  "file": "https://github.com/Lilly-jhr/vdh-harness/blob/989f925dfc46a288657c41a1b5bd1cc1131abbc5/RESULTS.md",
+  "read_from": "https://raw.githubusercontent.com/Lilly-jhr/vdh-harness/989f925dfc46a288657c41a1b5bd1cc1131abbc5/RESULTS.md",
+  "quote": "1775.3",
+  "found": true,
+  "line": 111,
+  "the_line": "| <!-- fig:order.01a290c5-8152-703a-8d41-971571b0c61a__larkspur-change-1 --> `01a290c5-8152-703a-8d41-971571b0c61a__larkspur-change-1` | change | larkspur-pantry-psex3k | 1.0.0, 1.1.0, 1.2.0, 1.2.1 | 8 | 1775.3 | 2008.6 | $2.285972 + 1 unknown |"
+ },
+ {
+  "product": "delivery-harness",
+  "claim": "traceable",
+  "we_say": "Each release of our simulated client's app is tied to a commit you can open.",
+  "file": "https://github.com/Lilly-jhr/vdh-harness/blob/989f925dfc46a288657c41a1b5bd1cc1131abbc5/RELEASES.md",
+  "read_from": "https://raw.githubusercontent.com/Lilly-jhr/vdh-harness/989f925dfc46a288657c41a1b5bd1cc1131abbc5/RELEASES.md",
+  "quote": "Provenance of each release commit",
+  "found": true,
+  "line": 41,
+  "the_line": "## Provenance of each release commit"
+ },
+ {
+  "product": "backlog-review",
+  "claim": "sample",
+  "we_say": "You can read a sample review, done on our own harness's known gaps.",
+  "file": "https://github.com/Lilly-jhr/operator-agent/blob/main/evidence/backlog-review-sample.md",
+  "read_from": "this repository",
+  "quote": "Ready to hand over",
+  "found": true,
+  "line": 8,
+  "the_line": "| Debrief scores have no file in the repository | Small | Ready to hand over | The export exists; it needs saving and linking |"
+ }
+]

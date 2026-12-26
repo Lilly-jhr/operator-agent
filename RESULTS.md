@@ -1,6 +1,6 @@
 # Results of the recorded sales weeks
 
-Four simulated weeks with a real model, `anthropic/claude-haiku-5.5`, on market seed 1. Every figure comes from [runs/summary.json](runs/summary.json), which [report.py](scripts/report.py) writes from the run's databases.
+Four simulated weeks with a real model, `anthropic/claude-haiku-5.5`, on market seed 1. Every figure comes from [runs/summary.json](runs/summary.json), which [report.py](scripts/report.py) writes from the run's databases. [evidence/sales-weeks.md](evidence/sales-weeks.md) shows them row by row: the 16 teams with the step that won each, every unsure send, and the evals next to what happened here.
 
 **Goal: 6 teams with a booked call or a signed pilot. Result: 16** (11 calls, 5 pilots), from 33 teams contacted, for $0.063 of model cost.
 
@@ -65,50 +65,51 @@ It learned 48 of the 54 facts that the prospects it asked would reveal. Five tea
 
 ## Cost
 
-**$0.062762 in total**, as reported by the provider for each call. That is $0.0039 for each team won.
+**$0.0627620 in total**, as reported by the provider for each call. The tables show all seven decimals, so each one adds up to this total exactly. The $0.063 used elsewhere is this figure, rounded. That is $0.0039 for each team won.
 
 | Agent | Calls | Tokens in | Tokens out | US$ |
 |---|---|---|---|---|
-| conversation | 109 | 185,388 | 45,106 | 0.0411 |
-| reader | 63 | 60,019 | 8,299 | 0.0102 |
-| research | 35 | 16,610 | 5,916 | 0.0046 |
-| checker | 11 | 4,741 | 4,594 | 0.0028 |
-| pilot | 25 | 5,364 | 3,084 | 0.0021 |
-| lead | 4 | 6,058 | 2,889 | 0.0021 |
-| **Total** | **247** | **278,180** | **69,888** | **0.0628** |
+| conversation | 109 | 185,388 | 45,106 | 0.0410918 |
+| reader | 63 | 60,019 | 8,299 | 0.0101514 |
+| research | 35 | 16,610 | 5,916 | 0.0046190 |
+| checker | 11 | 4,741 | 4,594 | 0.0027711 |
+| pilot | 25 | 5,364 | 3,084 | 0.0020784 |
+| lead | 4 | 6,058 | 2,889 | 0.0020503 |
+| **Total** | **247** | **278,180** | **69,888** | **0.0627620** |
 
 Per simulated day:
 
 | Day | Calls | Tokens in | Tokens out | US$ |
 |---|---|---|---|---|
-| 0 | 38 | 21,963 | 7,009 | 0.0057 |
-| 1 | 8 | 11,740 | 1,645 | 0.0020 |
-| 2 | 4 | 5,623 | 1,359 | 0.0012 |
-| 3 | 11 | 13,949 | 4,877 | 0.0038 |
-| 4 | 8 | 10,961 | 2,587 | 0.0024 |
-| 5 | 7 | 8,359 | 1,091 | 0.0014 |
-| 6 | 1 | 215 | 9 | 0.0000 |
-| 7 | 7 | 7,888 | 2,816 | 0.0022 |
-| 8 | 10 | 12,872 | 2,849 | 0.0027 |
-| 9 | 10 | 11,912 | 2,848 | 0.0026 |
-| 10 | 11 | 14,714 | 4,173 | 0.0036 |
-| 11 | 7 | 7,871 | 2,562 | 0.0021 |
-| 12 | 6 | 6,623 | 1,536 | 0.0014 |
-| 13 | 5 | 4,090 | 1,052 | 0.0009 |
-| 14 | 15 | 18,967 | 6,056 | 0.0049 |
-| 15 | 9 | 11,166 | 3,005 | 0.0026 |
-| 16 | 7 | 8,934 | 1,510 | 0.0016 |
-| 17 | 12 | 15,309 | 2,976 | 0.0030 |
-| 18 | 9 | 10,518 | 2,034 | 0.0021 |
-| 19 | 8 | 9,918 | 2,124 | 0.0021 |
-| 20 | 3 | 4,074 | 874 | 0.0008 |
-| 21 | 13 | 12,808 | 5,582 | 0.0041 |
-| 22 | 3 | 4,452 | 775 | 0.0008 |
-| 23 | 9 | 9,497 | 1,653 | 0.0018 |
-| 24 | 5 | 5,468 | 1,630 | 0.0014 |
-| 25 | 11 | 15,002 | 3,167 | 0.0031 |
-| 26 | 7 | 9,897 | 1,698 | 0.0018 |
-| 27 | 3 | 3,390 | 391 | 0.0005 |
+| 0 | 38 | 21,963 | 7,009 | 0.0057008 |
+| 1 | 8 | 11,740 | 1,645 | 0.0019965 |
+| 2 | 4 | 5,623 | 1,359 | 0.0012418 |
+| 3 | 11 | 13,949 | 4,877 | 0.0038334 |
+| 4 | 8 | 10,961 | 2,587 | 0.0023896 |
+| 5 | 7 | 8,359 | 1,091 | 0.0013814 |
+| 6 | 1 | 215 | 9 | 0.0000260 |
+| 7 | 7 | 7,888 | 2,816 | 0.0021968 |
+| 8 | 10 | 12,872 | 2,849 | 0.0027117 |
+| 9 | 10 | 11,912 | 2,848 | 0.0026152 |
+| 10 | 11 | 14,714 | 4,173 | 0.0035579 |
+| 11 | 7 | 7,871 | 2,562 | 0.0020681 |
+| 12 | 6 | 6,623 | 1,536 | 0.0014303 |
+| 13 | 5 | 4,090 | 1,052 | 0.0009350 |
+| 14 | 15 | 18,967 | 6,056 | 0.0049247 |
+| 15 | 9 | 11,166 | 3,005 | 0.0026191 |
+| 16 | 7 | 8,934 | 1,510 | 0.0016484 |
+| 17 | 12 | 15,309 | 2,976 | 0.0030189 |
+| 18 | 9 | 10,518 | 2,034 | 0.0020688 |
+| 19 | 8 | 9,918 | 2,124 | 0.0020538 |
+| 20 | 3 | 4,074 | 874 | 0.0008444 |
+| 21 | 13 | 12,808 | 5,582 | 0.0040718 |
+| 22 | 3 | 4,452 | 775 | 0.0008327 |
+| 23 | 9 | 9,497 | 1,653 | 0.0017762 |
+| 24 | 5 | 5,468 | 1,630 | 0.0013618 |
+| 25 | 11 | 15,002 | 3,167 | 0.0030837 |
+| 26 | 7 | 9,897 | 1,698 | 0.0018387 |
+| 27 | 3 | 3,390 | 391 | 0.0005345 |
+| **Total** | **247** | **278,180** | **69,888** | **0.0627620** |
 
 ## Against the scripted model
 
@@ -144,7 +145,9 @@ In run 3 nothing was lost. The queue turned the same order down again. This time
 
 Run 4 ended like run 3, with the same end states and the same number of every kind of write. One thing was better: the customer who asked for a call this week got day 3, not day 12. The slowest answer took 30 seconds, and none came too late.
 
-Four runs of one market are not four separate tests. Run 1 shows how the operator does in a market it has not seen. Runs 2 to 4 show that the faults it met there are fixed. Run 3 played commit `205df89` and run 4 played `ce62902`. One thing changed after run 4: how the program shuts down ([FAILURES.md](FAILURES.md)). That change has been tested only on our own machine.
+All four side by side, with every kind of write: [evidence/graded-runs.md](evidence/graded-runs.md).
+
+Four runs of one market are not four separate tests. Run 1 shows how the operator does in a market it has not seen. Runs 2 to 4 show that the faults it met there are fixed. Run 3 played commit `205df89` and run 4 played `ce62902`. Two things changed after run 4: how the program shuts down, and how it forgets people and comes back from an old copy ([FAILURES.md](FAILURES.md)). Both have been tested only on our own machine.
 
 **Practice market:** three companies, six events. Runs 3 to 6 and run 8 used the scripted model and cost nothing. One file per run in [runs/market-week/](runs/market-week/). Figures only: the market's own texts are left out.
 

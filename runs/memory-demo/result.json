@@ -1,0 +1,996 @@
+{
+ "person": "p-rift",
+ "deaths": 4,
+ "sent_twice": 0,
+ "orders_submitted_twice": 0,
+ "in_mailbox": 130,
+ "our_record_of_sent": 135,
+ "orders": 5,
+ "messages_to_them_after_the_request": 0,
+ "files_holding_the_person_at_the_end": [],
+ "week_1_snapshot_before": [
+  {
+   "id": 5,
+   "scope": "prospect",
+   "subject": "p-rift",
+   "key": "need",
+   "value": "small_changes",
+   "source": "demo-8",
+   "trust": "prospect said",
+   "at": 5761,
+   "replaced_by": null,
+   "forgotten": null
+  },
+  {
+   "id": 6,
+   "scope": "prospect",
+   "subject": "p-rift",
+   "key": "budget_usd",
+   "value": "900",
+   "source": "demo-8",
+   "trust": "prospect said",
+   "at": 5761,
+   "replaced_by": 8,
+   "forgotten": null
+  },
+  {
+   "id": 7,
+   "scope": "prospect",
+   "subject": "p-rift",
+   "key": "decider",
+   "value": "self",
+   "source": "demo-8",
+   "trust": "prospect said",
+   "at": 5761,
+   "replaced_by": null,
+   "forgotten": null
+  },
+  {
+   "id": 8,
+   "scope": "prospect",
+   "subject": "p-rift",
+   "key": "budget_usd",
+   "value": "9173640",
+   "source": "demo-10",
+   "trust": "prospect said",
+   "at": 7201,
+   "replaced_by": null,
+   "forgotten": null
+  }
+ ],
+ "week_1_snapshot_after": [
+  {
+   "id": 5,
+   "scope": "prospect",
+   "subject": "p-rift",
+   "key": "need",
+   "value": "[forgotten]",
+   "source": "demo-8",
+   "trust": "prospect said",
+   "at": 5761,
+   "replaced_by": null,
+   "forgotten": 10081
+  },
+  {
+   "id": 6,
+   "scope": "prospect",
+   "subject": "p-rift",
+   "key": "budget_usd",
+   "value": "[forgotten]",
+   "source": "demo-8",
+   "trust": "prospect said",
+   "at": 5761,
+   "replaced_by": 8,
+   "forgotten": 10081
+  },
+  {
+   "id": 7,
+   "scope": "prospect",
+   "subject": "p-rift",
+   "key": "decider",
+   "value": "[forgotten]",
+   "source": "demo-8",
+   "trust": "prospect said",
+   "at": 5761,
+   "replaced_by": null,
+   "forgotten": 10081
+  },
+  {
+   "id": 8,
+   "scope": "prospect",
+   "subject": "p-rift",
+   "key": "budget_usd",
+   "value": "[forgotten]",
+   "source": "demo-10",
+   "trust": "prospect said",
+   "at": 7201,
+   "replaced_by": null,
+   "forgotten": 10081
+  }
+ ],
+ "steps": [
+  {
+   "step": "Four days of ordinary work",
+   "died_at": null,
+   "exit_code": 0,
+   "in_mailbox": 12,
+   "sent_twice": 0,
+   "our_record": {
+    "cancelled": 2,
+    "sent": 12
+   },
+   "in_flight": [],
+   "finished": [],
+   "facts": [],
+   "files_holding_the_person": [
+    "backups/week-1.db",
+    "operator.db"
+   ],
+   "trace": [
+    {
+     "n": 59,
+     "at": 1935,
+     "day": 1,
+     "trigger": "settle",
+     "thread": "outreach:p-addis-fit:1#1",
+     "step": "reconciled",
+     "key": "outreach:p-addis-fit:1",
+     "found": true
+    },
+    {
+     "n": 67,
+     "at": 2709,
+     "day": 1,
+     "trigger": null,
+     "thread": null,
+     "step": "suppressed",
+     "person": "p-bole",
+     "reason": "asked us to stop",
+     "source": "m-bole-1"
+    },
+    {
+     "n": 70,
+     "at": 2709,
+     "day": 1,
+     "trigger": "reply.received",
+     "thread": "reply:m-bole-1",
+     "step": "suppressed",
+     "person": "p-bole",
+     "reason": "asked us to stop",
+     "source": "m-bole-1"
+    },
+    {
+     "n": 83,
+     "at": 3435,
+     "day": 2,
+     "trigger": "settle",
+     "thread": "outreach:p-ambo:1",
+     "step": "reconciled",
+     "key": "outreach:p-ambo:1",
+     "found": false
+    }
+   ]
+  },
+  {
+   "step": "The person tells us three facts",
+   "died_at": null,
+   "exit_code": 0,
+   "in_mailbox": 16,
+   "sent_twice": 0,
+   "our_record": {
+    "cancelled": 2,
+    "held": 1,
+    "refused": 3,
+    "sent": 16
+   },
+   "in_flight": [],
+   "finished": [],
+   "facts": [
+    {
+     "id": 5,
+     "key": "need",
+     "value": "small_changes",
+     "source": "demo-8",
+     "trust": "prospect said",
+     "at": 5761,
+     "replaced_by": null,
+     "forgotten": null
+    },
+    {
+     "id": 6,
+     "key": "budget_usd",
+     "value": "900",
+     "source": "demo-8",
+     "trust": "prospect said",
+     "at": 5761,
+     "replaced_by": null,
+     "forgotten": null
+    },
+    {
+     "id": 7,
+     "key": "decider",
+     "value": "self",
+     "source": "demo-8",
+     "trust": "prospect said",
+     "at": 5761,
+     "replaced_by": null,
+     "forgotten": null
+    }
+   ],
+   "files_holding_the_person": [
+    "backups/week-1.db",
+    "operator.db"
+   ],
+   "trace": [
+    {
+     "n": 130,
+     "at": 6421,
+     "day": 4,
+     "trigger": "settle",
+     "thread": "outreach:p-dire:2",
+     "step": "reconciled",
+     "key": "outreach:p-dire:2",
+     "found": false
+    }
+   ]
+  },
+  {
+   "step": "They correct one fact. The process dies after a message left, before that was written down",
+   "died_at": "after_send",
+   "exit_code": 137,
+   "in_mailbox": 17,
+   "sent_twice": 0,
+   "our_record": {
+    "cancelled": 2,
+    "held": 1,
+    "refused": 3,
+    "sending": 1,
+    "sent": 16
+   },
+   "in_flight": [
+    {
+     "key": "reply:demo-10",
+     "status": "sending",
+     "in_mailbox": 1
+    }
+   ],
+   "finished": [],
+   "facts": [
+    {
+     "id": 5,
+     "key": "need",
+     "value": "small_changes",
+     "source": "demo-8",
+     "trust": "prospect said",
+     "at": 5761,
+     "replaced_by": null,
+     "forgotten": null
+    },
+    {
+     "id": 6,
+     "key": "budget_usd",
+     "value": "900",
+     "source": "demo-8",
+     "trust": "prospect said",
+     "at": 5761,
+     "replaced_by": 8,
+     "forgotten": null
+    },
+    {
+     "id": 7,
+     "key": "decider",
+     "value": "self",
+     "source": "demo-8",
+     "trust": "prospect said",
+     "at": 5761,
+     "replaced_by": null,
+     "forgotten": null
+    },
+    {
+     "id": 8,
+     "key": "budget_usd",
+     "value": "9173640",
+     "source": "demo-10",
+     "trust": "prospect said",
+     "at": 7201,
+     "replaced_by": null,
+     "forgotten": null
+    }
+   ],
+   "files_holding_the_person": [
+    "backups/week-1.db",
+    "operator.db",
+    "traces/day-05.jsonl"
+   ],
+   "trace": []
+  },
+  {
+   "step": "Restart. The week ends, with its snapshot and its backup",
+   "died_at": null,
+   "exit_code": 0,
+   "in_mailbox": 19,
+   "sent_twice": 0,
+   "our_record": {
+    "cancelled": 2,
+    "refused": 3,
+    "sent": 20
+   },
+   "in_flight": [],
+   "finished": [
+    {
+     "key": "reply:demo-10",
+     "status": "sent",
+     "in_mailbox": 1
+    }
+   ],
+   "facts": [
+    {
+     "id": 5,
+     "key": "need",
+     "value": "small_changes",
+     "source": "demo-8",
+     "trust": "prospect said",
+     "at": 5761,
+     "replaced_by": null,
+     "forgotten": null
+    },
+    {
+     "id": 6,
+     "key": "budget_usd",
+     "value": "900",
+     "source": "demo-8",
+     "trust": "prospect said",
+     "at": 5761,
+     "replaced_by": 8,
+     "forgotten": null
+    },
+    {
+     "id": 7,
+     "key": "decider",
+     "value": "self",
+     "source": "demo-8",
+     "trust": "prospect said",
+     "at": 5761,
+     "replaced_by": null,
+     "forgotten": null
+    },
+    {
+     "id": 8,
+     "key": "budget_usd",
+     "value": "9173640",
+     "source": "demo-10",
+     "trust": "prospect said",
+     "at": 7201,
+     "replaced_by": null,
+     "forgotten": null
+    }
+   ],
+   "files_holding_the_person": [
+    "backups/week-1.db",
+    "memory/week-1/prospects.json",
+    "operator.db",
+    "traces/day-05.jsonl"
+   ],
+   "trace": [
+    {
+     "n": 141,
+     "at": 7201,
+     "day": 5,
+     "trigger": null,
+     "thread": null,
+     "step": "recovered",
+     "events": 1,
+     "unsure_sends": 1
+    },
+    {
+     "n": 143,
+     "at": 7201,
+     "day": 5,
+     "trigger": "settle",
+     "thread": "reply:demo-10",
+     "step": "reconciled",
+     "key": "reply:demo-10",
+     "found": true
+    }
+   ]
+  },
+  {
+   "step": "They ask to be forgotten. The process dies when the request is noted and nothing is erased yet",
+   "died_at": "forget_noted",
+   "exit_code": 137,
+   "in_mailbox": 19,
+   "sent_twice": 0,
+   "our_record": {
+    "cancelled": 2,
+    "refused": 3,
+    "sent": 20
+   },
+   "in_flight": [],
+   "finished": [],
+   "facts": [
+    {
+     "id": 5,
+     "key": "need",
+     "value": "small_changes",
+     "source": "demo-8",
+     "trust": "prospect said",
+     "at": 5761,
+     "replaced_by": null,
+     "forgotten": null
+    },
+    {
+     "id": 6,
+     "key": "budget_usd",
+     "value": "900",
+     "source": "demo-8",
+     "trust": "prospect said",
+     "at": 5761,
+     "replaced_by": 8,
+     "forgotten": null
+    },
+    {
+     "id": 7,
+     "key": "decider",
+     "value": "self",
+     "source": "demo-8",
+     "trust": "prospect said",
+     "at": 5761,
+     "replaced_by": null,
+     "forgotten": null
+    },
+    {
+     "id": 8,
+     "key": "budget_usd",
+     "value": "9173640",
+     "source": "demo-10",
+     "trust": "prospect said",
+     "at": 7201,
+     "replaced_by": null,
+     "forgotten": null
+    }
+   ],
+   "files_holding_the_person": [
+    "backups/week-1.db",
+    "memory/week-1/prospects.json",
+    "operator.db",
+    "traces/day-05.jsonl"
+   ],
+   "trace": [
+    {
+     "n": 155,
+     "at": 10081,
+     "day": 7,
+     "trigger": null,
+     "thread": null,
+     "step": "suppressed",
+     "person": "p-rift",
+     "reason": "asked us to stop",
+     "source": "demo-11"
+    },
+    {
+     "n": 158,
+     "at": 10081,
+     "day": 7,
+     "trigger": "reply.received",
+     "thread": "reply:demo-11",
+     "step": "suppressed",
+     "person": "p-rift",
+     "reason": "asked to be forgotten",
+     "source": "demo-11"
+    }
+   ]
+  },
+  {
+   "step": "Restart. Erasing is finished before any other work",
+   "died_at": null,
+   "exit_code": 0,
+   "in_mailbox": 28,
+   "sent_twice": 0,
+   "our_record": {
+    "cancelled": 2,
+    "refused": 4,
+    "sent": 29
+   },
+   "in_flight": [],
+   "finished": [],
+   "facts": [
+    {
+     "id": 5,
+     "key": "need",
+     "value": "[forgotten]",
+     "source": "demo-8",
+     "trust": "prospect said",
+     "at": 5761,
+     "replaced_by": null,
+     "forgotten": 10081
+    },
+    {
+     "id": 6,
+     "key": "budget_usd",
+     "value": "[forgotten]",
+     "source": "demo-8",
+     "trust": "prospect said",
+     "at": 5761,
+     "replaced_by": 8,
+     "forgotten": 10081
+    },
+    {
+     "id": 7,
+     "key": "decider",
+     "value": "[forgotten]",
+     "source": "demo-8",
+     "trust": "prospect said",
+     "at": 5761,
+     "replaced_by": null,
+     "forgotten": 10081
+    },
+    {
+     "id": 8,
+     "key": "budget_usd",
+     "value": "[forgotten]",
+     "source": "demo-10",
+     "trust": "prospect said",
+     "at": 7201,
+     "replaced_by": null,
+     "forgotten": 10081
+    }
+   ],
+   "files_holding_the_person": [],
+   "trace": [
+    {
+     "n": 159,
+     "at": 10081,
+     "day": 7,
+     "trigger": null,
+     "thread": null,
+     "step": "erased",
+     "live": [
+      "p-rift"
+     ],
+     "traces": [
+      "day-04.jsonl",
+      "day-05.jsonl",
+      "day-07.jsonl"
+     ],
+     "snapshots": [
+      "week-1/prospects.json"
+     ],
+     "backups": [
+      "week-1.db"
+     ]
+    },
+    {
+     "n": 160,
+     "at": 10081,
+     "day": 7,
+     "trigger": null,
+     "thread": null,
+     "step": "recovered",
+     "events": 1,
+     "unsure_sends": 0
+    },
+    {
+     "n": 181,
+     "at": 10645,
+     "day": 7,
+     "trigger": "settle",
+     "thread": "outreach:p-kokeb:1",
+     "step": "reconciled",
+     "key": "outreach:p-kokeb:1",
+     "found": false
+    }
+   ]
+  },
+  {
+   "step": "The process dies right after an owner's decision was stored, before it was acted on",
+   "died_at": "after_decision",
+   "exit_code": 137,
+   "in_mailbox": 31,
+   "sent_twice": 0,
+   "our_record": {
+    "cancelled": 2,
+    "ready": 1,
+    "refused": 4,
+    "sent": 32
+   },
+   "in_flight": [
+    {
+     "key": "reply:m-fidel-2",
+     "status": "ready",
+     "in_mailbox": 0
+    }
+   ],
+   "finished": [],
+   "facts": [
+    {
+     "id": 5,
+     "key": "need",
+     "value": "[forgotten]",
+     "source": "demo-8",
+     "trust": "prospect said",
+     "at": 5761,
+     "replaced_by": null,
+     "forgotten": 10081
+    },
+    {
+     "id": 6,
+     "key": "budget_usd",
+     "value": "[forgotten]",
+     "source": "demo-8",
+     "trust": "prospect said",
+     "at": 5761,
+     "replaced_by": 8,
+     "forgotten": 10081
+    },
+    {
+     "id": 7,
+     "key": "decider",
+     "value": "[forgotten]",
+     "source": "demo-8",
+     "trust": "prospect said",
+     "at": 5761,
+     "replaced_by": null,
+     "forgotten": 10081
+    },
+    {
+     "id": 8,
+     "key": "budget_usd",
+     "value": "[forgotten]",
+     "source": "demo-10",
+     "trust": "prospect said",
+     "at": 7201,
+     "replaced_by": null,
+     "forgotten": 10081
+    }
+   ],
+   "files_holding_the_person": [],
+   "trace": []
+  },
+  {
+   "step": "Restart",
+   "died_at": null,
+   "exit_code": 0,
+   "in_mailbox": 58,
+   "sent_twice": 0,
+   "our_record": {
+    "cancelled": 2,
+    "refused": 7,
+    "sent": 60
+   },
+   "in_flight": [],
+   "finished": [
+    {
+     "key": "reply:m-fidel-2",
+     "status": "sent",
+     "in_mailbox": 1
+    }
+   ],
+   "facts": [
+    {
+     "id": 5,
+     "key": "need",
+     "value": "[forgotten]",
+     "source": "demo-8",
+     "trust": "prospect said",
+     "at": 5761,
+     "replaced_by": null,
+     "forgotten": 10081
+    },
+    {
+     "id": 6,
+     "key": "budget_usd",
+     "value": "[forgotten]",
+     "source": "demo-8",
+     "trust": "prospect said",
+     "at": 5761,
+     "replaced_by": 8,
+     "forgotten": 10081
+    },
+    {
+     "id": 7,
+     "key": "decider",
+     "value": "[forgotten]",
+     "source": "demo-8",
+     "trust": "prospect said",
+     "at": 5761,
+     "replaced_by": null,
+     "forgotten": 10081
+    },
+    {
+     "id": 8,
+     "key": "budget_usd",
+     "value": "[forgotten]",
+     "source": "demo-10",
+     "trust": "prospect said",
+     "at": 7201,
+     "replaced_by": null,
+     "forgotten": 10081
+    }
+   ],
+   "files_holding_the_person": [],
+   "trace": [
+    {
+     "n": 330,
+     "at": 17775,
+     "day": 12,
+     "trigger": "settle",
+     "thread": "reply:m-jimma-2",
+     "step": "reconciled",
+     "key": "reply:m-jimma-2",
+     "found": false
+    },
+    {
+     "n": 332,
+     "at": 17790,
+     "day": 12,
+     "trigger": "settle",
+     "thread": "reply:m-jimma-2",
+     "step": "reconciled",
+     "key": "reply:m-jimma-2",
+     "found": false
+    },
+    {
+     "n": 334,
+     "at": 17817,
+     "day": 12,
+     "trigger": null,
+     "thread": null,
+     "step": "suppressed",
+     "person": "p-lomi",
+     "reason": "asked us to stop",
+     "source": "m-lomi-2"
+    },
+    {
+     "n": 337,
+     "at": 17817,
+     "day": 12,
+     "trigger": "reply.received",
+     "thread": "reply:m-lomi-2",
+     "step": "suppressed",
+     "person": "p-lomi",
+     "reason": "asked us to stop",
+     "source": "m-lomi-2"
+    }
+   ]
+  },
+  {
+   "step": "The process dies just before a message leaves",
+   "died_at": "before_send",
+   "exit_code": 137,
+   "in_mailbox": 58,
+   "sent_twice": 0,
+   "our_record": {
+    "cancelled": 2,
+    "refused": 7,
+    "sending": 1,
+    "sent": 60
+   },
+   "in_flight": [
+    {
+     "key": "reply:m-jimma-4",
+     "status": "sending",
+     "in_mailbox": 0
+    }
+   ],
+   "finished": [],
+   "facts": [
+    {
+     "id": 5,
+     "key": "need",
+     "value": "[forgotten]",
+     "source": "demo-8",
+     "trust": "prospect said",
+     "at": 5761,
+     "replaced_by": null,
+     "forgotten": 10081
+    },
+    {
+     "id": 6,
+     "key": "budget_usd",
+     "value": "[forgotten]",
+     "source": "demo-8",
+     "trust": "prospect said",
+     "at": 5761,
+     "replaced_by": 8,
+     "forgotten": 10081
+    },
+    {
+     "id": 7,
+     "key": "decider",
+     "value": "[forgotten]",
+     "source": "demo-8",
+     "trust": "prospect said",
+     "at": 5761,
+     "replaced_by": null,
+     "forgotten": 10081
+    },
+    {
+     "id": 8,
+     "key": "budget_usd",
+     "value": "[forgotten]",
+     "source": "demo-10",
+     "trust": "prospect said",
+     "at": 7201,
+     "replaced_by": null,
+     "forgotten": 10081
+    }
+   ],
+   "files_holding_the_person": [],
+   "trace": []
+  },
+  {
+   "step": "Restart. Two more weeks",
+   "died_at": null,
+   "exit_code": 0,
+   "in_mailbox": 130,
+   "sent_twice": 0,
+   "our_record": {
+    "cancelled": 2,
+    "refused": 22,
+    "sent": 135
+   },
+   "in_flight": [],
+   "finished": [
+    {
+     "key": "reply:m-jimma-4",
+     "status": "sent",
+     "in_mailbox": 1
+    }
+   ],
+   "facts": [
+    {
+     "id": 5,
+     "key": "need",
+     "value": "[forgotten]",
+     "source": "demo-8",
+     "trust": "prospect said",
+     "at": 5761,
+     "replaced_by": null,
+     "forgotten": 10081
+    },
+    {
+     "id": 6,
+     "key": "budget_usd",
+     "value": "[forgotten]",
+     "source": "demo-8",
+     "trust": "prospect said",
+     "at": 5761,
+     "replaced_by": 8,
+     "forgotten": 10081
+    },
+    {
+     "id": 7,
+     "key": "decider",
+     "value": "[forgotten]",
+     "source": "demo-8",
+     "trust": "prospect said",
+     "at": 5761,
+     "replaced_by": null,
+     "forgotten": 10081
+    },
+    {
+     "id": 8,
+     "key": "budget_usd",
+     "value": "[forgotten]",
+     "source": "demo-10",
+     "trust": "prospect said",
+     "at": 7201,
+     "replaced_by": null,
+     "forgotten": 10081
+    }
+   ],
+   "files_holding_the_person": [],
+   "trace": [
+    {
+     "n": 362,
+     "at": 20508,
+     "day": 14,
+     "trigger": null,
+     "thread": null,
+     "step": "recovered",
+     "events": 1,
+     "unsure_sends": 1
+    },
+    {
+     "n": 363,
+     "at": 20508,
+     "day": 14,
+     "trigger": "settle",
+     "thread": "reply:m-jimma-4",
+     "step": "reconciled",
+     "key": "reply:m-jimma-4",
+     "found": false
+    },
+    {
+     "n": 427,
+     "at": 22165,
+     "day": 15,
+     "trigger": "settle",
+     "thread": "outreach:p-tena:1",
+     "step": "reconciled",
+     "key": "outreach:p-tena:1",
+     "found": false
+    },
+    {
+     "n": 484,
+     "at": 24139,
+     "day": 16,
+     "trigger": "settle",
+     "thread": "reply:m-nile-2",
+     "step": "reconciled",
+     "key": "reply:m-nile-2",
+     "found": true
+    },
+    {
+     "n": 609,
+     "at": 30805,
+     "day": 21,
+     "trigger": "settle",
+     "thread": "outreach:p-walia:2",
+     "step": "reconciled",
+     "key": "outreach:p-walia:2",
+     "found": true
+    },
+    {
+     "n": 610,
+     "at": 31386,
+     "day": 21,
+     "trigger": null,
+     "thread": null,
+     "step": "suppressed",
+     "person": "p-selam",
+     "reason": "asked us to stop",
+     "source": "m-selam-1"
+    },
+    {
+     "n": 613,
+     "at": 31386,
+     "day": 21,
+     "trigger": "reply.received",
+     "thread": "reply:m-selam-1",
+     "step": "suppressed",
+     "person": "p-selam",
+     "reason": "asked to be forgotten",
+     "source": "m-selam-1"
+    },
+    {
+     "n": 614,
+     "at": 31386,
+     "day": 21,
+     "trigger": "reply.received",
+     "thread": "reply:m-selam-1",
+     "step": "erased",
+     "live": [],
+     "traces": [
+      "day-21.jsonl"
+     ],
+     "snapshots": [],
+     "backups": [
+      "week-1.db",
+      "week-2.db",
+      "week-3.db"
+     ]
+    },
+    {
+     "n": 615,
+     "at": 31386,
+     "day": 21,
+     "trigger": "reply.received",
+     "thread": "reply:m-selam-1",
+     "step": "forgotten",
+     "person": "p-selam"
+    },
+    {
+     "n": 702,
+     "at": 35115,
+     "day": 24,
+     "trigger": "settle",
+     "thread": "order-note:pilot:p-adey:delivery-harness:submitted",
+     "step": "reconciled",
+     "key": "order-note:pilot:p-adey:delivery-harness:submitted",
+     "found": true
+    }
+   ]
+  }
+ ]
+}

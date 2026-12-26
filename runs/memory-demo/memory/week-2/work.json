@@ -1,0 +1,757 @@
+{
+ "as_of": "Mon 18 Jan, 00:00",
+ "promises": [
+  {
+   "id": 1,
+   "person": "p-ambo",
+   "text": "write again on Thu 21 Jan, 20:32",
+   "due": 25712,
+   "status": "open",
+   "source": "m-ambo-1"
+  }
+ ],
+ "forecasts": [
+  {
+   "week": 0,
+   "contacts": 9,
+   "replies": 3,
+   "wins": 1,
+   "actual": "{\"contacts\": 9, \"replies\": 4, \"wins_total\": 1}",
+   "change": "none"
+  },
+  {
+   "week": 1,
+   "contacts": 9,
+   "replies": 3,
+   "wins": 1,
+   "actual": null,
+   "change": "forecast_higher"
+  }
+ ],
+ "orders": [
+  {
+   "id": "pilot:p-addis-fit:delivery-harness",
+   "person": "p-addis-fit",
+   "team": "addis-fit",
+   "product": "delivery-harness",
+   "price": 240,
+   "units": 3,
+   "status": "placed",
+   "state": "delivered",
+   "approval": "apr-f5e605f0a318e66a",
+   "at": 7680,
+   "since": 16320
+  },
+  {
+   "id": "pilot:p-fidel:delivery-harness",
+   "person": "p-fidel",
+   "team": "fidel",
+   "product": "delivery-harness",
+   "price": 240,
+   "units": 3,
+   "status": "placed",
+   "state": "building",
+   "approval": "apr-f037a8d9b13b0046",
+   "at": 14880,
+   "since": 17760
+  }
+ ],
+ "calls": [
+  {
+   "person": "p-anbessa",
+   "slot": "Fri 15 Jan, 10:00",
+   "at": 13043
+  },
+  {
+   "person": "p-kokeb",
+   "slot": "Mon 18 Jan, 14:00",
+   "at": 14969
+  }
+ ],
+ "quotes": [
+  {
+   "id": 1,
+   "person": "p-adey",
+   "product": "delivery-harness",
+   "version": 1,
+   "price": 240,
+   "units": 3,
+   "at": 4800,
+   "key": "reply:m-adey-1"
+  },
+  {
+   "id": 2,
+   "person": "p-addis-fit",
+   "product": "delivery-harness",
+   "version": 1,
+   "price": 240,
+   "units": 3,
+   "at": 4800,
+   "key": "reply:m-addis-fit-2"
+  },
+  {
+   "id": 3,
+   "person": "p-fidel",
+   "product": "delivery-harness",
+   "version": 1,
+   "price": 240,
+   "units": 3,
+   "at": 12495,
+   "key": "reply:m-fidel-2"
+  },
+  {
+   "id": 4,
+   "person": "p-mesob",
+   "product": "delivery-harness",
+   "version": 1,
+   "price": 240,
+   "units": 3,
+   "at": 16564,
+   "key": "reply:m-mesob-1"
+  },
+  {
+   "id": 5,
+   "person": "p-jimma",
+   "product": "delivery-harness",
+   "version": 1,
+   "price": 240,
+   "units": 3,
+   "at": 16861,
+   "key": "reply:m-jimma-1"
+  },
+  {
+   "id": 6,
+   "person": "p-gebeya",
+   "product": "delivery-harness",
+   "version": 1,
+   "price": 240,
+   "units": 3,
+   "at": 19200,
+   "key": "reply:m-gebeya-2"
+  }
+ ],
+ "outbox": [
+  {
+   "key": "outreach:p-addis-fit:1~d33fd0ad",
+   "action": "first_contact",
+   "status": "cancelled",
+   "approval": "tpl-daddbab904aa8a49",
+   "made": 540,
+   "sent": null,
+   "reason": "edited by the owner"
+  },
+  {
+   "key": "outreach:p-bole:1~555f9b83",
+   "action": "first_contact",
+   "status": "cancelled",
+   "approval": "tpl-daddbab904aa8a49",
+   "made": 550,
+   "sent": null,
+   "reason": "edited by the owner"
+  },
+  {
+   "key": "outreach:p-addis-fit:1",
+   "action": "first_contact",
+   "status": "sent",
+   "approval": "tpl-fa3747068af79a58",
+   "made": 836,
+   "sent": 1935,
+   "reason": null
+  },
+  {
+   "key": "outreach:p-bole:1",
+   "action": "first_contact",
+   "status": "sent",
+   "approval": "tpl-fa3747068af79a58",
+   "made": 836,
+   "sent": 1920,
+   "reason": null
+  },
+  {
+   "key": "outreach:p-adey:1",
+   "action": "first_contact",
+   "status": "sent",
+   "approval": "tpl-fa3747068af79a58",
+   "made": 1980,
+   "sent": 1980,
+   "reason": null
+  },
+  {
+   "key": "outreach:p-dire:1",
+   "action": "first_contact",
+   "status": "sent",
+   "approval": "tpl-0183e3b5fed95e10",
+   "made": 1990,
+   "sent": 2086,
+   "reason": null
+  },
+  {
+   "key": "reply:m-addis-fit-1",
+   "action": "answer_with_evidence",
+   "status": "sent",
+   "approval": null,
+   "made": 3224,
+   "sent": 3224,
+   "reason": null
+  },
+  {
+   "key": "outreach:p-ambo:1",
+   "action": "first_contact",
+   "status": "sent",
+   "approval": "tpl-fa3747068af79a58",
+   "made": 3420,
+   "sent": 3435,
+   "reason": null
+  },
+  {
+   "key": "outreach:p-enset:1",
+   "action": "first_contact",
+   "status": "sent",
+   "approval": "tpl-fa3747068af79a58",
+   "made": 3430,
+   "sent": 3430,
+   "reason": null
+  },
+  {
+   "key": "reply:m-adey-1",
+   "action": "price",
+   "status": "sent",
+   "approval": "apr-9f0d00d04749c964",
+   "made": 4083,
+   "sent": 4800,
+   "reason": null
+  },
+  {
+   "key": "reply:m-addis-fit-2",
+   "action": "price",
+   "status": "sent",
+   "approval": "apr-f5530c2893de871d",
+   "made": 4406,
+   "sent": 4800,
+   "reason": null
+  },
+  {
+   "key": "outreach:p-anbessa:1",
+   "action": "first_contact",
+   "status": "sent",
+   "approval": "tpl-0183e3b5fed95e10",
+   "made": 4860,
+   "sent": 4860,
+   "reason": null
+  },
+  {
+   "key": "outreach:p-entoto:1",
+   "action": "first_contact",
+   "status": "sent",
+   "approval": "tpl-ed44ef6c22564099",
+   "made": 4870,
+   "sent": 5094,
+   "reason": null
+  },
+  {
+   "key": "reply:m-ambo-1",
+   "action": "answer_with_evidence",
+   "status": "sent",
+   "approval": null,
+   "made": 5552,
+   "sent": 5552,
+   "reason": null
+  },
+  {
+   "key": "reply:demo-8",
+   "action": "propose_call",
+   "status": "sent",
+   "approval": null,
+   "made": 5761,
+   "sent": 5761,
+   "reason": null
+  },
+  {
+   "key": "reply:m-addis-fit-3",
+   "action": "pilot_terms",
+   "status": "sent",
+   "approval": "apr-215eb8d9f6d45139",
+   "made": 5826,
+   "sent": 6240,
+   "reason": null
+  },
+  {
+   "key": "outreach:p-bole:2",
+   "action": "followup",
+   "status": "refused",
+   "approval": null,
+   "made": 6240,
+   "sent": null,
+   "reason": "contact_opted_out"
+  },
+  {
+   "key": "outreach:p-addis-fit:2",
+   "action": "followup",
+   "status": "refused",
+   "approval": null,
+   "made": 6255,
+   "sent": null,
+   "reason": "sequence ended by a reply"
+  },
+  {
+   "key": "outreach:p-adey:2",
+   "action": "followup",
+   "status": "refused",
+   "approval": null,
+   "made": 6300,
+   "sent": null,
+   "reason": "sequence ended by a reply"
+  },
+  {
+   "key": "outreach:p-axum:1",
+   "action": "first_contact",
+   "status": "sent",
+   "approval": "tpl-ab8c138cce2ec659",
+   "made": 6300,
+   "sent": 6527,
+   "reason": null
+  },
+  {
+   "key": "outreach:p-dire:2",
+   "action": "followup",
+   "status": "sent",
+   "approval": null,
+   "made": 6406,
+   "sent": 6421,
+   "reason": null
+  },
+  {
+   "key": "pilot:p-addis-fit:delivery-harness",
+   "action": "pilot_order",
+   "status": "sent",
+   "approval": "apr-f5e605f0a318e66a",
+   "made": 6876,
+   "sent": 7680,
+   "reason": null
+  },
+  {
+   "key": "reply:demo-10",
+   "action": "propose_call",
+   "status": "sent",
+   "approval": null,
+   "made": 7201,
+   "sent": 7201,
+   "reason": null
+  },
+  {
+   "key": "order-note:pilot:p-addis-fit:delivery-harness:submitted",
+   "action": "order_update",
+   "status": "sent",
+   "approval": null,
+   "made": 7680,
+   "sent": 7680,
+   "reason": null
+  },
+  {
+   "key": "order-note:pilot:p-addis-fit:delivery-harness:accepted",
+   "action": "order_update",
+   "status": "sent",
+   "approval": null,
+   "made": 9120,
+   "sent": 9120,
+   "reason": null
+  },
+  {
+   "key": "order-note:pilot:p-addis-fit:delivery-harness:building",
+   "action": "order_update",
+   "status": "sent",
+   "approval": null,
+   "made": 10560,
+   "sent": 10560,
+   "reason": null
+  },
+  {
+   "key": "outreach:p-anbessa:2",
+   "action": "followup",
+   "status": "sent",
+   "approval": null,
+   "made": 10620,
+   "sent": 10620,
+   "reason": null
+  },
+  {
+   "key": "outreach:p-fidel:1",
+   "action": "first_contact",
+   "status": "sent",
+   "approval": "tpl-fa3747068af79a58",
+   "made": 10620,
+   "sent": 10620,
+   "reason": null
+  },
+  {
+   "key": "outreach:p-enset:2",
+   "action": "followup",
+   "status": "sent",
+   "approval": null,
+   "made": 10630,
+   "sent": 10630,
+   "reason": null
+  },
+  {
+   "key": "outreach:p-kokeb:1",
+   "action": "first_contact",
+   "status": "sent",
+   "approval": "tpl-ab8c138cce2ec659",
+   "made": 10630,
+   "sent": 10645,
+   "reason": null
+  },
+  {
+   "key": "outreach:p-ambo:2",
+   "action": "followup",
+   "status": "refused",
+   "approval": null,
+   "made": 10635,
+   "sent": null,
+   "reason": "sequence ended by a reply"
+  },
+  {
+   "key": "reply:m-anbessa-1",
+   "action": "answer_with_evidence",
+   "status": "sent",
+   "approval": null,
+   "made": 10732,
+   "sent": 10732,
+   "reason": null
+  },
+  {
+   "key": "outreach:p-axum:2",
+   "action": "followup",
+   "status": "sent",
+   "approval": null,
+   "made": 10847,
+   "sent": 10847,
+   "reason": null
+  },
+  {
+   "key": "outreach:p-entoto:2",
+   "action": "followup",
+   "status": "sent",
+   "approval": null,
+   "made": 10854,
+   "sent": 10854,
+   "reason": null
+  },
+  {
+   "key": "reply:m-fidel-1",
+   "action": "answer_with_evidence",
+   "status": "sent",
+   "approval": null,
+   "made": 10907,
+   "sent": 10907,
+   "reason": null
+  },
+  {
+   "key": "reply:m-kokeb-1",
+   "action": "answer_with_evidence",
+   "status": "sent",
+   "approval": null,
+   "made": 11803,
+   "sent": 11803,
+   "reason": null
+  },
+  {
+   "key": "outreach:p-gebeya:1",
+   "action": "first_contact",
+   "status": "sent",
+   "approval": "tpl-fa3747068af79a58",
+   "made": 12060,
+   "sent": 12060,
+   "reason": null
+  },
+  {
+   "key": "outreach:p-lalibela:1",
+   "action": "first_contact",
+   "status": "sent",
+   "approval": "tpl-fa3747068af79a58",
+   "made": 12070,
+   "sent": 12070,
+   "reason": null
+  },
+  {
+   "key": "reply:m-fidel-2",
+   "action": "pilot_terms",
+   "status": "sent",
+   "approval": "apr-8bcf67169cf5f7ba",
+   "made": 12215,
+   "sent": 12495,
+   "reason": null
+  },
+  {
+   "key": "reply:m-anbessa-2",
+   "action": "propose_call",
+   "status": "sent",
+   "approval": null,
+   "made": 12642,
+   "sent": 12642,
+   "reason": null
+  },
+  {
+   "key": "reply:m-kokeb-2",
+   "action": "propose_call",
+   "status": "sent",
+   "approval": null,
+   "made": 12656,
+   "sent": 12656,
+   "reason": null
+  },
+  {
+   "key": "reply:m-anbessa-3",
+   "action": "book_call",
+   "status": "sent",
+   "approval": null,
+   "made": 13043,
+   "sent": 13043,
+   "reason": null
+  },
+  {
+   "key": "order-note:pilot:p-addis-fit:delivery-harness:in_review",
+   "action": "order_update",
+   "status": "sent",
+   "approval": null,
+   "made": 13440,
+   "sent": 13440,
+   "reason": null
+  },
+  {
+   "key": "reply:m-kokeb-3",
+   "action": "propose_call",
+   "status": "sent",
+   "approval": null,
+   "made": 13492,
+   "sent": 13492,
+   "reason": null
+  },
+  {
+   "key": "outreach:p-gondar:1",
+   "action": "first_contact",
+   "status": "sent",
+   "approval": "tpl-ed44ef6c22564099",
+   "made": 13500,
+   "sent": 13500,
+   "reason": null
+  },
+  {
+   "key": "outreach:p-lomi:1",
+   "action": "first_contact",
+   "status": "sent",
+   "approval": "tpl-ab8c138cce2ec659",
+   "made": 13510,
+   "sent": 13510,
+   "reason": null
+  },
+  {
+   "key": "outreach:p-dire:3",
+   "action": "followup",
+   "status": "sent",
+   "approval": null,
+   "made": 13621,
+   "sent": 13621,
+   "reason": null
+  },
+  {
+   "key": "pilot:p-fidel:delivery-harness",
+   "action": "pilot_order",
+   "status": "sent",
+   "approval": "apr-f037a8d9b13b0046",
+   "made": 14314,
+   "sent": 14880,
+   "reason": null
+  },
+  {
+   "key": "reply:m-gondar-1",
+   "action": "price",
+   "status": "refused",
+   "approval": "apr-dd3ebd7f7c90354f",
+   "made": 14519,
+   "sent": null,
+   "reason": "rejected by the owner: I want to answer this one myself."
+  },
+  {
+   "key": "order-note:pilot:p-fidel:delivery-harness:submitted",
+   "action": "order_update",
+   "status": "sent",
+   "approval": null,
+   "made": 14880,
+   "sent": 14880,
+   "reason": null
+  },
+  {
+   "key": "outreach:p-fidel:2",
+   "action": "followup",
+   "status": "refused",
+   "approval": null,
+   "made": 14940,
+   "sent": null,
+   "reason": "sequence ended by a reply"
+  },
+  {
+   "key": "outreach:p-hawi:1",
+   "action": "first_contact",
+   "status": "sent",
+   "approval": "tpl-ab8c138cce2ec659",
+   "made": 14940,
+   "sent": 14940,
+   "reason": null
+  },
+  {
+   "key": "outreach:p-mesob:1",
+   "action": "first_contact",
+   "status": "sent",
+   "approval": "tpl-fa3747068af79a58",
+   "made": 14950,
+   "sent": 14950,
+   "reason": null
+  },
+  {
+   "key": "outreach:p-kokeb:2",
+   "action": "followup",
+   "status": "refused",
+   "approval": null,
+   "made": 14965,
+   "sent": null,
+   "reason": "sequence ended by a reply"
+  },
+  {
+   "key": "reply:m-kokeb-4",
+   "action": "book_call",
+   "status": "sent",
+   "approval": null,
+   "made": 14969,
+   "sent": 14969,
+   "reason": null
+  },
+  {
+   "key": "reply:m-lomi-1",
+   "action": "answer_with_evidence",
+   "status": "sent",
+   "approval": null,
+   "made": 15710,
+   "sent": 15710,
+   "reason": null
+  },
+  {
+   "key": "order-note:pilot:p-addis-fit:delivery-harness:delivered",
+   "action": "order_update",
+   "status": "sent",
+   "approval": null,
+   "made": 16320,
+   "sent": 16320,
+   "reason": null
+  },
+  {
+   "key": "order-note:pilot:p-fidel:delivery-harness:accepted",
+   "action": "order_update",
+   "status": "sent",
+   "approval": null,
+   "made": 16320,
+   "sent": 16320,
+   "reason": null
+  },
+  {
+   "key": "outreach:p-gebeya:2",
+   "action": "followup",
+   "status": "sent",
+   "approval": null,
+   "made": 16380,
+   "sent": 16380,
+   "reason": null
+  },
+  {
+   "key": "outreach:p-jimma:1",
+   "action": "first_contact",
+   "status": "sent",
+   "approval": "tpl-fa3747068af79a58",
+   "made": 16380,
+   "sent": 16380,
+   "reason": null
+  },
+  {
+   "key": "outreach:p-lalibela:2",
+   "action": "followup",
+   "status": "sent",
+   "approval": null,
+   "made": 16390,
+   "sent": 16390,
+   "reason": null
+  },
+  {
+   "key": "reply:m-mesob-1",
+   "action": "price",
+   "status": "sent",
+   "approval": "apr-8443c1b0640a85ec",
+   "made": 16518,
+   "sent": 16564,
+   "reason": null
+  },
+  {
+   "key": "reply:m-jimma-1",
+   "action": "price",
+   "status": "sent",
+   "approval": "apr-8bfda634990e2d81",
+   "made": 16823,
+   "sent": 16861,
+   "reason": null
+  },
+  {
+   "key": "reply:m-jimma-2",
+   "action": "pilot_terms",
+   "status": "sent",
+   "approval": "apr-e9ea6e71658b45ce",
+   "made": 17479,
+   "sent": 17790,
+   "reason": null
+  },
+  {
+   "key": "reply:m-gebeya-1",
+   "action": "answer_with_evidence",
+   "status": "sent",
+   "approval": null,
+   "made": 17553,
+   "sent": 17553,
+   "reason": null
+  },
+  {
+   "key": "order-note:pilot:p-fidel:delivery-harness:building",
+   "action": "order_update",
+   "status": "sent",
+   "approval": null,
+   "made": 17760,
+   "sent": 17760,
+   "reason": null
+  },
+  {
+   "key": "reply:m-gebeya-2",
+   "action": "price",
+   "status": "sent",
+   "approval": "apr-aaca3491be574629",
+   "made": 18252,
+   "sent": 19200,
+   "reason": null
+  },
+  {
+   "key": "reply:m-mesob-2",
+   "action": "pilot_terms",
+   "status": "sent",
+   "approval": "apr-d480ad86b5afbc26",
+   "made": 18452,
+   "sent": 19200,
+   "reason": null
+  },
+  {
+   "key": "reply:m-jimma-3",
+   "action": "propose_call",
+   "status": "sent",
+   "approval": null,
+   "made": 18921,
+   "sent": 18921,
+   "reason": null
+  }
+ ],
+ "waiting_approvals": []
+}

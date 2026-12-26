@@ -1,0 +1,2 @@
+{"n": 16, "at": 4800, "day": 3, "trigger": "heartbeat", "thread": null, "step": "heartbeat", "needed": 0}
+{"n": 17, "at": 5156, "day": 3, "trigger": "outreach.due", "thread": "outreach:p-ambo:2", "step": "refused", "key": "outreach:p-ambo:2", "action": "followup", "reason": "sequence ended by a reply"}

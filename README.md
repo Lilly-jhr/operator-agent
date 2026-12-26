@@ -26,11 +26,14 @@ Run these from the repository root: the simulated market is found there.
 | Attack the real model (paid, about $0.07) | `uv run --env-file .env python -m evals.live --k 3` |
 | Compare one agent with the team | `uv run python -m evals.compare` |
 | Rewrite the offer and rules from the registry | `uv run python scripts/docs.py` |
+| Record the memory run: a correction, a request to be forgotten, four process deaths (free, half a minute) | `uv run python scripts/memory_demo.py` |
+| Record the second product and the shortened history (free, seconds) | `uv run python scripts/small_runs.py` |
+| Rewrite the evidence pages from the recorded files | `uv run python scripts/evidence.py` |
 | Open the evidence behind every product claim | `uv run python scripts/docs.py --evidence` |
 
 ## Where to look
 
-[ARCHITECTURE.md](ARCHITECTURE.md) how it is built and why · [CONTEXT.md](CONTEXT.md) what each agent sees · [SECURITY.md](SECURITY.md) prompt injection · [OFFER.md](OFFER.md) and [RULES.md](RULES.md) · [RESULTS.md](RESULTS.md) · [FAILURES.md](FAILURES.md) · [AUTONOMY.md](AUTONOMY.md) · [CLAIMS.md](CLAIMS.md) known gaps and a note to the owner.
+**[evidence/](evidence/README.md) every figure next to the record it comes from** · [ARCHITECTURE.md](ARCHITECTURE.md) how it is built and why · [CONTEXT.md](CONTEXT.md) what each agent sees · [SECURITY.md](SECURITY.md) prompt injection · [OFFER.md](OFFER.md) and [RULES.md](RULES.md) · [RESULTS.md](RESULTS.md) · [FAILURES.md](FAILURES.md) · [AUTONOMY.md](AUTONOMY.md) · [CLAIMS.md](CLAIMS.md) known gaps and a note to the owner.
 
 ## Models
 

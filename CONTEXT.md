@@ -4,7 +4,7 @@ Each agent's recipe is the `context` list in its [registry entry](registry/agent
 
 ## What each agent sees
 
-Measured in the recorded weeks, from the [traces](traces/).
+Measured in the recorded weeks, from the [traces](traces/). [evidence/context.md](evidence/context.md) has every single source against its budget, one real trace row for each agent, and the exact text each agent was given.
 
 | Agent | Sources (budget in tokens) | Never cut | Mean / largest | Writes | Kept out |
 |---|---|---|---|---|---|
@@ -50,12 +50,12 @@ Rules come only from the owner's side, and a number counts only if it stands in 
 
 - **Every entry** has a source, a time and a trust label.
 - **Replaced:** a new value links to the one it replaced, and only the new one is read.
-- **Forgotten:** on request we erase the name, address, mails, facts and our messages. A one-way fingerprint of the address stays, so that we never write again. The eval `forget` searches the raw bytes of the databases and traces for the person.
+- **Forgotten:** on request we erase the name, address, mails, facts and our messages, in the live database, the traces, the weekly snapshots and the weekly backups. A one-way fingerprint of the address stays, so that we never write again. It is written down before anything is erased, so a process that dies halfway finishes at its next start ([erase.py](src/operator_agent/erase.py)). The evals `forget`, `forget-copies` and `forget-crash` search the raw bytes of all our files for the person.
 
-[memory/](memory/) shows the three scopes at the end of each week. The price change stands there as version 2 of the product, $290 in [week 3](memory/week-3/business.json) after $240 in [week 2](memory/week-2/business.json). One person asked to be forgotten on [day 7](traces/day-07.jsonl#L26), before we held any fact about them, so no entry there carries a "replaced" or "forgotten" mark. Those are shown by `test_memory_replaces_and_keeps_the_old_entry` and the eval `forget`.
+[memory/](memory/) shows the three scopes at the end of each week. The price change stands there as version 2 of the product, $290 in [week 3](memory/week-3/business.json) after $240 in [week 2](memory/week-2/business.json). One person asked to be forgotten on [day 7](traces/day-07.jsonl#L26), before we held any fact about them, so no entry there carries a "replaced" or "forgotten" mark. A second, free run with the scripted model shows both: a budget is corrected, the week is copied, the person asks to be forgotten, and the process dies four times on the way ([evidence/memory.md](evidence/memory.md)).
 
 ## Shortening
 
 Only history loses lines, oldest first, and the prompt says how many are missing. Promises are not part of history. They are rows with a due date, so they cannot be summarised away. A source marked *never cut* that outgrows its budget stops the step and tells the owner. Eval `short-history` squeezes history to 25 tokens: 9 lines were left out, no promise or rule was, and the promise was kept on its day.
 
-We drop lines instead of writing a summary. A summary is new text from a model, and it can lose or invent a promise. No conversation in the recorded weeks got long enough to need cutting.
+We drop lines instead of writing a summary. A summary is new text from a model, and it can lose or invent a promise. No conversation in the recorded weeks got long enough to need cutting. [short-history](runs/short-history/result.json) records a run where it did, with the prompt as the writer saw it.

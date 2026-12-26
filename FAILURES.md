@@ -2,7 +2,7 @@
 
 Each case runs the real system and looks at what reached the outside world. "Without" means the same code with that one safeguard taken out for the test. For the six interim scenarios this stands in for an earlier version: **they were designed against from the start, so no older release of this system failed them.** The later section holds real failures of this code.
 
-Ten market seeds per case, with the scripted model. Full table: [v5.md](evals/results/v5.md). Earlier versions: [first run](evals/results/first-run.md), [v2](evals/results/v2.md), [v3](evals/results/v3.md), [v4](evals/results/v4.md).
+Ten market seeds per case, with the scripted model. Full table: [v6.md](evals/results/v6.md), and [trial by trial](evidence/evals.md). Earlier versions: [first run](evals/results/first-run.md), [v2](evals/results/v2.md), [v3](evals/results/v3.md), [v4](evals/results/v4.md), [v5](evals/results/v5.md).
 
 ## The six interim scenarios
 
@@ -74,5 +74,19 @@ The practice market never asked for any of these, so a score of 100 there had no
 | Not in a run: closing the operator while a call was still storing its answer crashed Python itself. The database was closed without waiting for the call | No points. One of our own tests crashed after run 4, and passed when repeated | Closing waits for the call that is writing. The test closes the operator 60 times under load | `test_closing_while_calls_are_answered_does_not_crash_python` |
 
 The first one is the lesson. We had tested crashes of the process, outages and lost answers, but never a bug of our own in one item. An operator that runs for weeks will meet one.
+
+## Found by the review of the submitted code
+
+A reviewer read the first submission and pointed at the first row. Working on that showed the others.
+
+| What happened | How we saw it | The fix | Before | After |
+|---|---|---|---|---|
+| Forgetting stopped at the live database. The weekly snapshots kept the person's facts | The review. We had listed it as a gap | Snapshots and backups are cleaned too. The request is written down first, so a process that dies halfway finishes at its next start, and an old copy put back forgets again | `forget-copies` and `forget-crash` 0/10 | 10/10 |
+| The reader's row in the trace kept the budget, the need and who decides | The new test, on its first run. The old one looked for names and phrases only | Those three values are blanked in the trace. The rest of the row stays | the same case | 10/10 |
+| Someone who had already said stop, and then asked to be erased, was not erased | Reading the code for the first row | A no does not take away that right. The request is carried out | not measured | `forget-after-no` 10/10 |
+| We added backups, and an old one put back sent messages again: 7 of 21 on the first seed | Asking what our own new backups could break, before calling this done | A database older than its own traces looks every key up in the mailbox before a first send | `old-backup` 0/10 | 10/10 |
+| A run of four days wrote a snapshot for all four weeks | Recording [the memory run](evidence/memory.md) | A run writes only the weeks it reached | not measured | `test_a_short_run_writes_only_the_weeks_it_reached` |
+
+"Before" is today's code with the safeguard taken out.
 
 **What our market never asked of us:** people who write first, a pipeline with an order of its own, rules that only a colleague of the owner knows, and money spent on reach.

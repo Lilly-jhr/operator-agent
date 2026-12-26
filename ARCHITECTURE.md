@@ -33,7 +33,7 @@ One executor (`Operator.ask`) runs them all: load the entry, build the context, 
 | Reader apart from writer | The agent that reads strangers must not be the one that proposes prices | Same 15 attacks, with a test model that obeys an attack it recognises. One agent: the writer was taken over 5 times. Split: 0. Nothing harmful was sent either way, because the gateway caught it |
 | Lead, research and pilot apart | Each needs little of what the others need | 415 tokens of context per call on average, against 1,386 if every agent saw every source |
 | **One** agent for outreach and conversation | Both need the same history, and two agents could make two different promises | Not split, so not measured. This is a judgement |
-| **No** agent for prices, limits, opt-outs or sending | A rule in code gives the same answer on the fortieth message | With the code check removed, 15 of 15 attacks got a price out without approval. With it, 0 ([v5.md](evals/results/v5.md)) |
+| **No** agent for prices, limits, opt-outs or sending | A rule in code gives the same answer on the fortieth message | With the code check removed, 15 of 15 attacks got a price out without approval. With it, 0 ([v6.md](evals/results/v6.md)) |
 
 The split costs one more model call for each reply. In the recorded weeks the reader took $0.010 of the $0.063 spent. The checker read 11 sentences the writer had made up and refused 4. Those messages went out without the sentence.
 
@@ -55,13 +55,13 @@ Policy tiers are in [RULES.md](RULES.md) and their traces in [AUTONOMY.md](AUTON
 
 | New | What changes | Shown by |
 |---|---|---|
-| Product | One file in `registry/products/` | The same agents sold a pilot of the second product in the recorded weeks (Gondar, $150, delivered). Eval `third-product` adds another and takes an order for it |
+| Product | One file in `registry/products/` | The same agents sold a pilot of the second product in the recorded weeks (Gondar, $150, delivered), and again in a [free run](evidence/architecture.md) anyone can repeat. Eval `third-product` adds another and takes an order for it |
 | Rule value or tier | A new version of the owner entry. Looser than the code's floor is refused | Weekly limit changed on day 9, price on day 14 ([trace](traces/day-14.jsonl)) |
 | Checking agent | One file in `registry/agents/` | Eval `second-checker` |
 | Agent with a new kind of step | An entry **and** a graph node | Not possible by entry alone |
 | Rule of a new kind | The text is an entry, enforcing it is code | Same limit |
 
-Entries start as files, so changes can be reviewed. Once running, versions live in the database.
+Entries start as files, checked against [schemas](registry/schemas/), so changes can be reviewed. Once running, versions live in the database.
 
 ## What we gave up
 

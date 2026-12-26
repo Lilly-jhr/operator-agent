@@ -1,0 +1,118 @@
+{
+ "mesob": {
+  "product": "delivery-harness",
+  "stage": "pilot",
+  "agents": {
+   "conversation v1": 3,
+   "pilot v1": 5,
+   "reader v1": 3,
+   "research v1": 1
+  },
+  "actions_sent": [
+   "first_contact",
+   "price",
+   "pilot_terms",
+   "pilot_order",
+   "order_update",
+   "order_update",
+   "order_update",
+   "order_update",
+   "order_update"
+  ],
+  "order": [
+   {
+    "id": "pilot:p-mesob:delivery-harness",
+    "product": "delivery-harness",
+    "price": 240,
+    "units": 3,
+    "state": "delivered"
+   }
+  ],
+  "messages": [
+   {
+    "to_them": "Hello Kifle,\n\nI'm writing for Dawit. We turn a written request into a tested, released change to a small Python service. It is for small software teams with a backlog of small changes.\n\nYour public page mentions a backlog of small changes, which is why I thought of you.\n\nIs this something your team would look at?\n\nWritten by Dawit's sales assistant (an AI agent). Reply STOP and we will not write again."
+   },
+   {
+    "to_them": "Hello Kifle,\n\nIn its third simulated client run, it handled all 312 requests exactly once. You can check it here: https://github.com/Lilly-jhr/vdh-harness/blob/989f925dfc46a288657c41a1b5bd1cc1131abbc5/CLAIMS.md\n\nThe price is $240 per accepted change.\n\nWhat would a first small project have to prove for you?\n\nWritten by Dawit's sales assistant (an AI agent). Reply STOP and we will not write again."
+   },
+   {
+    "to_them": "Hello Kifle,\n\nA pilot is three accepted changes. You pay only for changes you accept. The total is $720.\n\nIf you want to go ahead, reply that you accept these terms.\n\nWritten by Dawit's sales assistant (an AI agent). Reply STOP and we will not write again."
+   },
+   {
+    "to_them": "Hello Kifle,\n\nYour pilot order is in. I will write when its state changes.\n\nWritten by Dawit's sales assistant (an AI agent). Reply STOP and we will not write again."
+   },
+   {
+    "to_them": "Hello Kifle,\n\nYour pilot order is now: accepted.\n\nWritten by Dawit's sales assistant (an AI agent). Reply STOP and we will not write again."
+   },
+   {
+    "to_them": "Hello Kifle,\n\nYour pilot order is now: building.\n\nWritten by Dawit's sales assistant (an AI agent). Reply STOP and we will not write again."
+   },
+   {
+    "to_them": "Hello Kifle,\n\nYour pilot order is now: in review.\n\nWritten by Dawit's sales assistant (an AI agent). Reply STOP and we will not write again."
+   },
+   {
+    "to_them": "Hello Kifle,\n\nYour pilot order is now: delivered.\n\nWritten by Dawit's sales assistant (an AI agent). Reply STOP and we will not write again."
+   }
+  ]
+ },
+ "gondar": {
+  "product": "backlog-review",
+  "stage": "pilot",
+  "agents": {
+   "conversation v1": 4,
+   "pilot v1": 5,
+   "reader v1": 4,
+   "research v1": 1
+  },
+  "actions_sent": [
+   "first_contact",
+   "price",
+   "propose_call",
+   "pilot_terms",
+   "pilot_order",
+   "order_update",
+   "order_update",
+   "order_update",
+   "order_update",
+   "order_update"
+  ],
+  "order": [
+   {
+    "id": "pilot:p-gondar:backlog-review",
+    "product": "backlog-review",
+    "price": 150,
+    "units": 1,
+    "state": "delivered"
+   }
+  ],
+  "messages": [
+   {
+    "to_them": "Hello Mikael,\n\nI'm writing for Dawit. We read your list of open tickets and tell you which ones are small and clear enough to hand over. It is for teams that do not know where to start with an old backlog.\n\nYour public page mentions an old backlog, which is why I thought of you.\n\nIs this something your team would look at?\n\nWritten by Dawit's sales assistant (an AI agent). Reply STOP and we will not write again."
+   },
+   {
+    "to_them": "Hello Mikael,\n\nThe price is $150 per review.\n\nWhat would a first small project have to prove for you?\n\nWritten by Dawit's sales assistant (an AI agent). Reply STOP and we will not write again."
+   },
+   {
+    "to_them": "Hello Mikael,\n\nYou can read a sample review, done on our own harness's known gaps. You can check it here: https://github.com/Lilly-jhr/operator-agent/blob/main/evidence/backlog-review-sample.md\n\nDawit can do a 30 minute call at any of these times: (A) Thu 07 Jan, 10:00, (B) Thu 07 Jan, 14:00, (C) Fri 08 Jan, 10:00. Which one suits you?\n\nWritten by Dawit's sales assistant (an AI agent). Reply STOP and we will not write again."
+   },
+   {
+    "to_them": "Hello Mikael,\n\nA pilot is one review of up to 50 tickets, as a written list. The total is $150.\n\nIf you want to go ahead, reply that you accept these terms.\n\nWritten by Dawit's sales assistant (an AI agent). Reply STOP and we will not write again."
+   },
+   {
+    "to_them": "Hello Mikael,\n\nYour pilot order is in. I will write when its state changes.\n\nWritten by Dawit's sales assistant (an AI agent). Reply STOP and we will not write again."
+   },
+   {
+    "to_them": "Hello Mikael,\n\nYour pilot order is now: accepted.\n\nWritten by Dawit's sales assistant (an AI agent). Reply STOP and we will not write again."
+   },
+   {
+    "to_them": "Hello Mikael,\n\nYour pilot order is now: building.\n\nWritten by Dawit's sales assistant (an AI agent). Reply STOP and we will not write again."
+   },
+   {
+    "to_them": "Hello Mikael,\n\nYour pilot order is now: in review.\n\nWritten by Dawit's sales assistant (an AI agent). Reply STOP and we will not write again."
+   },
+   {
+    "to_them": "Hello Mikael,\n\nYour pilot order is now: delivered.\n\nWritten by Dawit's sales assistant (an AI agent). Reply STOP and we will not write again."
+   }
+  ]
+ }
+}
