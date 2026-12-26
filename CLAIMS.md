@@ -18,7 +18,7 @@
 | Each fault of the graded runs that a test guards fails 10 of 10 on the code that played the run, and passes 10 of 10 today | [before and after](evidence/evals.md#the-faults-of-the-graded-runs-before-and-after), from [fixes.json](evals/results/fixes.json) |
 | Every product claim matches its evidence file | [claims.md](evidence/claims.md), written by `scripts/docs.py --evidence` |
 
-**Attachment:** `operator-agent-evidence.pdf` prints the pages in [evidence/](evidence/README.md), the schemas and every trace step as one document, for a reader who cannot open the JSON files. It backs the same claims and adds none. [evidence_pdf.py](scripts/evidence_pdf.py) writes it.
+**Attachment:** the document "Operator agent: the evidence as text" (`operator-agent-evidence.docx`, shared as a Google Doc) prints the pages in [evidence/](evidence/README.md) and the memory of each week, for a reader who cannot open the JSON files. It backs the same claims and adds none. [evidence_doc.py](scripts/evidence_doc.py) writes it. Every trace step is in [traces/README.md](traces/README.md).
 
 ## Known gaps
 

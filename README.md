@@ -29,7 +29,7 @@ Run these from the repository root: the simulated market is found there.
 | Record the memory run: a correction, a request to be forgotten, four process deaths (free, half a minute) | `uv run python scripts/memory_demo.py` |
 | Record the second product and the shortened history (free, seconds) | `uv run python scripts/small_runs.py` |
 | Rewrite the evidence pages from the recorded files | `uv run python scripts/evidence.py` |
-| Print all of it as one PDF, the attachment named in CLAIMS.md | `uv run --with markdown python scripts/evidence_pdf.py out.pdf` |
+| Put them into one Word file, the attachment named in CLAIMS.md | `uv run --with python-docx python scripts/evidence_doc.py out.docx` |
 | Open the evidence behind every product claim | `uv run python scripts/docs.py --evidence` |
 
 ## Where to look
