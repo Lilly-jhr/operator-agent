@@ -127,7 +127,7 @@ The same four weeks and seed, with fixed rules in place of the model ([summary](
 
 ## The market week of Sim Hours
 
-Practice market, scripted model, no model cost. One file per run in [runs/market-week/](runs/market-week/). Figures only: the market's own texts are left out.
+Practice market. Runs 3 to 6 used the scripted model and cost nothing. One file per run in [runs/market-week/](runs/market-week/). Figures only: the market's own texts are left out.
 
 | Practice run | Score | What it was |
 |---|---|---|
@@ -137,5 +137,6 @@ Practice market, scripted model, no model cost. One file per run in [runs/market
 | [4](runs/market-week/practice-4.json) | 16 | Ended by us halfway, after it showed a fault |
 | [5](runs/market-week/practice-5.json) | 88 | Process killed while it placed an order |
 | [6](runs/market-week/practice-6.json) | 100 | Killed at the same point, after the fix |
+| [7](runs/market-week/practice-7.json) | 100 | With the real model, `anthropic/claude-haiku-5.5`, for $0.0018. No crash |
 
 What each run taught us is in [FAILURES.md](FAILURES.md). No graded run has been played yet.

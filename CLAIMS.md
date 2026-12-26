@@ -33,7 +33,7 @@
 
 **The market week**
 - The score of 100 is from the practice market: three prospects, six events, one owner. We corrected the code between practice runs, using what each run showed, so it is not a first try.
-- Those runs used the scripted model. The scores say nothing yet about a real model in that market.
+- Only one practice run used the real model ([practice-7](runs/market-week/practice-7.json), also 100). Its six events are too few to say how well the model reads.
 - We closed each practice run by hand after its last event. We have not seen the market send its own stop.
 
 **The system**
