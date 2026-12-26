@@ -31,6 +31,8 @@ class Relay:
         self.hands = ThreadPoolExecutor(16, "item")
 
     def run(self):
+        for item in self.door.owed():       # taken by a process that died before it could answer
+            self.hands.submit(self._handle, item)
         threads = [threading.Thread(target=self._poll, daemon=True) for _ in range(self.pollers)]
         for t in threads:
             t.start()
@@ -67,6 +69,7 @@ class Relay:
         if not again:
             tool, args = ("describe", {}) if item.get("kind") == "health" else (item.get("tool"), item.get("args") or {})
             if tool not in QUICK:
+                self.door.owe(id, item)
                 self._send("endpoint_inbox_ack", {"message_id": id})
             left = seconds_left(item) - 5
             try:
@@ -77,7 +80,8 @@ class Relay:
                 reply = {"error": {"code": getattr(e, "code", "internal_error"), "message": str(e)[:300]}}
             with self.lock:
                 self.seen[id] = reply
-        self._send("endpoint_reply", {"message_id": id, **reply})
+        if self._send("endpoint_reply", {"message_id": id, **reply}) is not None:
+            self.door.paid(id)
         if (item.get("tool") in QUICK) or item.get("kind") == "health":
             self._send("endpoint_inbox_ack", {"message_id": id})
 

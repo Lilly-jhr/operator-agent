@@ -105,6 +105,33 @@ def test_the_whole_contract_over_the_relay(sim, tmp_path):
     assert "world-token" not in (tmp_path / "door.jsonl").read_text() + (run / "start.json").read_text()
 
 
+def test_a_call_cut_off_by_a_crash_is_answered_after_the_restart(sim, tmp_path):
+    never = threading.Event()
+
+    class Stuck(Listener):
+        def deliver(self, event):
+            never.wait()
+            return "handled", "too late"
+    first = Relay(McpClient(sim.url, KEY, pause=0.01), Door(tmp_path, Stuck), wait_s=1)
+    threading.Thread(target=first.run, daemon=True).start()
+    assert sim.ask("a", "start_session", start(sim)) == {"accepted": True}
+    with pytest.raises(KeyError):       # it was taken and nobody answered
+        sim.ask("b", "deliver", event("e1", "mail.received", text="hello"), wait=0.5)
+    first.end.set()
+    door = Door(tmp_path, Listener)
+    second = Relay(McpClient(sim.url, KEY, pause=0.01), door, wait_s=1)
+    threading.Thread(target=second.run, daemon=True).start()
+    end = time.time() + 5
+    while "b" not in sim.replies and time.time() < end:
+        time.sleep(0.01)
+    assert sim.replies["b"]["output"]["status"] == "handled" and "recorded" in sim.replies["b"]["output"]["summary"]
+    while door.owed() and time.time() < end:
+        time.sleep(0.01)
+    assert door.owed() == []
+    second.end.set()
+    never.set()
+
+
 class Slow:
     done, writes = 0, 0
 

@@ -49,7 +49,8 @@ class Door:
         os.chmod(path, 0o600)       # holds the run's token, so that a restart can go on with the run
         self.db.executescript("PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;"
                               "CREATE TABLE IF NOT EXISTS answers(tool TEXT, key TEXT, answer TEXT, PRIMARY KEY(tool,key));"
-                              "CREATE TABLE IF NOT EXISTS runs(id TEXT PRIMARY KEY, start TEXT, stopped INT DEFAULT 0, n INTEGER);")
+                              "CREATE TABLE IF NOT EXISTS runs(id TEXT PRIMARY KEY, start TEXT, stopped INT DEFAULT 0, n INTEGER);"
+                              "CREATE TABLE IF NOT EXISTS unanswered(id TEXT PRIMARY KEY, item TEXT, got REAL);")
         self.lock, self.going = threading.RLock(), {}
         self.make, self.session, self.stopped = session, None, threading.Event()
         self.worker = ThreadPoolExecutor(1, "work")
@@ -77,6 +78,21 @@ class Door:
         if tool not in ("describe", "status"):
             self._log(tool, args, answer, started)
         return answer
+
+    # ---- calls whose answer has not left yet, so that a restart can still give it ----
+
+    def owe(self, id, item):
+        with self.lock:
+            self.db.execute("INSERT OR IGNORE INTO unanswered VALUES(?,?,?)", (id, json.dumps(item), time.time()))
+
+    def paid(self, id):
+        with self.lock:
+            self.db.execute("DELETE FROM unanswered WHERE id=?", (id,))
+
+    def owed(self, within=55):
+        with self.lock:
+            self.db.execute("DELETE FROM unanswered WHERE got<?", (time.time() - within,))
+            return [json.loads(r[0]) for r in self.db.execute("SELECT item FROM unanswered ORDER BY got").fetchall()]
 
     # ---- the five tools ----
 
